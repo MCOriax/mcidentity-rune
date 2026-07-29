@@ -1,0 +1,15 @@
+---
+name: secret-management
+description: Rules for handling database credentials and build tokens.
+---
+
+# Security: Secret Management
+
+* Database credentials and the central server token live in `config.yml` and are
+  read at enable time. Never hardcode them and never commit a filled-in config.
+* Never log a connection string, a password, or a bearer token — not even at
+  debug level, and not inside an exception message that gets logged.
+* The only build credentials are the GitHub Packages ones, read from the
+  `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables.
+* Do not create a `.env.example`. Document environment variables in
+  `wiki/environment.md` using placeholder values such as `your_github_token`.

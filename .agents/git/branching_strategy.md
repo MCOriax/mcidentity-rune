@@ -1,0 +1,33 @@
+---
+name: branching-strategy
+description: Branch-off-master strategy, naming rules, and change tagging for this repository.
+---
+
+# Git: Branching Strategy
+
+## Base
+
+* Branch every feature off the repository's default branch (`master`). Never
+  commit directly to `master` or `main`.
+* One task per branch, one pull request per branch, merged separately.
+
+## Naming
+
+* Follow `{type}/{primary-noun}`, e.g. `feat/rune-gui`, `fix/slot-clear`.
+* Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
+  `build`, `ci`, `chore`, `revert`.
+* Do not use preset prefixes (e.g. `claude/`, `codex/`). If a branch violates
+  the convention, recreate it under the correct name and delete the incorrect
+  one, or present options to the user.
+
+## Change Tags
+
+Distinguish the nature of the change so reviewers know the blast radius:
+
+* **Schema changes** — anything touching `identity_runes` and `identity_equipped_runes`. The highest risk in this
+  repository: live servers already hold rows in the old shape. Call these out
+  explicitly in the PR body.
+* **Engine / cross-platform adjustments** — changes touching the schedulers or
+  any `platforms:*` module (affects the shaded engine jar).
+* **Pure API additions** — changes confined to `api` and `common` with no
+  platform impact. Lower risk and reviewable independently.

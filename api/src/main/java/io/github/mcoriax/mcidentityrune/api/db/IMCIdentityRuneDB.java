@@ -1,0 +1,76 @@
+package io.github.mcoriax.mcidentityrune.api.db;
+
+import io.github.mcoriax.mcidentityrune.api.model.Rune;
+
+import java.util.Collection;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * The persistence contract every storage backend implements.
+ *
+ * <p>Five backends satisfy it — SQLite, MySQL, PostgreSQL, MongoDB, and the
+ * MCIdentity central REST server — so callers never see which one is
+ * configured.</p>
+ *
+ * <p>Every slot operation is keyed by an <strong>identity</strong> UUID, never a
+ * player UUID. A player wearing a different identity holds different runes, and
+ * the signature is where that distinction is enforced.</p>
+ *
+ * <p>Failure semantics: reads resolve to their neutral fallback (an empty
+ * collection or map) after logging, and writes complete normally after logging,
+ * so a briefly unreachable database never breaks the game. Only
+ * {@link #initializeSchema()} completes exceptionally, because a server with no
+ * schema cannot store anything.</p>
+ */
+public interface IMCIdentityRuneDB {
+
+    /**
+     * Creates this plugin's tables if they do not exist.
+     *
+     * <p>Idempotent: re-run on every start. Completes exceptionally on failure
+     * so the caller can retry rather than run against a missing schema.</p>
+     * @return A future that completes when the schema is ready.
+     */
+    CompletableFuture<Void> initializeSchema();
+
+    /**
+     * Registers a rune type, ignoring the call if the code already exists.
+     * @param systemCode The unique rune code, lower-cased by the caller.
+     * @param displayName The human facing name.
+     * @return A future that completes when registered.
+     */
+    CompletableFuture<Void> createRune(String systemCode, String displayName);
+
+    /**
+     * Retrieves every registered rune type.
+     * @return A future containing the registered runes, empty on failure.
+     */
+    CompletableFuture<Collection<Rune>> getRunes();
+
+    /**
+     * Retrieves the runes an identity holds.
+     * @param identityUuid The UUID of the identity.
+     * @return A future containing a map of slot number to rune system code,
+     *         empty when the identity holds none.
+     */
+    CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID identityUuid);
+
+    /**
+     * Equips a rune into a slot, or clears the slot.
+     *
+     * <p>Equipping into an occupied slot replaces whatever was there. Other
+     * slots are never touched.</p>
+     * @param identityUuid The UUID of the identity.
+     * @param slot The slot number.
+     * @param runeCode The rune system code, or null to clear the slot.
+     * @return A future that completes when saved.
+     */
+    CompletableFuture<Void> setEquippedRune(UUID identityUuid, int slot, String runeCode);
+
+    /**
+     * Releases the backend's connections and worker threads.
+     */
+    void shutdown();
+}

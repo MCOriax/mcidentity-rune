@@ -1,0 +1,248 @@
+package io.github.mcoriax.mcidentityrune.bukkit.commands;
+
+import io.github.mcoriax.mcidentityrune.api.model.ActiveIdentity;
+import io.github.mcoriax.mcidentityrune.api.model.Rune;
+import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
+import io.github.mcoriax.mcidentityrune.bukkit.gui.OpenRuneGui;
+import io.github.mcoriax.mcidentityrune.bukkit.gui.RuneGuiLayout;
+import io.github.mcoriax.mcidentityrune.bukkit.scheduler.Schedulers;
+import io.github.mcoriax.mcidentityrune.bukkit.util.Messages;
+import org.bukkit.ChatColor;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+
+import java.util.Objects;
+
+/**
+ * Executor for {@code /rune}.
+ *
+ * <p>With no arguments it opens the rune menu for the identity the player is
+ * wearing. The administrative subcommands register rune types and assign them
+ * to that identity's slots.</p>
+ */
+public final class MCIdentityRuneCommand implements CommandExecutor {
+
+    /**
+     * Permission required by the administrative subcommands.
+     */
+    public static final String ADMIN_PERMISSION = "mcidentityrune.admin";
+
+    private final Plugin plugin;
+    private final MCIdentityRuneService service;
+
+    /**
+     * @param plugin  The owning plugin.
+     * @param service The runtime facade.
+     */
+    public MCIdentityRuneCommand(Plugin plugin, MCIdentityRuneService service) {
+        this.plugin = Objects.requireNonNull(plugin, "plugin");
+        this.service = Objects.requireNonNull(service, "service");
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length == 0) {
+            return handleOpen(sender);
+        }
+
+        return switch (args[0].toLowerCase()) {
+            case "list" -> handleList(sender);
+            case "register" -> handleRegister(sender, args);
+            case "set" -> handleSet(sender, args);
+            case "clear" -> handleClear(sender, args);
+            default -> {
+                sendHelp(sender);
+                yield true;
+            }
+        };
+    }
+
+    /**
+     * Opens the rune menu.
+     * @param sender The command sender.
+     * @return Always true.
+     */
+    private boolean handleOpen(CommandSender sender) {
+        if (!(sender instanceof Player player)) {
+            Messages.error(sender, "Only a player can open the rune menu.");
+            return true;
+        }
+        OpenRuneGui.execute(plugin, service, player);
+        return true;
+    }
+
+    /**
+     * Lists every registered rune type.
+     * @param sender The command sender.
+     * @return Always true.
+     */
+    private boolean handleList(CommandSender sender) {
+        service.provider().getRunes().thenAccept(runes -> {
+            if (runes.isEmpty()) {
+                Messages.info(sender, "No rune types are registered.");
+                return;
+            }
+            Messages.info(sender, runes.size() + " registered rune type(s):");
+            for (Rune rune : runes) {
+                sender.sendMessage(ChatColor.GRAY + "  " + Messages.sanitize(rune.getSystemCode())
+                        + ChatColor.DARK_GRAY + " — " + ChatColor.WHITE
+                        + Messages.sanitize(rune.getDisplayName()));
+            }
+        });
+        return true;
+    }
+
+    /**
+     * Registers a rune type.
+     * @param sender The command sender.
+     * @param args The raw arguments.
+     * @return Always true.
+     */
+    private boolean handleRegister(CommandSender sender, String[] args) {
+        if (!sender.hasPermission(ADMIN_PERMISSION)) {
+            Messages.error(sender, "You do not have permission to register rune types.");
+            return true;
+        }
+        if (args.length < 3) {
+            Messages.error(sender, "Usage: /rune register <code> <display name>");
+            return true;
+        }
+
+        String code = args[1];
+        String displayName = String.join(" ", java.util.Arrays.copyOfRange(args, 2, args.length));
+        service.provider().createRune(code, displayName).thenRun(() ->
+                Messages.success(sender, "Registered rune type " + Messages.sanitize(code) + "."));
+        return true;
+    }
+
+    /**
+     * Assigns a rune to one of the wearer's slots.
+     * @param sender The command sender.
+     * @param args The raw arguments.
+     * @return Always true.
+     */
+    private boolean handleSet(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            Messages.error(sender, "Only a player can equip a rune.");
+            return true;
+        }
+        if (!player.hasPermission(ADMIN_PERMISSION)) {
+            Messages.error(player, "You do not have permission to equip runes.");
+            return true;
+        }
+        if (args.length < 3) {
+            Messages.error(player, "Usage: /rune set <slot> <code>");
+            return true;
+        }
+
+        int slot = parseSlot(player, args[1]);
+        if (slot < 0) {
+            return true;
+        }
+
+        applyRune(player, slot, args[2]);
+        return true;
+    }
+
+    /**
+     * Clears one of the wearer's slots.
+     * @param sender The command sender.
+     * @param args The raw arguments.
+     * @return Always true.
+     */
+    private boolean handleClear(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            Messages.error(sender, "Only a player can clear a rune slot.");
+            return true;
+        }
+        if (!player.hasPermission(ADMIN_PERMISSION)) {
+            Messages.error(player, "You do not have permission to clear rune slots.");
+            return true;
+        }
+        if (args.length < 2) {
+            Messages.error(player, "Usage: /rune clear <slot>");
+            return true;
+        }
+
+        int slot = parseSlot(player, args[1]);
+        if (slot < 0) {
+            return true;
+        }
+
+        applyRune(player, slot, null);
+        return true;
+    }
+
+    /**
+     * Applies a slot change and reports the outcome on the player's own thread.
+     * @param player The player.
+     * @param slot The rune slot.
+     * @param runeCode The rune code, or null to clear.
+     */
+    private void applyRune(Player player, int slot, String runeCode) {
+        ActiveIdentity identity = service.activeIdentity(player).orElse(null);
+        if (identity == null) {
+            Messages.error(player, "You must be wearing an identity to change runes.");
+            return;
+        }
+        if (identity.isBaseProfession()) {
+            Messages.error(player, "The base Player profession cannot use runes.");
+            return;
+        }
+
+        service.setRune(player, slot, runeCode).thenAccept(saved ->
+                Schedulers.runForEntity(player, () -> {
+                    if (!saved) {
+                        Messages.error(player, "That rune change was refused.");
+                    } else if (runeCode == null) {
+                        Messages.success(player, "Cleared rune slot " + slot + ".");
+                    } else {
+                        Messages.success(player, "Equipped " + Messages.sanitize(runeCode)
+                                + " into rune slot " + slot + ".");
+                    }
+                }, null));
+    }
+
+    /**
+     * Parses and range-checks a slot argument.
+     * @param player The player to report a bad value to.
+     * @param raw The raw argument.
+     * @return The slot number, or {@code -1} when invalid.
+     */
+    private int parseSlot(Player player, String raw) {
+        int slot;
+        try {
+            slot = Integer.parseInt(raw.trim());
+        } catch (NumberFormatException e) {
+            Messages.error(player, "Slot must be a number between 1 and "
+                    + RuneGuiLayout.slotCount() + ".");
+            return -1;
+        }
+        if (slot < 1 || slot > RuneGuiLayout.slotCount()) {
+            Messages.error(player, "Slot must be between 1 and " + RuneGuiLayout.slotCount() + ".");
+            return -1;
+        }
+        return slot;
+    }
+
+    /**
+     * Sends the usage summary.
+     * @param sender The recipient.
+     */
+    private void sendHelp(CommandSender sender) {
+        Messages.info(sender, "Runes belong to the identity you are wearing.");
+        sender.sendMessage(ChatColor.GRAY + "  /rune"
+                + ChatColor.DARK_GRAY + " — open the rune menu");
+        sender.sendMessage(ChatColor.GRAY + "  /rune list"
+                + ChatColor.DARK_GRAY + " — list registered rune types");
+        sender.sendMessage(ChatColor.GRAY + "  /rune register <code> <display name>"
+                + ChatColor.DARK_GRAY + " — register a rune type");
+        sender.sendMessage(ChatColor.GRAY + "  /rune set <slot> <code>"
+                + ChatColor.DARK_GRAY + " — equip a rune");
+        sender.sendMessage(ChatColor.GRAY + "  /rune clear <slot>"
+                + ChatColor.DARK_GRAY + " — clear a slot");
+    }
+}

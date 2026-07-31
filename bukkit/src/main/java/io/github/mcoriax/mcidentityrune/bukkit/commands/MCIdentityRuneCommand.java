@@ -13,6 +13,10 @@ import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import io.github.mcoriax.mcidentityrune.bukkit.util.ItemStackSerializer;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+import java.io.IOException;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
@@ -115,8 +119,26 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
 
         String code = args[1];
         String displayName = String.join(" ", java.util.Arrays.copyOfRange(args, 2, args.length));
-        service.provider().createRune(code, displayName).thenRun(() ->
-                Messages.success(sender, "Registered rune type " + Messages.sanitize(code) + "."));
+
+        // Registering while holding an item stores it as the type's template,
+        // so the rune can be handed out or browsed as a real item later. An
+        // empty hand registers the type without one, exactly as before.
+        String item = null;
+        if (sender instanceof Player player) {
+            ItemStack held = player.getInventory().getItemInMainHand();
+            if (held != null && held.getType() != Material.AIR) {
+                try {
+                    item = ItemStackSerializer.serialize(held);
+                } catch (IOException e) {
+                    Messages.error(sender, "That item could not be stored; registering without it.");
+                }
+            }
+        }
+
+        String template = item;
+        service.provider().createRune(code, displayName, template).thenRun(() ->
+                Messages.success(sender, "Registered rune type " + Messages.sanitize(code)
+                        + (template == null ? "." : " with an item template.")));
         return true;
     }
 

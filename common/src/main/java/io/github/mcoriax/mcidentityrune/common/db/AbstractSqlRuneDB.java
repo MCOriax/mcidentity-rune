@@ -104,7 +104,7 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
 
     /**
      * Supplies the insert-if-absent statement for runes with
-     * (system_code, display_name) parameters.
+     * (system_code, display_name, item) parameters.
      * @return The dialect-specific SQL.
      */
     protected abstract String insertRuneIgnoreSql();
@@ -136,11 +136,12 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> createRune(String systemCode, String displayName) {
+    public CompletableFuture<Void> createRune(String systemCode, String displayName, String item) {
         return runAsync(conn -> {
             try (PreparedStatement ps = conn.prepareStatement(insertRuneIgnoreSql())) {
                 ps.setString(1, systemCode);
                 ps.setString(2, displayName);
+                ps.setString(3, item);
                 ps.executeUpdate();
             }
         });
@@ -151,14 +152,16 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
     public CompletableFuture<Collection<Rune>> getRunes() {
         return supplyAsync(Collections.emptyList(), conn -> {
             List<Rune> runes = new ArrayList<>();
-            String sql = "SELECT system_code, display_name FROM identity_runes";
+            String sql = "SELECT system_code, display_name, item FROM identity_runes";
             try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     String code = rs.getString("system_code");
                     String name = rs.getString("display_name");
+                    String item = rs.getString("item");
                     runes.add(new Rune() {
                         @Override public String getSystemCode() { return code; }
                         @Override public String getDisplayName() { return name; }
+                        @Override public String getItem() { return item; }
                     });
                 }
             }

@@ -20,4 +20,16 @@ public interface Rune {
      * @return The display name.
      */
     String getDisplayName();
+
+    /**
+     * Gets the item template for this rune type, serialised to Base64.
+     *
+     * <p>Optional, and separate from the slot assignments: registering a type
+     * with an item declares what the rune <em>looks like</em>, so a rune can be
+     * handed out, inspected, or browsed as a real item later. It is not what an
+     * identity has equipped — that stays a slot-to-code mapping.</p>
+     *
+     * @return The Base64 item, or null when the type has no item template.
+     */
+    String getItem();
 }

@@ -61,8 +61,8 @@ public class MCIdentityRuneProvider implements RuneProvider {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> createRune(String systemCode, String displayName) {
-        return database.createRune(lower(systemCode), displayName);
+    public CompletableFuture<Void> createRune(String systemCode, String displayName, String item) {
+        return database.createRune(lower(systemCode), displayName, item);
     }
 
     /** {@inheritDoc} */

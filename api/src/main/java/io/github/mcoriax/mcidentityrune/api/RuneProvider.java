@@ -20,9 +20,10 @@ public interface RuneProvider {
      * Registers a rune type, ignoring the call if the code already exists.
      * @param systemCode The unique rune code; lower-cased before storage.
      * @param displayName The human facing name.
+     * @param item The Base64 item template, or null when the type has none.
      * @return A future that completes when registered.
      */
-    CompletableFuture<Void> createRune(String systemCode, String displayName);
+    CompletableFuture<Void> createRune(String systemCode, String displayName, String item);
 
     /**
      * Retrieves every registered rune type.

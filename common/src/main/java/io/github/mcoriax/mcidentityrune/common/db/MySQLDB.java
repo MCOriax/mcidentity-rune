@@ -52,11 +52,25 @@ public class MySQLDB extends AbstractSqlRuneDB {
         return DriverManager.getConnection(url, username, password);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>1060 is MySQL's duplicate column error, raised when the ALTER runs
+     * against a table that already has the column.</p>
+     */
+    @Override
+    protected boolean isIgnorableSchemaError(SQLException e) {
+        return e.getErrorCode() == 1060;
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String[] schemaStatements() {
         return new String[] {
-            "CREATE TABLE IF NOT EXISTS identity_runes (id INT PRIMARY KEY AUTO_INCREMENT, system_code VARCHAR(255) UNIQUE NOT NULL, display_name VARCHAR(255) NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS identity_runes (id INT PRIMARY KEY AUTO_INCREMENT, system_code VARCHAR(255) UNIQUE NOT NULL, display_name VARCHAR(255) NOT NULL, item LONGTEXT)",
+            // Adds the column to a table created before it existed; the
+            // duplicate-column failure on a current table is ignorable.
+            "ALTER TABLE identity_runes ADD COLUMN item LONGTEXT",
             "CREATE TABLE IF NOT EXISTS identity_equipped_runes (identity_uuid VARCHAR(36) NOT NULL, rune_id INT NOT NULL, slot_number INT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (identity_uuid, slot_number), FOREIGN KEY (rune_id) REFERENCES identity_runes(id))"
         };
     }
@@ -64,7 +78,7 @@ public class MySQLDB extends AbstractSqlRuneDB {
     /** {@inheritDoc} */
     @Override
     protected String insertRuneIgnoreSql() {
-        return "INSERT IGNORE INTO identity_runes (system_code, display_name) VALUES (?, ?)";
+        return "INSERT IGNORE INTO identity_runes (system_code, display_name, item) VALUES (?, ?, ?)";
     }
 
     /** {@inheritDoc} */

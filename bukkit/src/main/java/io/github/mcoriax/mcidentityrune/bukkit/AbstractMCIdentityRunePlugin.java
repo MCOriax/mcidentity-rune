@@ -1,6 +1,7 @@
 package io.github.mcoriax.mcidentityrune.bukkit;
 
 import io.github.mcoriax.mcidentityrune.api.db.IMCIdentityRuneDB;
+import io.github.mcoriax.mcidentityrune.bukkit.tabcompleter.MCIdentityRuneTabCompleter;
 import io.github.mcoriax.mcidentityrune.bukkit.commands.MCIdentityRuneCommand;
 import io.github.mcoriax.mcidentityrune.bukkit.identity.MCIdentityBridge;
 import io.github.mcoriax.mcidentityrune.bukkit.listeners.RuneGuiListener;
@@ -139,6 +140,7 @@ public abstract class AbstractMCIdentityRunePlugin extends JavaPlugin {
         service = new MCIdentityRuneService(this, MCIdentityRuneProvider.instance, identitySource.get());
 
         getCommand("rune").setExecutor(new MCIdentityRuneCommand(this, service));
+        getCommand("rune").setTabCompleter(new MCIdentityRuneTabCompleter());
         getServer().getPluginManager().registerEvents(new RuneGuiListener(service), this);
 
         getLogger().info("MCIdentityRunePlugin has been enabled!");

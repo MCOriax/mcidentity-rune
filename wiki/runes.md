@@ -7,7 +7,7 @@ not a player property: swap identity and your runes change with it.
 
 | Concept | Stored in | Meaning |
 |---|---|---|
-| The **registry** | `identity_runes` | Which rune types exist on this server: a unique system code and a display name. |
+| The **registry** | `identity_runes` | Which rune types exist on this server: a unique system code, a display name, and an optional item template. |
 | The **assignments** | `identity_equipped_runes` | Which rune a given identity holds in a given slot. |
 
 Registering a rune type does not give it to anybody. It only declares that the

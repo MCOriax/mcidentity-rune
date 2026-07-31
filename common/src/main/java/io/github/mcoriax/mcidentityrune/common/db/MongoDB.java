@@ -123,12 +123,13 @@ public class MongoDB implements IMCIdentityRuneDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> createRune(String systemCode, String displayName) {
+    public CompletableFuture<Void> createRune(String systemCode, String displayName, String item) {
         return runAsync(() -> database.getCollection(RUNES).updateOne(
                 Filters.eq("system_code", systemCode),
                 Updates.combine(
                         Updates.setOnInsert("system_code", systemCode),
-                        Updates.set("display_name", displayName)),
+                        Updates.set("display_name", displayName),
+                        Updates.set("item", item)),
                 new UpdateOptions().upsert(true)));
     }
 
@@ -140,9 +141,11 @@ public class MongoDB implements IMCIdentityRuneDB {
             for (Document doc : database.getCollection(RUNES).find()) {
                 String code = doc.getString("system_code");
                 String name = doc.getString("display_name");
+                String item = doc.getString("item");
                 runes.add(new Rune() {
                     @Override public String getSystemCode() { return code; }
                     @Override public String getDisplayName() { return name; }
+                    @Override public String getItem() { return item; }
                 });
             }
             return runes;

@@ -108,10 +108,11 @@ public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> createRune(String systemCode, String displayName) {
+    public CompletableFuture<Void> createRune(String systemCode, String displayName, String item) {
         JsonObject body = new JsonObject();
         body.addProperty("systemCode", systemCode);
         body.addProperty("displayName", displayName);
+        body.addProperty("item", item);
         return write("POST", "/v1/runes", body);
     }
 
@@ -124,9 +125,12 @@ public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
                 JsonObject o = element.getAsJsonObject();
                 String code = o.get("systemCode").getAsString();
                 String name = o.get("displayName").getAsString();
+                String item = o.has("item") && !o.get("item").isJsonNull()
+                        ? o.get("item").getAsString() : null;
                 runes.add(new Rune() {
                     @Override public String getSystemCode() { return code; }
                     @Override public String getDisplayName() { return name; }
+                    @Override public String getItem() { return item; }
                 });
             }
             return runes;

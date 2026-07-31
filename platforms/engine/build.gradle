@@ -31,8 +31,8 @@ dependencies {
     // Database drivers not bundled by the server itself. Declared compileOnly
     // and downloaded at runtime via the plugin.yml `libraries` section instead
     // of being shaded into the plugin jar.
-    compileOnly 'org.postgresql:postgresql:42.7.11'
-    compileOnly 'org.mongodb:mongodb-driver-sync:5.7.0'
+    compileOnly 'org.postgresql:postgresql:42.7.13'
+    compileOnly 'org.mongodb:mongodb-driver-sync:5.9.1'
 
     // Compile against the Folia API only. Folia is a superset of the Paper and
     // Spigot APIs — it declares their `org.spigotmc:spigot-api` capability — so

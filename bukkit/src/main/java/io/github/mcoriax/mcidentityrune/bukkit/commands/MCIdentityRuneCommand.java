@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentityrune.bukkit.commands;
 
+import io.github.mcoriax.mcidentityrune.bukkit.permission.Permissions;
+
 import io.github.mcoriax.mcidentityrune.api.model.ActiveIdentity;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
 import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
@@ -28,7 +30,7 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
     /**
      * Permission required by the administrative subcommands.
      */
-    public static final String ADMIN_PERMISSION = "mcidentityrune.admin";
+    public static final String ADMIN_PERMISSION = Permissions.ADMIN;
 
     private final Plugin plugin;
     private final MCIdentityRuneService service;
@@ -45,14 +47,14 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0) {
-            return handleOpen(sender);
+            return require(sender, Permissions.USE) && handleOpen(sender);
         }
 
         return switch (args[0].toLowerCase()) {
-            case "list" -> handleList(sender);
-            case "register" -> handleRegister(sender, args);
-            case "set" -> handleSet(sender, args);
-            case "clear" -> handleClear(sender, args);
+            case "list" -> require(sender, Permissions.LIST) && handleList(sender);
+            case "register" -> require(sender, Permissions.REGISTER) && handleRegister(sender, args);
+            case "set" -> require(sender, Permissions.SET) && handleSet(sender, args);
+            case "clear" -> require(sender, Permissions.CLEAR) && handleClear(sender, args);
             default -> {
                 sendHelp(sender);
                 yield true;
@@ -244,5 +246,23 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
                 + ChatColor.DARK_GRAY + " — equip a rune");
         sender.sendMessage(ChatColor.GRAY + "  /rune clear <slot>"
                 + ChatColor.DARK_GRAY + " — clear a slot");
+    }
+
+    /**
+     * Checks a permission, telling the sender when they lack it.
+     *
+     * <p>Returns true on success so a dispatch arm can read
+     * {@code require(...) && handle(...)} and short-circuit cleanly.</p>
+     *
+     * @param sender The command sender.
+     * @param node   The permission node required.
+     * @return True when the sender holds the node.
+     */
+    private boolean require(CommandSender sender, String node) {
+        if (sender.hasPermission(node)) {
+            return true;
+        }
+        Messages.error(sender, "You do not have permission to do that.");
+        return true;
     }
 }

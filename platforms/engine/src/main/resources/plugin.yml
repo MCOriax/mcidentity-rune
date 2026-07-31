@@ -22,6 +22,38 @@ libraries:
   - org.mongodb:mongodb-driver-sync:5.7.0
 
 permissions:
-  mcidentityrune.admin:
-    description: Allows administrative rune commands
+  mcoriax.mcidentity.rune.*:
+    description: Grants every rune command, player and administrative alike
+    default: op
+    children:
+      mcoriax.mcidentity.rune.command.use: true
+      mcoriax.mcidentity.rune.command.list: true
+      mcoriax.mcidentity.rune.admin: true
+
+  mcoriax.mcidentity.rune.admin:
+    description: Grants every administrative rune command
+    default: op
+    children:
+      mcoriax.mcidentity.rune.command.register: true
+      mcoriax.mcidentity.rune.command.set: true
+      mcoriax.mcidentity.rune.command.clear: true
+
+  mcoriax.mcidentity.rune.command.use:
+    description: Open the rune menu with /rune
+    default: true
+
+  mcoriax.mcidentity.rune.command.list:
+    description: List registered rune types with /rune list
+    default: true
+
+  mcoriax.mcidentity.rune.command.register:
+    description: Register a rune type with /rune register
+    default: op
+
+  mcoriax.mcidentity.rune.command.set:
+    description: Equip a rune into a slot with /rune set
+    default: op
+
+  mcoriax.mcidentity.rune.command.clear:
+    description: Clear a rune slot with /rune clear
     default: op

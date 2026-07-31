@@ -1,6 +1,7 @@
 # Developer API
 
-Other plugins can compile against the published `api` and `common` modules.
+Other plugins can compile against the published `mcidentity-rune-api` and
+`mcidentity-rune-common` modules.
 
 ## Coordinates
 
@@ -14,6 +15,23 @@ Published to the GitHub Maven registry under the `io.github.mcoriax` group:
 
 Declare them `compileOnly` and add `MCIdentityRune` to your `plugin.yml` `depend` or
 `softdepend` list; the server provides the classes at runtime.
+
+```groovy
+// build.gradle
+dependencies {
+    // MCIdentityRune — provided by the server at runtime, so compileOnly only.
+    compileOnly 'io.github.mcoriax:mcidentity-rune-api:0.0.0'
+    compileOnly 'io.github.mcoriax:mcidentity-rune-common:0.0.0'
+    compileOnly 'io.github.mcoriax:mcidentity-rune-bukkit:0.0.0'
+}
+```
+
+> **Changed:** these artifactIds used to be the bare module names `api`,
+> `common`, and `bukkit`. Every plugin in the `io.github.mcoriax` group published
+> under those same coordinates, so nothing could depend on the core plugin and an
+> add-on at once. The artifactId now matches the jar file name — for example
+> `mcidentity-rune-api-0.0.0.jar` resolves as
+> `io.github.mcoriax:mcidentity-rune-api`.
 
 ## Design guarantees
 

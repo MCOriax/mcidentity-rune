@@ -1,0 +1,32 @@
+{
+  "name": "schema_parity_validator",
+  "description": "Validates that every storage backend implements the same schema and the same operations for this plugin's tables.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "backend_paths": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Source files of the SQL dialects, the MongoDB backend, and the central server client."
+      },
+      "contract_path": {
+        "type": "string",
+        "description": "Path to the persistence contract every backend implements."
+      },
+      "owned_tables": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "The tables this plugin is allowed to touch."
+      }
+    },
+    "required": ["backend_paths", "contract_path", "owned_tables"]
+  },
+  "checks": [
+    "Every contract method is implemented by every backend.",
+    "Every backend creates the same set of tables and columns.",
+    "No SQL names a table outside owned_tables.",
+    "No query joins onto a table owned by another plugin.",
+    "Every value is a bound parameter and every identifier comes from a constant.",
+    "Reads fall back to a neutral value on failure; schema initialization does not."
+  ]
+}

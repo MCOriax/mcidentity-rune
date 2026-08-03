@@ -207,6 +207,9 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
      * @param runeCode The rune code, or null to clear.
      */
     private void applyRune(Player player, int slot, String runeCode) {
+        // The service refuses both of these too. Answering them here as well
+        // keeps the message immediate rather than arriving after a storage
+        // round trip that was never going to write anything.
         ActiveIdentity identity = service.activeIdentity(player).orElse(null);
         if (identity == null) {
             Messages.error(player, "You must be wearing an identity to change runes.");
@@ -217,15 +220,23 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
             return;
         }
 
-        service.setRune(player, slot, runeCode).thenAccept(saved ->
+        service.setRune(player, slot, runeCode).thenAccept(result ->
                 Schedulers.runForEntity(player, () -> {
-                    if (!saved) {
-                        Messages.error(player, "That rune change was refused.");
-                    } else if (runeCode == null) {
-                        Messages.success(player, "Cleared rune slot " + slot + ".");
-                    } else {
-                        Messages.success(player, "Equipped " + Messages.sanitize(runeCode)
-                                + " into rune slot " + slot + ".");
+                    switch (result) {
+                        case SET -> Messages.success(player, "Equipped "
+                                + Messages.sanitize(runeCode) + " into rune slot " + slot + ".");
+                        case CLEARED -> Messages.success(player, "Cleared rune slot " + slot + ".");
+                        case SLOT_OCCUPIED -> Messages.error(player, "Rune slot " + slot
+                                + " already holds a rune. An assignment is permanent, so clear the"
+                                + " slot before setting it.");
+                        case DUPLICATE_RUNE -> Messages.error(player, "This identity already holds "
+                                + Messages.sanitize(runeCode) + " in another slot. A rune is held"
+                                + " in one slot or none.");
+                        case NO_IDENTITY -> Messages.error(player,
+                                "You must be wearing an identity to change runes.");
+                        case BASE_PROFESSION -> Messages.error(player,
+                                "The base Player profession cannot use runes.");
+                        case CANCELLED -> Messages.error(player, "That rune change was refused.");
                     }
                 }, null));
     }

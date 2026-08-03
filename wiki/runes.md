@@ -16,11 +16,25 @@ type exists, so an identity can later be assigned it.
 ## Slots
 
 * An identity holds **one rune per slot**.
-* Equipping a rune into an occupied slot **replaces** whatever was there.
+* An assignment is **permanent**. Equipping into an occupied slot is refused,
+  not silently replaced.
+* An identity holds a given rune **once**. Equipping a rune it already holds in
+  another slot is refused.
 * Clearing a slot removes just that assignment; the identity's other slots are
-  untouched.
-* Slot numbers are stable — a rune stays where it was put until something moves
-  it.
+  untouched. Clearing is the only way a slot is ever emptied, and it is
+  administrative — it exists to correct a bad row, not to swap runes around.
+* Slot numbers are stable — a rune stays where it was put until an administrator
+  clears it.
+
+Both refusals are decided in `MCIdentityRuneService`, before the change event is
+fired, so a listener is never told about a write that a rule already refused.
+
+### Codes are compared normalised
+
+A rune code is trimmed and lower-cased before it is compared, so `Ember` and
+`ember` are one rune rather than two. Rows written before codes were normalised,
+or edited straight in the database, are compared the same way — a rule a
+different casing slips past is not a rule.
 
 ## Keyed by identity, never by player
 

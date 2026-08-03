@@ -17,7 +17,8 @@ the core can focus purely on identity, stats, and session management.
 |---|---|
 | R1 | A rune type is registered once and listed for the whole server. |
 | R2 | An identity may hold one rune per slot. |
-| R3 | Equipping a rune into an occupied slot replaces what was there. |
+| R3 | An assignment is permanent. Equipping a rune into an occupied slot is refused, never replaced. |
+| R3a | An identity may hold a given rune code in at most one slot. Equipping a rune it already holds is refused. |
 | R4 | Clearing a slot removes the assignment without touching other slots. |
 | R5 | A player sees and edits the runes of the identity they are currently wearing. |
 

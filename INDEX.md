@@ -65,8 +65,19 @@ Shared Bukkit platform core reused by every platform entry point.
 
 | Package | Purpose |
 |---|---|
-| `bukkit` | `AbstractMCIdentityRunePlugin`, the shared enable/disable lifecycle, config loading, and hard dependency verification. |
+| `bukkit` | `AbstractMCIdentityRunePlugin`, the shared enable/disable lifecycle, config loading, and hard dependency verification, and `MCIdentityRuneService`, which owns the rules a slot change must pass. |
+| `bukkit/commands` | The `/rune` command executor. |
+| `bukkit/gui` | `RuneGuiLayout` (the slot map) and `OpenRuneGui`, which renders the menu. |
+| `bukkit/listeners` | `RuneGuiListener`, which cancels every menu click so the display-only menu cannot be looted. |
+| `bukkit/event` | `MCIdentityRuneSetEvent`, fired once a slot change has passed every rule. |
+| `bukkit/identity` | `MCIdentityBridge`, binding to the core plugin's session cache. |
+| `bukkit/permission` | `Permissions`, every node declared once. |
+| `bukkit/tabcompleter` | Tab completion for `/rune`. |
+| `bukkit/util` | `Messages` and `ItemStackSerializer`. |
 | `bukkit/scheduler` | The `PlatformScheduler` abstraction, `Schedulers` registry, and the Bukkit implementation. |
+
+Tests live under `bukkit/src/test/java` and cover the menu slot layout and the
+rules refusing a filled slot and a rune the identity already holds.
 
 ### Platform entry points — [`platforms/`](platforms/)
 

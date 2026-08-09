@@ -11,7 +11,7 @@ Selected with `database.type` in `config.yml`:
 - **Central server** — the MCIdentity central REST server, sharing one
   authenticated API across a whole network.
 
-See [`environment.md`](environment.md) for the settings each one takes.
+See [`environment.md`](../environments/env.md) for the settings each one takes.
 
 ## Schema
 

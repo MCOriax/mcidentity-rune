@@ -1,148 +1,156 @@
 ---
 name: agents-index
-description: Sole authority indexing and managing the .agents/ instruction set for the MCIdentityRune repository.
+description: Index of .agents/ — the sole authority for the MCIdentityRune agent instruction set.
 ---
 
 # Agents Index
 
-This file is the primary directory structure and index for all agent
-instructions used alongside the MCIdentityRune repository. It is the sole authority
-for the `.agents/` instruction set.
+**Scope:** `.agents/`
+**Parent:** [root-index](../INDEX.md)
 
-Agents MUST read the root `AGENTS.md`, then the root `INDEX.md`, then this file
-before acting. The root `INDEX.md` must NEVER be used to dictate or write files
-inside `.agents/`; management of `.agents/` is delegated exclusively here.
-
-These instructions describe **MCIdentityRune only** — the rune add-on, which owns
-its own tables and keys every row by identity. They are not the core plugin's
-instructions, not the skill add-on's, and must never be merged with either.
+This index is the sole authority that indexes and manages `.agents/`. Nothing
+outside `.agents/` may dictate or write files inside this tree. Any file added to
+or removed from `.agents/` is reflected here in the same commit.
 
 ## Rules
 
 | File | Purpose |
 |---|---|
 | [`rules/repository.md`](rules/repository.md) | Rules specific to this repository (own your tables, key by identity). |
-| [`rules/directories.md`](rules/directories.md) | Agent directory architecture and strict isolation rules for the `.agents/` tree. |
-
-## Architecture
-
-| File | Purpose |
-|---|---|
-| [`architecture/storage_ownership.md`](architecture/storage_ownership.md) | This plugin owns `identity_runes` and `identity_equipped_runes` and touches nothing else. |
-| [`architecture/storage_abstraction.md`](architecture/storage_abstraction.md) | Keep every backend behind one persistence facade. |
-| [`architecture/module_isolation.md`](architecture/module_isolation.md) | `api`/`common` must never import a platform type. |
-
-## Knowledge
-
-| File | Purpose |
-|---|---|
-| [`knowledge/rune_data_model.md`](knowledge/rune_data_model.md) | Rune registry, slot assignments, and identity scoping. |
-| [`knowledge/mcidentity_integration.md`](knowledge/mcidentity_integration.md) | Reading the player's active identity from the core plugin. |
-| [`knowledge/folia_threading_model.md`](knowledge/folia_threading_model.md) | Folia regions and the `PlatformScheduler` abstraction. |
-
-## Skills
-
-| File | Purpose |
-|---|---|
-| [`skills/add_storage_backend.md`](skills/add_storage_backend.md) | Implement a new storage backend. |
-| [`skills/add_rune_field.md`](skills/add_rune_field.md) | Add a field to the rune schema compatibly. |
-
-## Tools
-
-| File | Purpose |
-|---|---|
-| [`tools/schema_parity_validator.json`](tools/schema_parity_validator.json) | Validate every backend implements the same schema and operations. |
-| [`tools/identity_scope_linter.json`](tools/identity_scope_linter.json) | Catch persistence keyed by player instead of identity. |
-
-## Personas
-
-| File | Purpose |
-|---|---|
-| [`personas/mc_plugin_architect.md`](personas/mc_plugin_architect.md) | Senior cross-platform Minecraft plugin developer persona. |
-| [`personas/database_specialist.md`](personas/database_specialist.md) | DBA persona for dialect-agnostic, injection-safe queries. |
-
-## Ethics
-
-| File | Purpose |
-|---|---|
-| [`ethics/safe_degradation.md`](ethics/safe_degradation.md) | Reads and writes fail soft; schema setup fails loud; never show the wrong identity's data. |
+| [`rules/directories.md`](rules/directories.md) | Placement authority for `.agents/` and `wiki/`, including creating a new folder. |
+| [`rules/versioning.md`](rules/versioning.md) | Never change the project version without explicit user approval. |
 
 ## Git
 
 | File | Purpose |
 |---|---|
-| [`git/commit_conventions.md`](git/commit_conventions.md) | Conventional commit formatting rules. |
-| [`git/branching_strategy.md`](git/branching_strategy.md) | Branch off `master`; tag schema and cross-platform changes. |
-
-## Dependencies
-
-| File | Purpose |
-|---|---|
-| [`dependencies/hard_dependencies.md`](dependencies/hard_dependencies.md) | The MCIdentity hard dependency and its minimum version. |
-| [`dependencies/gradle_multi_project_rules.md`](dependencies/gradle_multi_project_rules.md) | `compileOnly` scoping and shading rules. |
-| [`dependencies/java_25_toolchain.md`](dependencies/java_25_toolchain.md) | Java 25 features and the Foojay toolchain. |
+| [`git/commit-conventions.md`](git/commit-conventions.md) | Conventional commit formatting rules. |
+| [`git/branching-strategy.md`](git/branching-strategy.md) | Branch naming, stacking order, schema and cross-platform change tags. |
+| [`git/pull-request-template.md`](git/pull-request-template.md) | Human-readable PR titles and the required body sections. |
 
 ## Planning
 
 | File | Purpose |
 |---|---|
-| [`planning/feature_implementation_steps.md`](planning/feature_implementation_steps.md) | Bottom-up implementation planning template. |
-
-## API
-
-| File | Purpose |
-|---|---|
-| [`api/provider_contract.md`](api/provider_contract.md) | Design standards for the published contracts. |
-
-## Database
-
-| File | Purpose |
-|---|---|
-| [`database/schema_migrations.md`](database/schema_migrations.md) | Idempotent schema creation and compatible evolution. |
-| [`database/sql_injection_prevention.md`](database/sql_injection_prevention.md) | Bound parameters and identifier allow-lists. |
-
-## Security
-
-| File | Purpose |
-|---|---|
-| [`security/secret_management.md`](security/secret_management.md) | Credentials from config and environment only, never logged. |
-| [`security/dependency_supply_chain.md`](security/dependency_supply_chain.md) | Dependency sourcing and shaded-jar integrity. |
-
-## Performance
-
-| File | Purpose |
-|---|---|
-| [`performance/async_first_policy.md`](performance/async_first_policy.md) | Never issue a database call on a game thread. |
-| [`performance/ram_caching_rules.md`](performance/ram_caching_rules.md) | Cache by identity, drop on swap and disconnect. |
-
-## Compliance
-
-| File | Purpose |
-|---|---|
-| [`compliance/license_headers.md`](compliance/license_headers.md) | License headers and no source copying between repositories. |
-
-## Deploy
-
-| File | Purpose |
-|---|---|
-| [`deploy/github_packages_publishing.md`](deploy/github_packages_publishing.md) | Publish the library jars to the GitHub Maven registry. |
-| [`deploy/engine_jar_export.md`](deploy/engine_jar_export.md) | Export the shaded universal jar to a test server. |
-
-## Workflows
-
-| File | Purpose |
-|---|---|
-| [`workflows/ci_pipeline.md`](workflows/ci_pipeline.md) | Build, test, dialect parity, shading, and documentation gates. |
+| [`planning/task-workflow.md`](planning/task-workflow.md) | Intake, task decomposition, stacked branches, in-order merging. |
+| [`planning/feature-implementation-steps.md`](planning/feature-implementation-steps.md) | Bottom-up implementation planning template. |
 
 ## Prompts
 
 | File | Purpose |
 |---|---|
-| [`prompts/folia_compatibility_check.md`](prompts/folia_compatibility_check.md) | Region-threading violation review template. |
+| [`prompts/branch-and-commit.md`](prompts/branch-and-commit.md) | Standing prompt applying the branch and commit convention to every task. |
+| [`prompts/folia-compatibility-check.md`](prompts/folia-compatibility-check.md) | Region-threading violation review template. |
+
+## Creators
+
+| File | Purpose |
+|---|---|
+| [`creators/instruction-creator.md`](creators/instruction-creator.md) | Creates and maintains instruction files under `.agents/`. |
+| [`creators/information-creator.md`](creators/information-creator.md) | Creates and maintains documentation pages under `wiki/`. |
+| [`creators/changelog-creator.md`](creators/changelog-creator.md) | Creates and maintains versioned logs under `wiki/logs/`. |
+| [`creators/index-creator.md`](creators/index-creator.md) | Owns the template, split threshold, and audit for every `INDEX.md`. |
+
+## Architecture
+
+| File | Purpose |
+|---|---|
+| [`architecture/storage-ownership.md`](architecture/storage-ownership.md) | This plugin owns `identity_runes` and `identity_equipped_runes` and touches nothing else. |
+| [`architecture/storage-abstraction.md`](architecture/storage-abstraction.md) | Keep every backend behind one persistence facade. |
+| [`architecture/module-isolation.md`](architecture/module-isolation.md) | `api`/`common` must never import a platform type. |
+
+## Knowledge
+
+| File | Purpose |
+|---|---|
+| [`knowledge/rune-data-model.md`](knowledge/rune-data-model.md) | Rune registry, slot assignments, and identity scoping. |
+| [`knowledge/mcidentity-integration.md`](knowledge/mcidentity-integration.md) | Reading the player's active identity from the core plugin. |
+| [`knowledge/folia-threading-model.md`](knowledge/folia-threading-model.md) | Folia regions and the `PlatformScheduler` abstraction. |
+
+## Skills
+
+| File | Purpose |
+|---|---|
+| [`skills/add-storage-backend.md`](skills/add-storage-backend.md) | Implement a new storage backend. |
+| [`skills/add-rune-field.md`](skills/add-rune-field.md) | Add a field to the rune schema compatibly. |
+
+## API
+
+| File | Purpose |
+|---|---|
+| [`api/provider-contract.md`](api/provider-contract.md) | Design standards for the published contracts. |
+
+## Database
+
+| File | Purpose |
+|---|---|
+| [`database/schema-migrations.md`](database/schema-migrations.md) | Idempotent schema creation and compatible evolution. |
+| [`database/sql-injection-prevention.md`](database/sql-injection-prevention.md) | Bound parameters and identifier allow-lists. |
+
+## Security
+
+| File | Purpose |
+|---|---|
+| [`security/secret-management.md`](security/secret-management.md) | Credentials from config and environment only, never logged. |
+| [`security/dependency-supply-chain.md`](security/dependency-supply-chain.md) | Dependency sourcing and shaded-jar integrity. |
+
+## Performance
+
+| File | Purpose |
+|---|---|
+| [`performance/async-first-policy.md`](performance/async-first-policy.md) | Never issue a database call on a game thread. |
+| [`performance/ram-caching-rules.md`](performance/ram-caching-rules.md) | Cache by identity, drop on swap and disconnect. |
+
+## Dependencies
+
+| File | Purpose |
+|---|---|
+| [`dependencies/hard-dependencies.md`](dependencies/hard-dependencies.md) | The MCIdentity hard dependency and its minimum version. |
+| [`dependencies/gradle-multi-project-rules.md`](dependencies/gradle-multi-project-rules.md) | `compileOnly` scoping and shading rules. |
+| [`dependencies/java-25-toolchain.md`](dependencies/java-25-toolchain.md) | Java 25 features and the Foojay toolchain. |
+
+## Deploy
+
+| File | Purpose |
+|---|---|
+| [`deploy/github-packages-publishing.md`](deploy/github-packages-publishing.md) | Publish the library jars to the GitHub Maven registry. |
+| [`deploy/engine-jar-export.md`](deploy/engine-jar-export.md) | Export the shaded universal jar to a test server. |
+
+## Workflows
+
+| File | Purpose |
+|---|---|
+| [`workflows/ci-pipeline.md`](workflows/ci-pipeline.md) | Build, test, dialect parity, shading, and documentation gates. |
 
 ## Docs
 
 | File | Purpose |
 |---|---|
-| [`docs/wiki_sync_rules.md`](docs/wiki_sync_rules.md) | Keep `wiki/` in sync with user-facing changes. |
-| [`docs/index_maintenance.md`](docs/index_maintenance.md) | Keep `INDEX.md` current with root structure changes. |
+| [`docs/wiki-sync-rules.md`](docs/wiki-sync-rules.md) | Keep `wiki/` in sync with user-facing changes. |
+| [`docs/index-maintenance.md`](docs/index-maintenance.md) | Keep every index current with structural changes. |
+
+## Personas
+
+| File | Purpose |
+|---|---|
+| [`personas/mc-plugin-architect.md`](personas/mc-plugin-architect.md) | Senior cross-platform Minecraft plugin developer persona. |
+| [`personas/database-specialist.md`](personas/database-specialist.md) | DBA persona for dialect-agnostic, injection-safe queries. |
+
+## Ethics
+
+| File | Purpose |
+|---|---|
+| [`ethics/safe-degradation.md`](ethics/safe-degradation.md) | Reads and writes fail soft; schema setup fails loud; never show the wrong identity's data. |
+
+## Compliance
+
+| File | Purpose |
+|---|---|
+| [`compliance/license-headers.md`](compliance/license-headers.md) | License headers and no source copying between repositories. |
+
+## Tools
+
+| File | Purpose |
+|---|---|
+| [`tools/schema-parity-validator.json`](tools/schema-parity-validator.json) | Validate every backend implements the same schema and operations. |
+| [`tools/identity-scope-linter.json`](tools/identity-scope-linter.json) | Catch persistence keyed by player instead of identity. |

@@ -13,7 +13,7 @@ Work bottom-up so each layer is testable before the next depends on it.
    **every** backend in the same change — the three SQL dialects, MongoDB, and
    the central server client.
 3. **Schema.** Add the DDL idempotently, and check
-   [`../database/schema_migrations.md`](../database/schema_migrations.md) before
+   [`../database/schema-migrations.md`](../database/schema-migrations.md) before
    changing an existing column.
 4. **Platform wiring (`bukkit`).** GUI, listeners, commands, and events. Hop back
    onto the owning thread before touching a player.

@@ -37,3 +37,10 @@ feat(database): add the PostgreSQL backend
 ```
 fix(folia): open the rune GUI on the owning region thread
 ```
+
+## Scope
+
+**This format applies to commit messages only. Pull request titles use a
+different format** — a plain, human-readable phrase with no `feat:` / `fix:` /
+`chore:` prefix. See
+[`pull-request-template.md`](pull-request-template.md).

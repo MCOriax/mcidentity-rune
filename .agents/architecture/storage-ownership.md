@@ -26,7 +26,7 @@ That split is only real if each plugin owns its own data:
 
 Which identity a player is currently wearing. That is a single in-memory lookup
 through the documented provider, never a database read. See
-[`../knowledge/mcidentity_integration.md`](../knowledge/mcidentity_integration.md).
+[`../knowledge/mcidentity-integration.md`](../knowledge/mcidentity-integration.md).
 
 ## Enforcement
 

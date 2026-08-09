@@ -15,7 +15,7 @@ is currently wearing.
   provider. That single lookup is the entire integration surface.
 * Never read MCIdentity's database, its config, or its item formats, and never
   write to any of them. See
-  [`../architecture/storage_ownership.md`](../architecture/storage_ownership.md).
+  [`../architecture/storage-ownership.md`](../architecture/storage-ownership.md).
 
 ## The binding
 

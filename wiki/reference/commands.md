@@ -35,7 +35,7 @@ over them:
 | The identity already holds that rune elsewhere | This identity already holds `<code>` in another slot. A rune is held in one slot or none. |
 
 Moving a rune is therefore deliberate: `/rune clear <slot>` first, then
-`/rune set`. See [runes.md](runes.md) for the rules themselves.
+`/rune set`. See [runes.md](../information/runes.md) for the rules themselves.
 
 ## Requires an active identity
 

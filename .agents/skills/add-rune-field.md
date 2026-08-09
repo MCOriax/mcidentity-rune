@@ -19,7 +19,7 @@ Adding a column changes a schema that live servers already hold rows in.
    breaks integrators.
 5. **Test** the round trip, the absent-value fallback, and a malformed value.
 6. **Document** it in `wiki/database.md` and
-   [`../knowledge/rune_data_model.md`](../knowledge/rune_data_model.md), then bump the
+   [`../knowledge/rune-data-model.md`](../knowledge/rune-data-model.md), then bump the
    version and tag the pull request as a schema change.
 
 ## Never

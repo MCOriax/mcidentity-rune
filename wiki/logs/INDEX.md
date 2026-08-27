@@ -9,8 +9,9 @@ description: Index of wiki/logs/ — every released version of the MCIdentityRun
 **Parent:** [wiki-index](../INDEX.md)
 
 Versions are listed **newest first**, one row per version directory. Creating a
-new version directory requires user approval — see
-[`../../.agents/rules/versioning.md`](../../.agents/rules/versioning.md).
+new version directory requires user approval — see the shared versioning rule,
+`{shared}/rules/versioning.md`, and the carrier table in
+[`../../.agents/rules/repository.md`](../../.agents/rules/repository.md).
 
 ## Versions
 

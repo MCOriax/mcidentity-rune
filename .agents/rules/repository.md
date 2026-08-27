@@ -41,6 +41,30 @@ The Gradle wrapper is committed; never invoke a system-installed `gradle`.
   [`../planning/feature-implementation-steps.md`](../planning/feature-implementation-steps.md).
 * **Docs and index.** Keep the `wiki/` pages current with any structural or
   user-facing change, and update the index that owns the changed scope in the
-  same commit. See [`../creators/index-creator.md`](../creators/index-creator.md).
-* **Versions.** Never edit `project-version` in `gradle.properties` on your own
-  initiative. See [`versioning.md`](versioning.md).
+  same commit. See `{shared}/creators/index-creator.md`.
+* **Versions.** Never edit a version carrier on your own initiative — the rule is
+  `{shared}/rules/versioning.md`; the carriers in this repository are the table
+  below.
+* **Blast radius.** Tag every branch and pull request with the change category it
+  falls into. See [`../git/change-tags.md`](../git/change-tags.md).
+
+## Version carriers
+
+Every carrier the shared versioning rule gates in this repository:
+
+| Carrier | Where |
+|---|---|
+| `project-version` | `gradle.properties` |
+| Gradle wrapper and plugin versions | `gradle/`, `build.gradle`, `settings.gradle` |
+| `plugin.yml` version fields | `platforms/*/src/main/resources/plugin.yml` (resolved from `project-version` as `${version}`, so the bump happens in `gradle.properties` alone) |
+| Log directories | `wiki/logs/{Major}/{Minor}/{Patch}/` |
+| Git tags and release drafts | GitHub releases |
+
+Creating a `wiki/logs/{Major}/{Minor}/{Patch}/` directory **is** a version claim and
+needs the same approval as editing `gradle.properties`.
+
+## Commit scopes used here
+
+The format is the shared set's; these are the scopes this repository uses:
+`feat(rune):`, `feat(database):`, `fix(gui):`, `fix(folia):`, `perf(cache):`,
+`docs(wiki):`, `chore(agents):`, `chore(deps):`.

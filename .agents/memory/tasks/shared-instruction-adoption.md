@@ -85,3 +85,24 @@ registered `.agents/memory/` in `.agents/INDEX.md`. Nothing else was written; ta
 performs the deletions.
 
 Depends on nothing. Task 2 depends on the file list above being the approved one.
+
+### Task 2 — chore/shared-instruction-adoption
+
+Deleted the eleven stale copies listed above. Kept the repository-specific content
+they carried: `.agents/git/change-tags.md` is new and holds the blast-radius
+categories; the version carrier table and the repository's commit scopes moved into
+`.agents/rules/repository.md`.
+
+Re-pointed the routing. `AGENTS.md` now carries the connector bootstrap block and a
+trigger table that mirrors `{shared}/rules/auto-activation.md` row-for-row, followed
+by a row per local instruction — without those rows the local conventions never fire.
+`.agents/INDEX.md` lost its Creators section and the rows for every deleted file, and
+gained an Overrides table, currently empty: this repository declares no override.
+
+Two links pointed at deleted files and were repaired — `.agents/rules/repository.md`
+and `wiki/logs/INDEX.md`. `wiki/logs/0/1/0/CHANGELOG.md` still names the deleted
+files, and stays as written: a released log is never rewritten, and the removal is
+recorded in the next version's log instead.
+
+Task 3 depends on this: the 0.1.1 changelog's Removed section is the record of these
+deletions.

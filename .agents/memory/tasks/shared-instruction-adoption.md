@@ -1,7 +1,7 @@
 ---
 name: shared-instruction-adoption-task
 description: Task record — remove the instructions duplicated from the shared set, adopt the connector as the single source, and release 0.1.1.
-status: open
+status: done
 ---
 
 # Task: Shared Instruction Adoption
@@ -68,9 +68,12 @@ them without relocating it would lose it, so it moves to local-only homes:
 
 | # | Title | Scope | Branch | Files / areas | PR |
 |---|---|---|---|---|---|
-| 1 | Task record | This file — the confirmed list, written before the work | `chore/shared-instruction-adoption-plan` | `.agents/memory/tasks/`, `.agents/INDEX.md` | |
-| 2 | Delete the duplicates and adopt the connector | Remove the eleven stale copies, keep what was local, re-point the routing | `chore/shared-instruction-adoption` | eleven deletions, `AGENTS.md`, `.agents/INDEX.md`, `.agents/git/change-tags.md`, `.agents/rules/repository.md` | |
-| 3 | Release 0.1.1 | Version carrier, changelog, logs index, close this record | `chore/release-0-1-1` | `gradle.properties`, `wiki/logs/0/1/1/`, `wiki/logs/INDEX.md` | |
+| 1 | Task record | This file — the confirmed list, written before the work | `chore/shared-instruction-adoption-plan` | `.agents/memory/tasks/`, `.agents/INDEX.md` | 12 |
+| 2 | Delete the duplicates and adopt the connector | Remove the eleven stale copies, keep what was local, re-point the routing | `chore/shared-instruction-adoption` | eleven deletions, `AGENTS.md`, `.agents/INDEX.md`, `.agents/git/change-tags.md`, `.agents/wiki/context/repository-map.md`, `.agents/rules/repository.md` | 13 |
+| 3 | Release 0.1.1 | Version carrier, changelog, logs index, close this record | `chore/release-0-1-1` | `gradle.properties`, `wiki/logs/0/1/1/`, `wiki/logs/INDEX.md` | 14 |
+
+The chain merges into the SonarQube literal fix on `refactor/duplicated-literals`,
+which is pull request 11 and merges first.
 
 Task 1 branches from `refactor/duplicated-literals`, which carries the SonarQube
 literal fix and has not merged yet, so the 0.1.1 release covers both changes. Task
@@ -114,3 +117,20 @@ and `AGENTS.md` lost the note saying the tree was absent.
 
 Task 3 depends on this: the 0.1.1 changelog's Removed section is the record of these
 deletions, and its Added section now also covers the repository map.
+
+### Task 3 — chore/release-0-1-1
+
+Released 0.1.1. `project-version` in `gradle.properties` went from `0.1.0` to
+`0.1.1` — a patch: an internal refactor plus an instruction and documentation
+restructure, with no behavior, API, schema or configuration change. It is the only
+carrier that needed editing; every `plugin.yml` resolves `${version}` from it.
+`wiki/logs/0/1/1/CHANGELOG.md` records the release and `wiki/logs/INDEX.md` carries
+its row.
+
+Filled the `PR` column above and marked this record done. Four pull requests were
+opened on request, one per branch, each targeting the branch below it: 11 for the
+literal fix into the default branch, then 12, 13 and 14. They merge in that order.
+
+Nothing is outstanding. The audit re-run reports zero of thirty candidates under
+`.agents/` shadowing a shared name and no duplicate `name` values, `./gradlew build`
+passes with 40 tests across 8 suites, and the exported jar carries the new version.

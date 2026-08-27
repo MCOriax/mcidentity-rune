@@ -1,0 +1,87 @@
+---
+name: shared-instruction-adoption-task
+description: Task record — remove the instructions duplicated from the shared set, adopt the connector as the single source, and release 0.1.1.
+status: open
+---
+
+# Task: Shared Instruction Adoption
+
+The confirmed task list for the duplicate-instruction audit and the 0.1.1 release,
+written before the work was built.
+
+## Goal
+
+Make the `lxagents-agents-base` connector the single source for the shared
+conventions. Eleven files under `.agents/` shadow a shared file by `name`, so they
+override it whole-file and never receive shared fixes.
+
+## Objective
+
+The eleven stale copies are deleted, `AGENTS.md` and `.agents/INDEX.md` point at
+`agents://` for every convention they no longer hold, the repository-specific content
+those files carried survives locally, and `project-version` is `0.1.1` with a log
+directory to match.
+
+## Audit result
+
+Forty candidates scanned under `.agents/`, excluding `memory/`, every `INDEX.md`, and
+`rules/repository.md` per the audit's never-a-candidate table. Eleven shadow a shared
+file; all match by `name`, none is byte-identical, and none had a declared override
+row — so all eleven are stale copies.
+
+| Local file | Shadows |
+|---|---|
+| `.agents/creators/changelog-creator.md` | `agents://creators/changelog-creator.md` |
+| `.agents/creators/index-creator.md` | `agents://creators/index-creator.md` |
+| `.agents/creators/information-creator.md` | `agents://creators/information-creator.md` |
+| `.agents/creators/instruction-creator.md` | `agents://creators/instruction-creator.md` |
+| `.agents/git/branching-strategy.md` | `agents://git/branching-strategy.md` |
+| `.agents/git/commit-conventions.md` | `agents://git/commit-conventions.md` |
+| `.agents/git/pull-request-template.md` | `agents://git/pull-request-template.md` |
+| `.agents/planning/task-workflow.md` | `agents://planning/task-workflow.md` |
+| `.agents/prompts/branch-and-commit.md` | `agents://prompts/branch-and-commit.md` |
+| `.agents/rules/directories.md` | `agents://rules/directories.md` |
+| `.agents/rules/versioning.md` | `agents://rules/versioning.md` |
+
+The other twenty-nine candidates are local-only and stay.
+
+## What the drift already cost
+
+* Local `task-workflow.md` has no reserved record or release slot, so planned work
+  produced no task record and no logged release.
+* Local `branching-strategy.md` has no rule against a generated branch suffix, so a
+  branch carrying a session identifier passed review against it.
+
+## Content kept rather than deleted
+
+Three of the eleven hold repository-specific content that is not upstream. Deleting
+them without relocating it would lose it, so it moves to local-only homes:
+
+* the change-tag / blast-radius categories (`identity_runes`, `platforms:*`, pure
+  API) → `.agents/git/change-tags.md`;
+* the version carrier table (`gradle.properties`, `plugin.yml`, `wiki/logs/`) →
+  `.agents/rules/repository.md`;
+* the repository commit scopes (`feat(rune):`, `fix(folia):`) →
+  `.agents/rules/repository.md`.
+
+## Tasks
+
+| # | Title | Scope | Branch | Files / areas | PR |
+|---|---|---|---|---|---|
+| 1 | Task record | This file — the confirmed list, written before the work | `chore/shared-instruction-adoption-plan` | `.agents/memory/tasks/`, `.agents/INDEX.md` | |
+| 2 | Delete the duplicates and adopt the connector | Remove the eleven stale copies, keep what was local, re-point the routing | `chore/shared-instruction-adoption` | eleven deletions, `AGENTS.md`, `.agents/INDEX.md`, `.agents/git/change-tags.md`, `.agents/rules/repository.md` | |
+| 3 | Release 0.1.1 | Version carrier, changelog, logs index, close this record | `chore/release-0-1-1` | `gradle.properties`, `wiki/logs/0/1/1/`, `wiki/logs/INDEX.md` | |
+
+Task 1 branches from `refactor/duplicated-literals`, which carries the SonarQube
+literal fix and has not merged yet, so the 0.1.1 release covers both changes. Task
+`k` branches from task `k-1`.
+
+## 2026-08-27
+
+### Task 1 — chore/shared-instruction-adoption-plan
+
+Created this record with the audit result and the confirmed three-task list, and
+registered `.agents/memory/` in `.agents/INDEX.md`. Nothing else was written; task 2
+performs the deletions.
+
+Depends on nothing. Task 2 depends on the file list above being the approved one.

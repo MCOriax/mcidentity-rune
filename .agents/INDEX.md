@@ -35,6 +35,15 @@ or removed from `.agents/` is reflected here in the same commit.
 | [`planning/task-workflow.md`](planning/task-workflow.md) | Intake, task decomposition, stacked branches, in-order merging. |
 | [`planning/feature-implementation-steps.md`](planning/feature-implementation-steps.md) | Bottom-up implementation planning template. |
 
+## Memory
+
+| File | Purpose |
+|---|---|
+| [`memory/tasks/shared-instruction-adoption.md`](memory/tasks/shared-instruction-adoption.md) | Task record for the duplicate-instruction audit and the 0.1.1 release. |
+
+Memory is always local and is never an override of anything shared. It records what
+happened; it never states a rule.
+
 ## Prompts
 
 | File | Purpose |

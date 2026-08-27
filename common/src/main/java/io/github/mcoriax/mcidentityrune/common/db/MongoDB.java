@@ -58,6 +58,11 @@ public class MongoDB implements IMCIdentityRuneDB {
     private static final String SLOTS_FIELD = "equipped_runes";
 
     /**
+     * The unique rune code field, indexed on the registry collection.
+     */
+    private static final String SYSTEM_CODE = "system_code";
+
+    /**
      * Logger for driver and command failures.
      */
     private static final Logger LOGGER = Logger.getLogger(MongoDB.class.getName());
@@ -117,7 +122,7 @@ public class MongoDB implements IMCIdentityRuneDB {
     public CompletableFuture<Void> initializeSchema() {
         return CompletableFuture.runAsync(
                 () -> database.getCollection(RUNES).createIndex(
-                        new Document("system_code", 1), new IndexOptions().unique(true)),
+                        new Document(SYSTEM_CODE, 1), new IndexOptions().unique(true)),
                 executor);
     }
 
@@ -125,9 +130,9 @@ public class MongoDB implements IMCIdentityRuneDB {
     @Override
     public CompletableFuture<Void> createRune(String systemCode, String displayName, String item) {
         return runAsync(() -> database.getCollection(RUNES).updateOne(
-                Filters.eq("system_code", systemCode),
+                Filters.eq(SYSTEM_CODE, systemCode),
                 Updates.combine(
-                        Updates.setOnInsert("system_code", systemCode),
+                        Updates.setOnInsert(SYSTEM_CODE, systemCode),
                         Updates.set("display_name", displayName),
                         Updates.set("item", item)),
                 new UpdateOptions().upsert(true)));
@@ -139,7 +144,7 @@ public class MongoDB implements IMCIdentityRuneDB {
         return supplyAsync(Collections.emptyList(), () -> {
             List<Rune> runes = new ArrayList<>();
             for (Document doc : database.getCollection(RUNES).find()) {
-                String code = doc.getString("system_code");
+                String code = doc.getString(SYSTEM_CODE);
                 String name = doc.getString("display_name");
                 String item = doc.getString("item");
                 runes.add(new Rune() {

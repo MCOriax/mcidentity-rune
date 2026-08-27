@@ -19,6 +19,16 @@ import java.util.Map;
  */
 public final class MCIdentityRuneManager {
 
+    /**
+     * The setting naming the schema or database this plugin connects to.
+     */
+    private static final String DATABASE_KEY = "database";
+
+    /**
+     * The schema or database name used when the setting is absent.
+     */
+    private static final String DEFAULT_DATABASE = "mcidentityrune";
+
     private MCIdentityRuneManager() {
     }
 
@@ -37,18 +47,18 @@ public final class MCIdentityRuneManager {
             case "mysql", "mariadb" -> new MySQLDB(
                     string(options, "host", "localhost"),
                     integer(options, "port", 3306),
-                    string(options, "database", "mcidentityrune"),
+                    string(options, DATABASE_KEY, DEFAULT_DATABASE),
                     string(options, "username", "root"),
                     string(options, "password", ""));
             case "postgresql", "postgres" -> new PostgreSQLDB(
                     string(options, "host", "localhost"),
                     integer(options, "port", 5432),
-                    string(options, "database", "mcidentityrune"),
+                    string(options, DATABASE_KEY, DEFAULT_DATABASE),
                     string(options, "username", "postgres"),
                     string(options, "password", ""));
             case "mongodb", "mongo" -> new MongoDB(
                     string(options, "uri", "mongodb://localhost:27017"),
-                    string(options, "database", "mcidentityrune"));
+                    string(options, DATABASE_KEY, DEFAULT_DATABASE));
             case "central", "central_server" -> new MCIdentityRuneCentralServer(
                     string(options, "url", ""),
                     string(options, "token", ""),

@@ -104,5 +104,13 @@ and `wiki/logs/INDEX.md`. `wiki/logs/0/1/0/CHANGELOG.md` still names the deleted
 files, and stays as written: a released log is never rewritten, and the removal is
 recorded in the next version's log instead.
 
+Then added `.agents/wiki/context/repository-map.md`, on request, closing the one gap
+this task had left: the mirrored trigger row for project orientation pointed at a path
+that did not exist. It is a navigation table — where each concern sits in the source
+tree, which command verifies it, and which `wiki/` page carries the detail — and it
+links to `wiki/` rather than repeating it, because a fact is never mirrored between the
+two trees. `.agents/wiki/` is new here, so it gained a section in `.agents/INDEX.md`,
+and `AGENTS.md` lost the note saying the tree was absent.
+
 Task 3 depends on this: the 0.1.1 changelog's Removed section is the record of these
-deletions.
+deletions, and its Added section now also covers the repository map.

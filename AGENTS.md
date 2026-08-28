@@ -96,7 +96,7 @@ repository's own.
 | Touch anything that carries a version number | `{shared}/rules/versioning.md` |
 | Record a release | `{shared}/creators/changelog-creator.md` |
 | Report finished work back to the user | `{shared}/rules/work-summary.md` |
-| Need project facts, commands, or orientation | `{repo}/.agents/wiki/context/repository-map.md` |
+| Need project facts, commands, or orientation | [`.agents/wiki/context/repository-map.md`](.agents/wiki/context/repository-map.md) |
 | Do anything at all in this project | [`.agents/rules/repository.md`](.agents/rules/repository.md) |
 | Tag a change's blast radius, or write a PR body | [`.agents/git/change-tags.md`](.agents/git/change-tags.md) |
 | Plan a feature across `api`, `common`, and the platforms | [`.agents/planning/feature-implementation-steps.md`](.agents/planning/feature-implementation-steps.md) |
@@ -128,10 +128,6 @@ repository's own.
 | Write a dialect-agnostic query | [`.agents/personas/database-specialist.md`](.agents/personas/database-specialist.md) |
 | Decide how a failure behaves | [`.agents/ethics/safe-degradation.md`](.agents/ethics/safe-degradation.md) |
 | Add a source file, or copy code in | [`.agents/compliance/license-headers.md`](.agents/compliance/license-headers.md) |
-
-`{repo}/.agents/wiki/` does not exist in this repository yet; until it does,
-orientation comes from [`.agents/rules/repository.md`](.agents/rules/repository.md)
-and [`wiki/information/`](wiki/INDEX.md).
 
 ## Placement
 

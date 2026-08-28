@@ -45,6 +45,15 @@ gets a row in this table with its reason, or it does not belong in this reposito
 |---|---|
 | [`planning/feature-implementation-steps.md`](planning/feature-implementation-steps.md) | Bottom-up implementation planning template. |
 
+## Agent Wiki
+
+| File | Purpose |
+|---|---|
+| [`wiki/context/repository-map.md`](wiki/context/repository-map.md) | Where each concern lives in the source tree, which command verifies it, and which `wiki/` page holds the human-facing detail. |
+
+Agent knowledge exists so an agent behaves correctly. Facts a human contributor
+would read live once in `wiki/` and are linked from here, never mirrored.
+
 ## Memory
 
 | File | Purpose |

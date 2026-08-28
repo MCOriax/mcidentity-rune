@@ -12,28 +12,47 @@ This index is the sole authority that indexes and manages `.agents/`. Nothing
 outside `.agents/` may dictate or write files inside this tree. Any file added to
 or removed from `.agents/` is reflected here in the same commit.
 
+**This index lists local content only.** The shared conventions — branching,
+commits, pull requests, task workflow, directory placement, versioning, and the
+creators — are served by the `lxagents-agents-base` MCP connector and are read as
+`agents://{folder}/{file}.md`. They are never copied here; see the resolution steps
+in [`../AGENTS.md`](../AGENTS.md).
+
+## Overrides
+
+| Local file | Shadows | Reason |
+|---|---|---|
+
+None. Every file below is local-only content whose `name` collides with nothing in
+the shared set. A file added here that shadows a shared `name` is an override and
+gets a row in this table with its reason, or it does not belong in this repository.
+
 ## Rules
 
 | File | Purpose |
 |---|---|
 | [`rules/repository.md`](rules/repository.md) | Rules specific to this repository (own your tables, key by identity). |
-| [`rules/directories.md`](rules/directories.md) | Placement authority for `.agents/` and `wiki/`, including creating a new folder. |
-| [`rules/versioning.md`](rules/versioning.md) | Never change the project version without explicit user approval. |
 
 ## Git
 
 | File | Purpose |
 |---|---|
-| [`git/commit-conventions.md`](git/commit-conventions.md) | Conventional commit formatting rules. |
-| [`git/branching-strategy.md`](git/branching-strategy.md) | Branch naming, stacking order, schema and cross-platform change tags. |
-| [`git/pull-request-template.md`](git/pull-request-template.md) | Human-readable PR titles and the required body sections. |
+| [`git/change-tags.md`](git/change-tags.md) | The blast-radius categories a change here falls into, and where to call each one out. |
 
 ## Planning
 
 | File | Purpose |
 |---|---|
-| [`planning/task-workflow.md`](planning/task-workflow.md) | Intake, task decomposition, stacked branches, in-order merging. |
 | [`planning/feature-implementation-steps.md`](planning/feature-implementation-steps.md) | Bottom-up implementation planning template. |
+
+## Agent Wiki
+
+| File | Purpose |
+|---|---|
+| [`wiki/context/repository-map.md`](wiki/context/repository-map.md) | Where each concern lives in the source tree, which command verifies it, and which `wiki/` page holds the human-facing detail. |
+
+Agent knowledge exists so an agent behaves correctly. Facts a human contributor
+would read live once in `wiki/` and are linked from here, never mirrored.
 
 ## Memory
 
@@ -48,17 +67,7 @@ happened; it never states a rule.
 
 | File | Purpose |
 |---|---|
-| [`prompts/branch-and-commit.md`](prompts/branch-and-commit.md) | Standing prompt applying the branch and commit convention to every task. |
 | [`prompts/folia-compatibility-check.md`](prompts/folia-compatibility-check.md) | Region-threading violation review template. |
-
-## Creators
-
-| File | Purpose |
-|---|---|
-| [`creators/instruction-creator.md`](creators/instruction-creator.md) | Creates and maintains instruction files under `.agents/`. |
-| [`creators/information-creator.md`](creators/information-creator.md) | Creates and maintains documentation pages under `wiki/`. |
-| [`creators/changelog-creator.md`](creators/changelog-creator.md) | Creates and maintains versioned logs under `wiki/logs/`. |
-| [`creators/index-creator.md`](creators/index-creator.md) | Owns the template, split threshold, and audit for every `INDEX.md`. |
 
 ## Architecture
 

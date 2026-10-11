@@ -1,7 +1,7 @@
 package io.github.mcoriax.mcidentityrune.foliamc.scheduler;
 
-import io.github.mcoriax.mcidentityrune.bukkit.scheduler.PlatformScheduler;
-import io.github.mcoriax.mcidentityrune.bukkit.scheduler.PlatformTask;
+import io.github.mcoriax.mcidentity.bukkit.scheduler.PlatformScheduler;
+import io.github.mcoriax.mcidentity.bukkit.scheduler.PlatformTask;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;

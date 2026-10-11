@@ -37,7 +37,7 @@ Root package for every module: `io.github.mcoriax.mcidentityrune`.
 | Permission nodes | `bukkit/…/bukkit/permission/Permissions.java` | [`wiki/reference/commands.md`](../../../wiki/reference/commands.md) |
 | Rune menu — layout, opening, click handling | `bukkit/…/bukkit/gui/`, `bukkit/…/bukkit/listeners/` | [`wiki/information/runes.md`](../../../wiki/information/runes.md) |
 | Reading the player's active identity from the core plugin | `bukkit/…/bukkit/identity/MCIdentityBridge.java` | [`wiki/information/overview.md`](../../../wiki/information/overview.md) |
-| Scheduler abstraction that makes Folia work | `bukkit/…/bukkit/scheduler/` | [`wiki/information/architecture.md`](../../../wiki/information/architecture.md) |
+| Scheduler registry and Folia scheduler (the interface and Bukkit scheduler come from the core) | `bukkit/…/bukkit/scheduler/`, `platforms/foliamc/…/scheduler/` | [`wiki/information/architecture.md`](../../../wiki/information/architecture.md) |
 | Per-platform plugin entry points, `plugin.yml`, `config.yml` | `platforms/{spigotmc,papermc,foliamc,engine}/src/main/resources/` | [`wiki/environments/env.md`](../../../wiki/environments/env.md) |
 
 `api` and `common` are pure Java and must never import a platform type — that
@@ -51,9 +51,8 @@ boundary is a rule, not a habit. See
   add-on and is never read or written from here.
 * **Keyed by identity, never by player.** A rune is a permanent slot assignment on an
   identity, so every row is keyed by an identity UUID.
-* **MCIdentity is a hard dependency**, 4.0.0 or newer — the release where its own rune
-  system was removed and runes became this add-on's job. Declared in each
-  `plugin.yml`.
+* **MCIdentity is a hard dependency**, 4.2.0 or newer — the first release that exports
+  the scheduler types this add-on shares. Declared in each `plugin.yml`.
 * **The plugin is off by default.** `enable: false` in `config.yml` means it
   registers nothing and creates no data files until an operator turns it on, so
   "nothing happened" is a valid, expected first run.

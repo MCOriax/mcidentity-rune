@@ -1,7 +1,7 @@
 package io.github.mcoriax.mcidentityrune.foliamc;
 
+import io.github.mcoriax.mcidentity.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.bukkit.AbstractMCIdentityRunePlugin;
-import io.github.mcoriax.mcidentityrune.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.foliamc.scheduler.FoliaPlatformScheduler;
 
 /**

@@ -59,6 +59,7 @@ would read live once in `wiki/` and are linked from here, never mirrored.
 | File | Purpose |
 |---|---|
 | [`memory/tasks/shared-instruction-adoption.md`](memory/tasks/shared-instruction-adoption.md) | Task record for the duplicate-instruction audit and the 0.1.1 release. |
+| [`memory/decisions/shared-scheduler.md`](memory/decisions/shared-scheduler.md) | Why the add-on shares the core's scheduler types but keeps its own `Schedulers` registry. |
 
 Memory is always local and is never an override of anything shared. It records what
 happened; it never states a rule.

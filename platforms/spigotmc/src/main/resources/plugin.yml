@@ -10,8 +10,8 @@ author: MCOriax
 description: A rune add-on plugin for SpigotMC
 
 # MCIdentity is a hard dependency: it owns the identity a rune is attached to.
-# MCIdentity 4.0.0 or newer is expected — that is the release where its own
-# rune system was removed and runes became this add-on's job.
+# MCIdentity 4.2.0 or newer is required: it is the first release that exports
+# the scheduler types this add-on shares. An older core makes it disable itself.
 depend:
   - MCIdentity
 

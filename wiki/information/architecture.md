@@ -10,7 +10,7 @@ packages sit under `io.github.mcoriax.mcidentityrune`.
 |---|---|
 | `api` | Pure Java contracts: the rune model and the persistence interface. |
 | `common` | Pure Java logic and the storage backends. |
-| `bukkit` | Shared Bukkit core: the Rune GUI, listeners, commands, and the scheduler abstraction. |
+| `bukkit` | Shared Bukkit core: the Rune GUI, listeners, commands, and the scheduler registry. |
 | `platforms:spigotmc` | SpigotMC entry point. |
 | `platforms:papermc` | PaperMC entry point. |
 | `platforms:foliamc` | Folia entry point and its region-aware scheduler. |
@@ -60,7 +60,8 @@ core table.
 ## Threading
 
 `bukkit` targets the plain spigot-api and schedules through the
-`PlatformScheduler` abstraction. Spigot and Paper share the classic Bukkit
-scheduler; Folia uses a region-aware implementation. Database work runs on the
+`PlatformScheduler` abstraction, which the core plugin supplies. Spigot and Paper
+share the core's classic Bukkit scheduler; Folia uses a region-aware
+implementation from this plugin. Database work runs on the
 plugin's own executor and hops back onto the owning thread before touching a
 player.

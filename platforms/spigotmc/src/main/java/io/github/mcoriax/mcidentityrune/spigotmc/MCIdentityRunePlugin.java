@@ -1,8 +1,8 @@
 package io.github.mcoriax.mcidentityrune.spigotmc;
 
+import io.github.mcoriax.mcidentity.bukkit.scheduler.BukkitPlatformScheduler;
+import io.github.mcoriax.mcidentity.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.bukkit.AbstractMCIdentityRunePlugin;
-import io.github.mcoriax.mcidentityrune.bukkit.scheduler.BukkitPlatformScheduler;
-import io.github.mcoriax.mcidentityrune.bukkit.scheduler.PlatformScheduler;
 
 /**
  * SpigotMC entry point.

@@ -59,12 +59,29 @@ public final class MCIdentityRuneManager {
             case "mongodb", "mongo" -> new MongoDB(
                     string(options, "uri", "mongodb://localhost:27017"),
                     string(options, DATABASE_KEY, DEFAULT_DATABASE));
-            case "central", "central_server" -> new MCIdentityRuneCentralServer(
+            case "central", "central_server" -> createCentral(options);
+            default -> throw new IllegalArgumentException("Unknown database type: " + type);
+        };
+    }
+
+    /**
+     * Builds the central server backend. Its HTTP transport is provided by the
+     * core plugin, so a core older than 4.7.0 does not have the class and the
+     * link failure is reported as a configuration problem instead of a crash.
+     * @param options The settings map.
+     * @return The central server backend.
+     * @throws IllegalArgumentException If the installed core plugin is too old to provide the transport.
+     */
+    private static IMCIdentityRuneDB createCentral(Map<String, Object> options) {
+        try {
+            return new MCIdentityRuneCentralServer(
                     string(options, "url", ""),
                     string(options, "token", ""),
                     integer(options, "timeout_seconds", 10));
-            default -> throw new IllegalArgumentException("Unknown database type: " + type);
-        };
+        } catch (LinkageError e) {
+            throw new IllegalArgumentException(
+                    "Database type central needs MCIdentity 4.7.0 or newer", e);
+        }
     }
 
     /**

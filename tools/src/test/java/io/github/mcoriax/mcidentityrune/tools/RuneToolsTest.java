@@ -93,8 +93,11 @@ class RuneToolsTest {
         assertEquals(tool.getDescription(), proxy.getDescription());
         assertEquals(tool.getParametersJsonSchema(), proxy.getParametersJsonSchema());
         assertEquals(tool.getCategories(), proxy.getCategories());
-        assertEquals(proxy, proxy);
-        assertNotEquals(proxy, adapt(tool));
+        // Proxy identity: equal to itself, never to another proxy of the same tool.
+        Object self = proxy;
+        Object other = adapt(tool);
+        assertTrue(proxy.equals(self));
+        assertFalse(proxy.equals(other));
         assertEquals(System.identityHashCode(proxy), proxy.hashCode());
         assertTrue(proxy.toString().contains("get_my_runes"));
 

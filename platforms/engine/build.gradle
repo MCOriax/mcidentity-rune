@@ -42,11 +42,11 @@ dependencies {
     // that same capability and Gradle rejects them as a mutually exclusive
     // conflict. Platform detection is done by runtime reflection, so no
     // compile-time Paper or Spigot dependency is required.
-    compileOnly 'dev.folia:folia-api:26.2.build.1-beta'
+    compileOnly 'dev.folia:folia-api:26.3.build.5-alpha'
 
     // compileOnly is not inherited by the test classpath. The plugin class needs
     // the Bukkit API to link; the core plugin is deliberately absent.
-    testImplementation 'dev.folia:folia-api:26.2.build.1-beta'
+    testImplementation 'dev.folia:folia-api:26.3.build.5-alpha'
     testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.2'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

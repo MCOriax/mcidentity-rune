@@ -26,13 +26,13 @@ dependencies {
     compileOnly 'org.postgresql:postgresql:42.7.13'
     compileOnly 'org.mongodb:mongodb-driver-sync:5.9.1'
 
-    compileOnly 'dev.folia:folia-api:26.2.build.1-beta'
+    compileOnly 'dev.folia:folia-api:26.3.build.5-alpha'
 
     // compileOnly is not inherited by the test classpath; bukkit (which
     // re-exposes api and common) is added back for tests explicitly.
     testImplementation project(':bukkit')
     testImplementation("io.github.mcoriax:mcidentity-bukkit:${project.property('mcidentity-core-version')}") { transitive = false }
-    testImplementation 'dev.folia:folia-api:26.2.build.1-beta'
+    testImplementation 'dev.folia:folia-api:26.3.build.5-alpha'
     testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.2'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

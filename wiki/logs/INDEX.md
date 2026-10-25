@@ -17,6 +17,7 @@ new version directory requires user approval — see the shared versioning rule,
 
 | Version | Summary | Files |
 |---|---|---|
+| [`0/3/0`](0/3/0/CHANGELOG.md) | An `agents` block whose model and key default to `global`, shared with MCAgents 6.2.0. | `CHANGELOG.md` |
 | [`0/2/0`](0/2/0/CHANGELOG.md) | Minecraft 26.3, the core's shared scheduler and central HTTP client, two MCAgents tools, and shared Publish/Release gated on a merged release branch. | `CHANGELOG.md` |
 | [`0/1/1`](0/1/1/CHANGELOG.md) | SonarQube duplicated literals extracted into constants; the eleven instruction copies shadowing the shared set removed. | `CHANGELOG.md` |
 | [`0/1/0`](0/1/0/CHANGELOG.md) | Agent instruction and documentation architecture added to the repository. | `CHANGELOG.md` |

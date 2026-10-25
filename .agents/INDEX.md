@@ -59,7 +59,7 @@ would read live once in `wiki/` and are linked from here, never mirrored.
 | File | Purpose |
 |---|---|
 | [`memory/tasks/shared-instruction-adoption.md`](memory/tasks/shared-instruction-adoption.md) | Task record for the duplicate-instruction audit and the 0.1.1 release. |
-| [`memory/tasks/plugin-unification.md`](memory/tasks/plugin-unification.md) | Record of the shared release workflows, Minecraft 26.3 support and the MCAgents tools sub-project. |
+| [`memory/tasks/plugin-unification.md`](memory/tasks/plugin-unification.md) | Record of the shared release workflows, Minecraft 26.3 support, the MCAgents tools sub-project, the release-branch gate, and the 0.2.0 release — closed. |
 | [`memory/decisions/shared-scheduler.md`](memory/decisions/shared-scheduler.md) | Why the add-on shares the core's scheduler types but keeps its own `Schedulers` registry. |
 
 Memory is always local and is never an override of anything shared. It records what

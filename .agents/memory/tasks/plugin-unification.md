@@ -6,6 +6,7 @@ description: Record of the cross-plugin unification — shared Publish/Release w
 # Task — Plugin Unification
 
 *Opened on project version 0.1.1. The version is unchanged by this work.*
+*Closed on version 0.2.0.*
 
 ## Goal
 
@@ -29,6 +30,7 @@ carrying its own copy of the logic.
   so no structural change is made to it.
 * `project-version` is not bumped and no `wiki/logs/` directory is created, so there is
   no release task in this chain.
+  *Note: the owner later approved a release, so Task 6 cuts version 0.2.0.*
 * The same branch names are used in every plugin repository; `MCEngine/actions` merges
   first, and the tools task waits for `MCPaimon/mcagents`.
 
@@ -36,10 +38,13 @@ carrying its own copy of the logic.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `chore/plugin-unification-plan` | |
-| 2 | Shared Publish and Release callers | `ci/release-workflows` | |
-| 3 | Minecraft 26.3 support | `build/minecraft-26-3` | |
-| 4 | MCAgents tools sub-project | `feat/agent-tools` | |
+| 1 | Task record | `chore/plugin-unification-plan` | #18 |
+| 2 | Shared Publish and Release callers | `ci/release-workflows` | #19 |
+| 2a | Release package access follow-up | `fix/release-package-access` | #20 |
+| 3 | Minecraft 26.3 support | `build/minecraft-26-3` | #21 |
+| 4 | MCAgents tools sub-project | `feat/agent-tools` | #22 |
+| 5 | Publish only after a release branch merges | `ci/release-branch-gate` | #23 |
+| 6 | Release 0.2.0 | `release/0.2.0` | #24 |
 
 ## Entries
 
@@ -91,3 +96,23 @@ online player and take no target argument, so they only ever answer about the ca
 * Left: no live-server test against a real MCAgents install yet; the categories `rune`,
   `player_info` and `server_info` are not checked against an MCAgents `categories.json`,
   which the MCAgents repository does not ship.
+
+### Task 5 — ci/release-branch-gate
+
+Publish now triggers on a merged `release/{version}` pull request into `master` instead
+of every push; `workflow_dispatch` on `master` stays as a retry. Release follows Publish
+runs on `release/**` and `master`. The logic that checks `{version}` against the merged
+`project-version` lives in the shared workflow (MCEngine/actions#3); the callers here
+only changed their triggers.
+
+### Task 6 — release/0.2.0
+
+`project-version` moved from 0.1.1 to 0.2.0 with the owner's approval — a minor bump,
+because the MCAgents tools and the new minimum core version 4.2.0 are user-facing.
+`wiki/logs/0/2/0/CHANGELOG.md` records everything merged since 0.1.1, including Task 5,
+and `wiki/logs/INDEX.md` carries its row. 0.1.1 was never tagged, so merging this branch
+is what triggers the first Publish and Release.
+
+## Status
+
+**Done.** Every task landed or is open for review; the chain closes on version 0.2.0.

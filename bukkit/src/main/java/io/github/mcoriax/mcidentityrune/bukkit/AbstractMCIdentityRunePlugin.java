@@ -6,6 +6,8 @@ import io.github.mcoriax.mcidentityrune.api.db.IMCIdentityRuneDB;
 import io.github.mcoriax.mcidentityrune.bukkit.bridge.mcagents.MCAgentsToolRegistrar;
 import io.github.mcoriax.mcidentityrune.bukkit.tabcompleter.MCIdentityRuneTabCompleter;
 import io.github.mcoriax.mcidentityrune.bukkit.commands.MCIdentityRuneCommand;
+import io.github.mcoriax.mcidentityrune.bukkit.config.AgentsSettings;
+import io.github.mcoriax.mcidentityrune.bukkit.config.MCAgentsGlobal;
 import io.github.mcoriax.mcidentityrune.bukkit.identity.MCIdentityBridge;
 import io.github.mcoriax.mcidentityrune.bukkit.listeners.RuneGuiListener;
 import io.github.mcoriax.mcidentityrune.bukkit.scheduler.Schedulers;
@@ -87,6 +89,39 @@ public abstract class AbstractMCIdentityRunePlugin extends JavaPlugin {
     private MCIdentityRuneService service;
 
     /**
+     * The {@code agents} block of {@code config.yml}, read on enable; both
+     * values {@value AgentsSettings#GLOBAL} until then.
+     */
+    private volatile AgentsSettings agentsSettings = new AgentsSettings(null, null);
+
+    /**
+     * Gets the {@code agents} block as configured, with {@code global} values
+     * left unresolved.
+     * @return The agents settings read on enable.
+     */
+    public AgentsSettings getAgentsSettings() {
+        return agentsSettings;
+    }
+
+    /**
+     * Gets the AI model this plugin's agent work runs on: {@code agents.model},
+     * or MCAgents' own when it is {@code global}.
+     * @return The model id, blank when it is global and MCAgents has none.
+     */
+    public String getAgentsModel() {
+        return agentsSettings.resolveModel(new MCAgentsGlobal());
+    }
+
+    /**
+     * Gets the OpenRouter API key this plugin's agent work runs on:
+     * {@code agents.token}, or MCAgents' own when it is {@code global}.
+     * @return The key, blank when it is global and MCAgents has none.
+     */
+    public String getAgentsToken() {
+        return agentsSettings.resolveToken(new MCAgentsGlobal());
+    }
+
+    /**
      * Supplies the platform specific scheduler installed during {@link #onEnable()}.
      * @return the scheduler implementation for this platform.
      */
@@ -130,6 +165,10 @@ public abstract class AbstractMCIdentityRunePlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+
+        agentsSettings = AgentsSettings.read(getConfig());
+        getLogger().info("AI agent model: " + (agentsSettings.globalModel()
+                ? "global (MCAgents)" : agentsSettings.model()));
 
         Plugin corePlugin = getServer().getPluginManager().getPlugin(CORE_PLUGIN_NAME);
         if (corePlugin == null) {

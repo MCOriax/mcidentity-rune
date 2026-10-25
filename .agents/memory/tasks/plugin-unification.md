@@ -68,3 +68,26 @@ yet). The engine layout already matched MCIdentity, so nothing structural change
 `./gradlew build` passes locally.
 
 * `org.jetbrains:annotations` is now declared `compileOnly` in `bukkit`, because spigot-api 26.3 no longer puts it on the compile classpath.
+
+### Task 4 — feat/agent-tools
+
+Added the pure Java `tools` module (`include 'tools'`) with two read-only tools for
+in-game players: `get_my_runes` (the slots of the caller's active identity) and
+`list_rune_types` (the registered rune catalogue). Both refuse any caller that is not an
+online player and take no target argument, so they only ever answer about the caller.
+
+* MCAgents is bound by reflection, not compiled against: `MCAgentsToolAdapter` builds a
+  `Proxy` of `io.github.mcpaimon.mcagents.tools.AITool` from the MCAgents classloader and
+  reads `accountType()`/`accountUuid()` off the `AIAccount` record. The MCPaimon package
+  registry is another organisation, so this build's token cannot resolve it.
+* `bukkit/…/bridge/mcagents/MCAgentsToolRegistrar` registers the tools at the end of
+  enable; `BukkitRuneToolPort` reads the identity on the player's thread and the runes
+  through the async provider. Absent MCAgents is one info line; a binding failure is one
+  warning.
+* `bukkit` declares `tools` `compileOnly` and the engine shades it with `implementation`,
+  so the published `mcidentity-rune-bukkit` POM does not point at the unpublished module.
+* `MCAgents` added to `softdepend` in all four `plugin.yml` files. Human page:
+  `wiki/reference/agent-tools.md`.
+* Left: no live-server test against a real MCAgents install yet; the categories `rune`,
+  `player_info` and `server_info` are not checked against an MCAgents `categories.json`,
+  which the MCAgents repository does not ship.

@@ -37,6 +37,8 @@ Root package for every module: `io.github.mcoriax.mcidentityrune`.
 | Permission nodes | `bukkit/…/bukkit/permission/Permissions.java` | [`wiki/reference/commands.md`](../../../wiki/reference/commands.md) |
 | Rune menu — layout, opening, click handling | `bukkit/…/bukkit/gui/`, `bukkit/…/bukkit/listeners/` | [`wiki/information/runes.md`](../../../wiki/information/runes.md) |
 | Reading the player's active identity from the core plugin | `bukkit/…/bukkit/identity/MCIdentityBridge.java` | [`wiki/information/overview.md`](../../../wiki/information/overview.md) |
+| MCAgents AI tools — the tools, the `PluginTool` contract, and the reflective `AITool` adapter | `tools/…/tools/` | [`wiki/reference/agent-tools.md`](../../../wiki/reference/agent-tools.md) |
+| Registering the tools with MCAgents, and the live port they read | `bukkit/…/bukkit/bridge/mcagents/` | [`wiki/reference/agent-tools.md`](../../../wiki/reference/agent-tools.md) |
 | Scheduler registry and Folia scheduler (the interface and Bukkit scheduler come from the core) | `bukkit/…/bukkit/scheduler/`, `platforms/foliamc/…/scheduler/` | [`wiki/information/architecture.md`](../../../wiki/information/architecture.md) |
 | Per-platform plugin entry points, `plugin.yml`, `config.yml` | `platforms/{spigotmc,papermc,foliamc,engine}/src/main/resources/` | [`wiki/environments/env.md`](../../../wiki/environments/env.md) |
 

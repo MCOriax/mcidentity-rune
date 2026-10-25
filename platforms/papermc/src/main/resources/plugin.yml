@@ -15,6 +15,11 @@ description: A rune add-on plugin for PaperMC
 depend:
   - MCIdentity
 
+# MCAgents is optional: when installed, the rune AI tools are registered with it.
+# Listing it here makes MCAgents enable first and its classes visible.
+softdepend:
+  - MCAgents
+
 libraries:
   - com.google.code.gson:gson:2.13.2
   - org.postgresql:postgresql:42.7.11

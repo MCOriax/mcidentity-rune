@@ -11,6 +11,7 @@ packages sit under `io.github.mcoriax.mcidentityrune`.
 | `api` | Pure Java contracts: the rune model and the persistence interface. |
 | `common` | Pure Java logic and the storage backends. |
 | `bukkit` | Shared Bukkit core: the Rune GUI, listeners, commands, and the scheduler registry. |
+| `tools` | Pure Java MCAgents AI tools, bound to the optional MCAgents plugin by reflection. See [`agent-tools.md`](../reference/agent-tools.md). |
 | `platforms:spigotmc` | SpigotMC entry point. |
 | `platforms:papermc` | PaperMC entry point. |
 | `platforms:foliamc` | Folia entry point and its region-aware scheduler. |

@@ -3,6 +3,7 @@ package io.github.mcoriax.mcidentityrune.bukkit;
 import io.github.mcoriax.mcidentity.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentity.bukkit.scheduler.PlatformTask;
 import io.github.mcoriax.mcidentityrune.api.db.IMCIdentityRuneDB;
+import io.github.mcoriax.mcidentityrune.bukkit.bridge.mcagents.MCAgentsToolRegistrar;
 import io.github.mcoriax.mcidentityrune.bukkit.tabcompleter.MCIdentityRuneTabCompleter;
 import io.github.mcoriax.mcidentityrune.bukkit.commands.MCIdentityRuneCommand;
 import io.github.mcoriax.mcidentityrune.bukkit.identity.MCIdentityBridge;
@@ -154,6 +155,10 @@ public abstract class AbstractMCIdentityRunePlugin extends JavaPlugin {
         getCommand("rune").setExecutor(new MCIdentityRuneCommand(this, service));
         getCommand("rune").setTabCompleter(new MCIdentityRuneTabCompleter());
         getServer().getPluginManager().registerEvents(new RuneGuiListener(service), this);
+
+        // Optional: hands the read-only rune tools to MCAgents when it is
+        // installed. Never fails the enable; an absent MCAgents is one info line.
+        MCAgentsToolRegistrar.registerAll(this);
 
         getLogger().info("MCIdentityRunePlugin has been enabled!");
     }

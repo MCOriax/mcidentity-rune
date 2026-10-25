@@ -21,6 +21,9 @@ dependencies {
     implementation project(':api')
     implementation project(':common')
     implementation project(':bukkit')
+    // The MCAgents AI tools; bukkit only compiles against them, so the engine
+    // is where they are shaded into the universal jar.
+    implementation project(':tools')
     compileOnly("io.github.mcoriax:mcidentity-bukkit:${project.property('mcidentity-core-version')}") { transitive = false }
 
     // The three platform modules are bundled so the universal jar carries every

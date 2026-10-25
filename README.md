@@ -16,6 +16,7 @@ property. Swap identity and your runes change with it.
 - Selectable storage: SQLite (default), MySQL, PostgreSQL, MongoDB, or the
   MCIdentity central REST server.
 - Fully asynchronous persistence, cached per identity and dropped on swap.
+- Optional read-only MCAgents AI tools — see [`wiki/reference/agent-tools.md`](wiki/reference/agent-tools.md).
 
 ## Quick start
 

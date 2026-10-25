@@ -19,6 +19,11 @@ dependencies {
     api project(':api')
     api project(':common')
 
+    // The MCAgents tools are bundled by the engine jar, like the platform
+    // modules. Declared compileOnly so the published bukkit POM does not
+    // reference the unpublished tools module.
+    compileOnly project(':tools')
+
     compileOnly 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
 
     // spigot-api declares the JetBrains annotations as provided, so they are not on

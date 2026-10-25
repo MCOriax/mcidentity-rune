@@ -34,6 +34,7 @@ This index never writes into `.agents/`.
 | [`reference/commands.md`](reference/commands.md) | `/rune` subcommands and their permission nodes. |
 | [`reference/database.md`](reference/database.md) | Storage backends and the rune schema. |
 | [`reference/api.md`](reference/api.md) | Developer API for integrating plugins. |
+| [`reference/agent-tools.md`](reference/agent-tools.md) | The optional MCAgents AI tools, what they return, and who can use them. |
 
 ## Guides
 

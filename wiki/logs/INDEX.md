@@ -17,6 +17,8 @@ new version directory requires user approval — see the shared versioning rule,
 
 | Version | Summary | Files |
 |---|---|---|
+| [`0/5/0`](0/5/0/CHANGELOG.md) | Each `/rune` subcommand gated by its own node; oversized classes split into single-responsibility files. | `CHANGELOG.md` |
+| [`0/4/0`](0/4/0/CHANGELOG.md) | Each of the nine `agents` modalities read on its own, resolving `global` from MCAgents 6.3.0. | `CHANGELOG.md` |
 | [`0/3/0`](0/3/0/CHANGELOG.md) | An `agents` block whose model and key default to `global`, shared with MCAgents 6.2.0. | `CHANGELOG.md` |
 | [`0/2/0`](0/2/0/CHANGELOG.md) | Minecraft 26.3, the core's shared scheduler and central HTTP client, two MCAgents tools, and shared Publish/Release gated on a merged release branch. | `CHANGELOG.md` |
 | [`0/1/1`](0/1/1/CHANGELOG.md) | SonarQube duplicated literals extracted into constants; the eleven instruction copies shadowing the shared set removed. | `CHANGELOG.md` |

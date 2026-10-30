@@ -20,11 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -79,9 +75,9 @@ public class MongoDB implements IMCIdentityRuneDB {
     private final MongoDatabase database;
 
     /**
-     * Dedicated executor running every database operation off the game thread.
+     * Runs every database operation off the game thread.
      */
-    private final ExecutorService executor;
+    private final AsyncDbWorker worker;
 
     /**
      * Creates a MongoDB backend for the given connection string.
@@ -91,7 +87,7 @@ public class MongoDB implements IMCIdentityRuneDB {
     public MongoDB(String uri, String dbName) {
         this.mongoClient = MongoClients.create(uri);
         this.database = this.mongoClient.getDatabase(dbName);
-        this.executor = createExecutor();
+        this.worker = createWorker();
     }
 
     /**
@@ -101,29 +97,23 @@ public class MongoDB implements IMCIdentityRuneDB {
     protected MongoDB(MongoDatabase database) {
         this.mongoClient = null;
         this.database = database;
-        this.executor = createExecutor();
+        this.worker = createWorker();
     }
 
     /**
      * Builds the daemon worker pool shared by every operation.
-     * @return The executor service.
+     * @return The worker.
      */
-    private static ExecutorService createExecutor() {
-        AtomicInteger counter = new AtomicInteger(1);
-        return Executors.newFixedThreadPool(4, runnable -> {
-            Thread thread = new Thread(runnable, "MCIdentityRune-MongoDB-" + counter.getAndIncrement());
-            thread.setDaemon(true);
-            return thread;
-        });
+    private static AsyncDbWorker createWorker() {
+        return new AsyncDbWorker(4, "MCIdentityRune-MongoDB", LOGGER, RuntimeException.class);
     }
 
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> initializeSchema() {
-        return CompletableFuture.runAsync(
+        return worker.runUnguarded(
                 () -> database.getCollection(RUNES).createIndex(
-                        new Document(SYSTEM_CODE, 1), new IndexOptions().unique(true)),
-                executor);
+                        new Document(SYSTEM_CODE, 1), new IndexOptions().unique(true)));
     }
 
     /** {@inheritDoc} */
@@ -147,11 +137,7 @@ public class MongoDB implements IMCIdentityRuneDB {
                 String code = doc.getString(SYSTEM_CODE);
                 String name = doc.getString("display_name");
                 String item = doc.getString("item");
-                runes.add(new Rune() {
-                    @Override public String getSystemCode() { return code; }
-                    @Override public String getDisplayName() { return name; }
-                    @Override public String getItem() { return item; }
-                });
+                runes.add(new StoredRune(code, name, item));
             }
             return runes;
         });
@@ -195,7 +181,7 @@ public class MongoDB implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public void shutdown() {
-        executor.shutdown();
+        worker.shutdown();
         if (mongoClient != null) {
             mongoClient.close();
         }
@@ -204,37 +190,22 @@ public class MongoDB implements IMCIdentityRuneDB {
     // --- Internal helpers ---
 
     /**
-     * Runs a write asynchronously, logging any driver failure without failing
-     * the returned future.
+     * Runs a write, logging any driver failure without failing the returned future.
      * @param action The action to run.
      * @return A future that completes once the write finishes.
      */
     private CompletableFuture<Void> runAsync(Runnable action) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                action.run();
-            } catch (RuntimeException e) {
-                LOGGER.log(Level.WARNING, "Rune database write failed", e);
-            }
-        }, executor);
+        return worker.write(action::run);
     }
 
     /**
-     * Supplies a read asynchronously, returning a fallback on failure.
+     * Supplies a read, returning a fallback on failure.
      * @param fallback The value to return if the read fails.
      * @param action The action producing the result.
      * @param <T> The result type.
      * @return A future completing with the result, or the fallback on failure.
      */
-    @SuppressWarnings("unchecked")
-    private <T> CompletableFuture<T> supplyAsync(Object fallback, Supplier<T> action) {
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                return action.get();
-            } catch (RuntimeException e) {
-                LOGGER.log(Level.WARNING, "Rune database read failed", e);
-                return (T) fallback;
-            }
-        }, executor);
+    private <T> CompletableFuture<T> supplyAsync(T fallback, Supplier<T> action) {
+        return worker.read(fallback, action::get);
     }
 }

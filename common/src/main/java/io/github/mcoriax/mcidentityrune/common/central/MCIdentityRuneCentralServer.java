@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import io.github.mcoriax.mcidentity.common.central.CentralHttpClient;
 import io.github.mcoriax.mcidentityrune.api.db.IMCIdentityRuneDB;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
+import io.github.mcoriax.mcidentityrune.common.db.StoredRune;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -72,11 +73,7 @@ public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
                 String name = o.get("displayName").getAsString();
                 String item = o.has("item") && !o.get("item").isJsonNull()
                         ? o.get("item").getAsString() : null;
-                runes.add(new Rune() {
-                    @Override public String getSystemCode() { return code; }
-                    @Override public String getDisplayName() { return name; }
-                    @Override public String getItem() { return item; }
-                });
+                runes.add(new StoredRune(code, name, item));
             }
             return runes;
         });

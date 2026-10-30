@@ -61,6 +61,7 @@ would read live once in `wiki/` and are linked from here, never mirrored.
 | [`memory/tasks/shared-instruction-adoption.md`](memory/tasks/shared-instruction-adoption.md) | Task record for the duplicate-instruction audit and the 0.1.1 release. |
 | [`memory/tasks/plugin-unification.md`](memory/tasks/plugin-unification.md) | Record of the shared release workflows, Minecraft 26.3 support, the MCAgents tools sub-project, the release-branch gate, and the 0.2.0 release — closed. |
 | [`memory/tasks/agents-config.md`](memory/tasks/agents-config.md) | Record of the `agents` block (model and token, `global` by default) resolved against MCAgents' own settings; closed by release 0.3.0. |
+| [`memory/tasks/plugin-refactor.md`](memory/tasks/plugin-refactor.md) | Record of the `/rune` permission audit, the single-responsibility split, and the 0.5.0 release. |
 | [`memory/decisions/shared-scheduler.md`](memory/decisions/shared-scheduler.md) | Why the add-on shares the core's scheduler types but keeps its own `Schedulers` registry. |
 
 Memory is always local and is never an override of anything shared. It records what

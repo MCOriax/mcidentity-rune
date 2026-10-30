@@ -24,6 +24,21 @@ All commands live under `/rune`.
 | `mcoriax.mcidentity.rune.admin` | `op` | Every administrative command at once (`register`, `set`, `clear`) |
 | `mcoriax.mcidentity.rune.*` | `op` | Every command in this plugin |
 
+## How the nodes are checked
+
+* Every subcommand checks **its own** node before it does anything. Holding
+  `mcoriax.mcidentity.rune.command.set` is enough for `/rune set`; the `.admin`
+  parent is a convenience that grants all three administrative nodes, not an extra
+  requirement.
+* A sender without the node is told so and nothing else happens — no storage read,
+  no write.
+* Tab completion offers only the subcommands the sender holds, and slot numbers after
+  `set` or `clear` only with that subcommand's node.
+* The rune menu is display-only. Clicking a slot never assigns or clears a rune, so
+  it reaches no administrative action.
+* No subcommand reads another player's data: `set` and `clear` act on the identity
+  the sender is wearing.
+
 ## `/rune set` fills, it does not swap
 
 An assignment is permanent, so `/rune set` refuses two cases rather than writing

@@ -43,9 +43,7 @@ public final class MCIdentityRuneTabCompleter implements TabCompleter {
             return matching(subCommands, args[0]);
         }
 
-        if (args.length == 2
-                && (args[0].equalsIgnoreCase("set") || args[0].equalsIgnoreCase("clear"))
-                && sender.hasPermission(Permissions.SET)) {
+        if (args.length == 2 && slotArgumentAllowed(sender, args[0])) {
             List<String> slots = new ArrayList<>();
             for (int slot = 1; slot <= RuneGuiLayout.slotCount(); slot++) {
                 slots.add(String.valueOf(slot));
@@ -54,6 +52,24 @@ public final class MCIdentityRuneTabCompleter implements TabCompleter {
         }
 
         return List.of();
+    }
+
+    /**
+     * Whether the sender may be offered slot numbers after a subcommand: only
+     * after {@code set} or {@code clear}, and only with that subcommand's own node.
+     *
+     * @param sender     The sender completing.
+     * @param subCommand The first argument typed.
+     * @return True when slot numbers should be suggested.
+     */
+    private static boolean slotArgumentAllowed(CommandSender sender, String subCommand) {
+        if (subCommand.equalsIgnoreCase("set")) {
+            return sender.hasPermission(Permissions.SET);
+        }
+        if (subCommand.equalsIgnoreCase("clear")) {
+            return sender.hasPermission(Permissions.CLEAR);
+        }
+        return false;
     }
 
     /**

@@ -32,7 +32,11 @@ import java.util.Objects;
 public final class MCIdentityRuneCommand implements CommandExecutor {
 
     /**
-     * Permission required by the administrative subcommands.
+     * The parent node granting every administrative subcommand.
+     *
+     * <p>Kept for callers of the published {@code bukkit} module. The command no
+     * longer checks it directly: each subcommand checks its own node, and this
+     * parent grants all of them through {@code plugin.yml}.</p>
      */
     public static final String ADMIN_PERMISSION = Permissions.ADMIN;
 
@@ -51,14 +55,16 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0) {
-            return require(sender, Permissions.USE) && handleOpen(sender);
+            return !require(sender, Permissions.USE) || handleOpen(sender);
         }
 
+        // Each arm checks its own node before its handler runs. A refused check
+        // ends the command: the handler is never reached without the node.
         return switch (args[0].toLowerCase()) {
-            case "list" -> require(sender, Permissions.LIST) && handleList(sender);
-            case "register" -> require(sender, Permissions.REGISTER) && handleRegister(sender, args);
-            case "set" -> require(sender, Permissions.SET) && handleSet(sender, args);
-            case "clear" -> require(sender, Permissions.CLEAR) && handleClear(sender, args);
+            case "list" -> !require(sender, Permissions.LIST) || handleList(sender);
+            case "register" -> !require(sender, Permissions.REGISTER) || handleRegister(sender, args);
+            case "set" -> !require(sender, Permissions.SET) || handleSet(sender, args);
+            case "clear" -> !require(sender, Permissions.CLEAR) || handleClear(sender, args);
             default -> {
                 sendHelp(sender);
                 yield true;
@@ -108,10 +114,6 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
      * @return Always true.
      */
     private boolean handleRegister(CommandSender sender, String[] args) {
-        if (!sender.hasPermission(ADMIN_PERMISSION)) {
-            Messages.error(sender, "You do not have permission to register rune types.");
-            return true;
-        }
         if (args.length < 3) {
             Messages.error(sender, "Usage: /rune register <code> <display name>");
             return true;
@@ -153,10 +155,6 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
             Messages.error(sender, "Only a player can equip a rune.");
             return true;
         }
-        if (!player.hasPermission(ADMIN_PERMISSION)) {
-            Messages.error(player, "You do not have permission to equip runes.");
-            return true;
-        }
         if (args.length < 3) {
             Messages.error(player, "Usage: /rune set <slot> <code>");
             return true;
@@ -180,10 +178,6 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
     private boolean handleClear(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
             Messages.error(sender, "Only a player can clear a rune slot.");
-            return true;
-        }
-        if (!player.hasPermission(ADMIN_PERMISSION)) {
-            Messages.error(player, "You do not have permission to clear rune slots.");
             return true;
         }
         if (args.length < 2) {
@@ -284,18 +278,19 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
     /**
      * Checks a permission, telling the sender when they lack it.
      *
-     * <p>Returns true on success so a dispatch arm can read
-     * {@code require(...) && handle(...)} and short-circuit cleanly.</p>
+     * <p>A dispatch arm reads {@code !require(...) || handle(...)}: a refusal
+     * short-circuits to {@code true} (the command was handled, by refusing it)
+     * and the handler never runs.</p>
      *
      * @param sender The command sender.
      * @param node   The permission node required.
-     * @return True when the sender holds the node.
+     * @return True when the sender holds the node; false once refused.
      */
     private boolean require(CommandSender sender, String node) {
         if (sender.hasPermission(node)) {
             return true;
         }
         Messages.error(sender, "You do not have permission to do that.");
-        return true;
+        return false;
     }
 }

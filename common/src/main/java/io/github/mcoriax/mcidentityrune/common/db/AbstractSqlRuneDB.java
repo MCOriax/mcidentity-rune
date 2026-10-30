@@ -15,10 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -43,9 +39,9 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
     private static final Logger LOGGER = Logger.getLogger(AbstractSqlRuneDB.class.getName());
 
     /**
-     * Dedicated executor running every database operation off the game thread.
+     * Runs every database operation off the game thread.
      */
-    private final ExecutorService executor;
+    private final AsyncDbWorker worker;
 
     /**
      * Creates the backend with its own asynchronous executor.
@@ -54,12 +50,7 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
      * @param poolName The base name given to the worker threads.
      */
     protected AbstractSqlRuneDB(int poolSize, String poolName) {
-        AtomicInteger counter = new AtomicInteger(1);
-        this.executor = Executors.newFixedThreadPool(poolSize, runnable -> {
-            Thread thread = new Thread(runnable, poolName + "-" + counter.getAndIncrement());
-            thread.setDaemon(true);
-            return thread;
-        });
+        this.worker = new AsyncDbWorker(poolSize, poolName, LOGGER, SQLException.class);
     }
 
     /**
@@ -158,11 +149,7 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
                     String code = rs.getString("system_code");
                     String name = rs.getString("display_name");
                     String item = rs.getString("item");
-                    runes.add(new Rune() {
-                        @Override public String getSystemCode() { return code; }
-                        @Override public String getDisplayName() { return name; }
-                        @Override public String getItem() { return item; }
-                    });
+                    runes.add(new StoredRune(code, name, item));
                 }
             }
             return runes;
@@ -213,7 +200,7 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public void shutdown() {
-        executor.shutdown();
+        worker.shutdown();
     }
 
     // --- Internal helpers ---
@@ -225,13 +212,7 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
      * @return A future that completes once the write finishes.
      */
     protected CompletableFuture<Void> runAsync(SqlConsumer action) {
-        return CompletableFuture.runAsync(() -> {
-            try (Connection conn = openConnection()) {
-                action.accept(conn);
-            } catch (SQLException e) {
-                LOGGER.log(Level.WARNING, "Rune database write failed", e);
-            }
-        }, executor);
+        return worker.write(() -> withConnection(action));
     }
 
     /**
@@ -242,13 +223,7 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
      * @return A future that completes once the write finishes.
      */
     protected CompletableFuture<Void> runAsyncOrThrow(SqlConsumer action, String failureMessage) {
-        return CompletableFuture.runAsync(() -> {
-            try (Connection conn = openConnection()) {
-                action.accept(conn);
-            } catch (SQLException e) {
-                throw new RuntimeException(failureMessage, e);
-            }
-        }, executor);
+        return worker.writeOrThrow(() -> withConnection(action), failureMessage);
     }
 
     /**
@@ -262,14 +237,22 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
      */
     @SuppressWarnings("unchecked")
     protected <T> CompletableFuture<T> supplyAsync(Object fallback, SqlFunction<T> action) {
-        return CompletableFuture.supplyAsync(() -> {
+        return worker.read((T) fallback, () -> {
             try (Connection conn = openConnection()) {
                 return action.apply(conn);
-            } catch (SQLException e) {
-                LOGGER.log(Level.WARNING, "Rune database read failed", e);
-                return (T) fallback;
             }
-        }, executor);
+        });
+    }
+
+    /**
+     * Runs an action with a short-lived connection, closing it afterwards.
+     * @param action The action to run with an open connection.
+     * @throws SQLException If the connection or the action fails.
+     */
+    private void withConnection(SqlConsumer action) throws SQLException {
+        try (Connection conn = openConnection()) {
+            action.accept(conn);
+        }
     }
 
     /**

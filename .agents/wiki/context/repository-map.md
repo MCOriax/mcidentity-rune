@@ -35,7 +35,7 @@ Root package for every module: `io.github.mcoriax.mcidentityrune`.
 | Shared SQL implementation every relational backend extends | `common/…/common/db/AbstractSqlRuneDB.java` | — |
 | The worker pool and read/write failure semantics every backend shares; the stored rune shape every backend returns | `common/…/common/db/AsyncDbWorker.java`, `common/…/common/db/StoredRune.java` | — |
 | Reading `database.*` connection settings, and creating the schema on enable with its retry ticker | `bukkit/…/bukkit/config/DatabaseOptions.java`, `bukkit/…/bukkit/storage/RuneStorageInitializer.java` | [`wiki/reference/database.md`](../../../wiki/reference/database.md) |
-| Commands and tab completion | `bukkit/…/bukkit/commands/`, `bukkit/…/bukkit/tabcompleter/` | [`wiki/reference/commands.md`](../../../wiki/reference/commands.md) |
+| Commands and tab completion — `MCIdentityRuneCommand` dispatches and checks the node; one `RuneSubcommand` class per subcommand | `bukkit/…/bukkit/commands/`, `bukkit/…/bukkit/tabcompleter/` | [`wiki/reference/commands.md`](../../../wiki/reference/commands.md) |
 | Permission nodes | `bukkit/…/bukkit/permission/Permissions.java` | [`wiki/reference/commands.md`](../../../wiki/reference/commands.md) |
 | Rune menu — layout, opening, click handling | `bukkit/…/bukkit/gui/`, `bukkit/…/bukkit/listeners/` | [`wiki/information/runes.md`](../../../wiki/information/runes.md) |
 | Reading the player's active identity from the core plugin | `bukkit/…/bukkit/identity/MCIdentityBridge.java` | [`wiki/information/overview.md`](../../../wiki/information/overview.md) |

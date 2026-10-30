@@ -8,8 +8,6 @@ import io.github.mcoriax.mcidentityrune.bukkit.scheduler.Schedulers;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
-import java.util.Locale;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -68,8 +66,8 @@ public final class MCIdentityRuneService {
      * that UUID. A player who swaps identity mid-interaction therefore cannot
      * write to the identity they just left.</p>
      *
-     * <p>Two rules govern equipping, and both live here rather than at the
-     * command so a future menu or API caller inherits them:</p>
+     * <p>Two rules govern equipping, decided by {@link RuneSlotRules} here rather
+     * than at the command so a future menu or API caller inherits them:</p>
      *
      * <ul>
      *   <li><strong>An assignment is permanent.</strong> A rune may fill an
@@ -94,7 +92,7 @@ public final class MCIdentityRuneService {
         }
 
         UUID identityUuid = identity.identityUuid();
-        String code = normalise(runeCode);
+        String code = RuneSlotRules.normalise(runeCode);
 
         // Clearing skips both rules deliberately. It is the administrative way
         // to correct a bad row, and the only way a slot is ever emptied.
@@ -102,15 +100,10 @@ public final class MCIdentityRuneService {
             return announceAndWrite(player, identityUuid, slot, null, RuneSetResult.CLEARED);
         }
 
-        return provider.getEquippedRunes(identityUuid).thenCompose(equipped -> {
-            if (equipped.containsKey(slot)) {
-                return CompletableFuture.completedFuture(RuneSetResult.SLOT_OCCUPIED);
-            }
-            if (holdsRune(equipped, code)) {
-                return CompletableFuture.completedFuture(RuneSetResult.DUPLICATE_RUNE);
-            }
-            return announceAndWrite(player, identityUuid, slot, code, RuneSetResult.SET);
-        });
+        return provider.getEquippedRunes(identityUuid).thenCompose(equipped ->
+                RuneSlotRules.refusal(equipped, slot, code)
+                        .map(CompletableFuture::completedFuture)
+                        .orElseGet(() -> announceAndWrite(player, identityUuid, slot, code, RuneSetResult.SET)));
     }
 
     /**
@@ -149,41 +142,6 @@ public final class MCIdentityRuneService {
             return provider.setEquippedRune(identityUuid, slot, runeCode)
                     .thenApply(ignored -> success);
         });
-    }
-
-    /**
-     * Whether an identity already holds a rune code in any slot.
-     *
-     * <p>Compared case-insensitively rather than by a plain lookup: the provider
-     * lower-cases what it writes, but a row predating that — or edited straight
-     * in the database — may not be, and a rule that a different casing slips
-     * past is not a rule.</p>
-     *
-     * @param equipped Slot number to rune code.
-     * @param runeCode The normalised code being equipped.
-     * @return True when the rune is already held.
-     */
-    private static boolean holdsRune(Map<Integer, String> equipped, String runeCode) {
-        for (String held : equipped.values()) {
-            if (runeCode.equals(normalise(held))) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Trims and lower-cases a rune code, preserving null so a clear stays a clear.
-     *
-     * @param value The raw code.
-     * @return The normalised code, or null.
-     */
-    private static String normalise(String value) {
-        if (value == null) {
-            return null;
-        }
-        String trimmed = value.trim();
-        return trimmed.isEmpty() ? null : trimmed.toLowerCase(Locale.ROOT);
     }
 
     /**

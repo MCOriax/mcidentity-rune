@@ -7,7 +7,7 @@ description: Record of the /rune permission audit, the single-responsibility spl
 
 *Opened on project version 0.4.0.*
 
-**Status:** in progress — 1 of 3
+**Status:** in progress — 2 of 3
 
 ## Goal
 
@@ -58,3 +58,19 @@ permission fixes.
 * New `MCIdentityRuneCommandPermissionTest` (5 tests); `wiki/reference/commands.md`
   says how the nodes are checked.
 * Next: task 2 splits the hot-spot classes.
+
+### Task 2 — refactor/single-responsibility
+
+* `AbstractSqlRuneDB`, `MongoDB` → their shared daemon pool and log-and-fall-back
+  semantics moved to `common.db.AsyncDbWorker`; the three anonymous `Rune` classes
+  (SQL, MongoDB, central server) replaced by `common.db.StoredRune`.
+* `AbstractMCIdentityRunePlugin` → schema retry ticker in
+  `bukkit.storage.RuneStorageInitializer`, connection settings in
+  `bukkit.config.DatabaseOptions`.
+* `MCIdentityRuneCommand` → a dispatcher over one `RuneSubcommand` per subcommand
+  (`Open`, `List`, `Register`, `Set`, `Clear`), with `RuneSlotChange` shared by set and
+  clear.
+* `MCIdentityRuneService` → the two equip rules in `RuneSlotRules`; the public
+  `RuneSetResult` stays nested so the published `bukkit` module keeps its API.
+* No config key, schema, message or `api` type changed; `./gradlew build` passes.
+* Next: the release task.

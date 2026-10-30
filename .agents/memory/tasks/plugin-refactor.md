@@ -7,7 +7,9 @@ description: Record of the /rune permission audit, the single-responsibility spl
 
 *Opened on project version 0.4.0.*
 
-**Status:** in progress — 2 of 3
+*Closed on version 0.5.0, cut with the owner's approval.*
+
+**Status:** done — 3 of 3
 
 ## Goal
 
@@ -74,3 +76,10 @@ permission fixes.
   `RuneSetResult` stays nested so the published `bukkit` module keeps its API.
 * No config key, schema, message or `api` type changed; `./gradlew build` passes.
 * Next: the release task.
+
+### Task 3 — release/0.5.0
+
+Cut version 0.5.0 with the owner's approval: `project-version` bumped, and
+`wiki/logs/0/5/0/CHANGELOG.md` covers tasks 1 and 2, with its row in the logs index (the
+missing 0.4.0 row added beside it). The record is closed; Publish tags `v0.5.0` when this
+branch's pull request merges.

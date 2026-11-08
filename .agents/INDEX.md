@@ -63,6 +63,7 @@ would read live once in `wiki/` and are linked from here, never mirrored.
 | [`memory/tasks/agents-config.md`](memory/tasks/agents-config.md) | Record of the `agents` block (model and token, `global` by default) resolved against MCAgents' own settings; closed by release 0.3.0. |
 | [`memory/tasks/plugin-refactor.md`](memory/tasks/plugin-refactor.md) | Record of the `/rune` permission audit, the single-responsibility split, and the 0.5.0 release. |
 | [`memory/decisions/shared-scheduler.md`](memory/decisions/shared-scheduler.md) | Why the add-on shares the core's scheduler types but keeps its own `Schedulers` registry. |
+| [`memory/tasks/gradle-plugin-adoption.md`](memory/tasks/gradle-plugin-adoption.md) | Record of moving the root build onto the shared `io.github.mcengine.build-logic` convention plugin; closes with release 0.5.1. |
 
 Memory is always local and is never an override of anything shared. It records what
 happened; it never states a rule.

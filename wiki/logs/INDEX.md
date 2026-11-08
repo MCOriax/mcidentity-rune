@@ -17,6 +17,7 @@ new version directory requires user approval — see the shared versioning rule,
 
 | Version | Summary | Files |
 |---|---|---|
+| [`0/5/1`](0/5/1/CHANGELOG.md) | The build applies the shared `io.github.mcengine.build-logic` Gradle convention plugin. | `CHANGELOG.md` |
 | [`0/5/0`](0/5/0/CHANGELOG.md) | Each `/rune` subcommand gated by its own node; oversized classes split into single-responsibility files. | `CHANGELOG.md` |
 | [`0/4/0`](0/4/0/CHANGELOG.md) | Each of the nine `agents` modalities read on its own, resolving `global` from MCAgents 6.3.0. | `CHANGELOG.md` |
 | [`0/3/0`](0/3/0/CHANGELOG.md) | An `agents` block whose model and key default to `global`, shared with MCAgents 6.2.0. | `CHANGELOG.md` |

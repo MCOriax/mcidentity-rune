@@ -46,3 +46,17 @@ or register anything; that stays with the `/rune` commands in
   Registration happens once, at the end of this plugin's enable.
 * If the installed MCAgents does not expose the expected API, the plugin logs a
   single warning and carries on without the tools.
+
+## Permissions
+
+Every tool has a permission node. MCAgents 6.9.0 and later only offer a player the
+tools they are OP for or hold the node of, so nobody spends tokens on a tool they cannot
+use, and they check the node again when the tool runs. The server caller is never
+restricted. Older MCAgents versions ignore the nodes.
+
+| Tool | Node | Default |
+|---|---|---|
+| `get_my_runes` | `mcoriax.mcidentity.rune.tool.get_my_runes` | `true` |
+| `list_rune_types` | `mcoriax.mcidentity.rune.tool.list_rune_types` | `true` |
+
+`mcoriax.mcidentity.rune.tool.*` grants every tool with a `true` default; deny one node to hide that tool from a player.

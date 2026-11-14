@@ -65,6 +65,7 @@ would read live once in `wiki/` and are linked from here, never mirrored.
 | [`memory/decisions/shared-scheduler.md`](memory/decisions/shared-scheduler.md) | Why the add-on shares the core's scheduler types but keeps its own `Schedulers` registry. |
 | [`memory/tasks/gradle-plugin-adoption.md`](memory/tasks/gradle-plugin-adoption.md) | Record of moving the root build onto the shared `io.github.mcengine.build-logic` convention plugin; closes with release 0.5.1. |
 | [`memory/tasks/tool-permissions.md`](memory/tasks/tool-permissions.md) | Record of giving every AI tool a permission node for MCAgents to filter by; closes with release 0.6.0. |
+| [`memory/tasks/profession-wearing.md`](memory/tasks/profession-wearing.md) | Record of keying equipped runes by the player UUID for MCIdentity 5.0.0 profession wearing; closes with release 0.7.0. |
 
 Memory is always local and is never an override of anything shared. It records what
 happened; it never states a rule.

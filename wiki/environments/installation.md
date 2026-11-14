@@ -4,11 +4,11 @@
 
 * **Java 25** or newer.
 * A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3.x` API line.
-* **MCIdentity 4.2.0 or newer** installed and enabled — a hard dependency.
-  `4.2.0` is the first release that exports the scheduler types this plugin
-  shares with it; on an older core this plugin logs an error and disables itself.
-  The `central` database type needs **MCIdentity 4.7.0 or newer**, which supplies
-  its HTTP transport.
+* **MCIdentity 5.0.0 or newer** installed and enabled, a hard dependency.
+  `5.0.0` is the first release with profession wearing, where runes belong to
+  the player's own UUID; it also exports the scheduler types and the central
+  HTTP transport this plugin shares with it. On an older core this plugin logs
+  an error and disables itself.
 
 No external database is required by default — SQLite works out of the box.
 

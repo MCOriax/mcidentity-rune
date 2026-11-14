@@ -20,19 +20,19 @@ Created automatically on first start, and re-run harmlessly on every start.
 | Table | Contents |
 |---|---|
 | `identity_runes` | The registry of rune types: a unique system code, a display name, and an optional Base64 `item` template. |
-| `identity_equipped_runes` | Which rune an identity holds in which slot. |
+| `identity_equipped_runes` | Which rune a player holds in which slot, keyed by `(player_uuid, slot_number)`. |
 
-Every row is keyed by an **identity** UUID. There is no player-keyed table in this
-plugin, by design.
+Every row is keyed by the player's own UUID. The tables are created with
+`player_uuid` from the start; there is no migration from the old
+`identity_uuid` column, because nothing was in production.
 
 ## What this plugin does not touch
 
-It owns `identity_runes` and `identity_equipped_runes` and nothing else. It never reads or writes `identity_keys`,
-`identity_properties`, `identity_stats`, `identity_sessions`, or any other table
-belonging to the core plugin — and never joins onto one. Storing the identity
-UUID as an opaque key is what lets the two plugins upgrade independently.
+It owns `identity_runes` and `identity_equipped_runes` and nothing else. It never reads or writes a table
+belonging to the core plugin, and never joins onto one. Storing the player UUID
+as an opaque key is what lets the two plugins upgrade independently.
 
-Uninstalling this plugin means dropping only its own tables; core identity data
+Uninstalling this plugin means dropping only its own tables; core profession data
 is untouched.
 
 ## Drivers

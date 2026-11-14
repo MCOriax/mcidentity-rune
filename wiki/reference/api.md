@@ -36,14 +36,15 @@ dependencies {
 ## Design guarantees
 
 * **Pure Java boundary.** Nothing in `api` imports a Bukkit or Folia type.
-* **Identity-keyed.** Every method takes an **identity** UUID, never a player
-  UUID. The signature is where that distinction is enforced.
+* **Player-keyed.** Every method takes the player's own UUID: since MCIdentity
+  5.0.0 a player has one character and their runes belong to it.
 * **Async by default.** Anything touching storage returns a `CompletableFuture`.
   Never block on one from a game thread.
 * **Optional over null.** Absent data is `Optional.empty()` or an empty map.
 
 ## What the API does not offer
 
-* No player-keyed lookup. Resolve the player's active identity through
-  MCIdentity first, then ask this plugin about that identity.
+* No profession check. Whether the worn profession may use runes is decided by
+  the plugin's own commands and menu; ask MCIdentity for the worn profession if
+  you need it.
 * No access to the core plugin's tables.

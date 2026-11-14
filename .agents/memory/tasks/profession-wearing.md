@@ -46,3 +46,10 @@ profession still has no rune slots.
 
 Recorded the plan.
 
+
+### Task 2 — refactor/profession-wearing
+
+Ported `ProfessionSource`, `ActiveProfession` and `MCIdentityProfessionSource` from the
+cosmetic add-on, keyed `identity_equipped_runes` by `player_uuid` on every backend, and
+reworded the wiki, README and knowledge pages. The enable check probes the core's
+`ProfessionWearing` class, which ships in the bukkit module the add-on compiles against.

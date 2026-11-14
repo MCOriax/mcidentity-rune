@@ -1,17 +1,17 @@
 ---
 name: mcidentity-integration
-description: How this add-on reads the player's active identity from the core MCIdentity plugin.
+description: How this add-on reads the player's worn profession from the core MCIdentity plugin.
 ---
 
 # Knowledge: MCIdentity Integration
 
-MCIdentity is a **hard dependency**. It owns identities, professions, stats, and
-sessions. This add-on reads exactly one thing from it: which identity the player
-is currently wearing.
+MCIdentity is a **hard dependency**. It owns professions and stats. This add-on
+reads exactly one thing from it: which profession the player is currently
+wearing, through `MCIdentityProvider#getActiveProfession(UUID)`.
 
 ## The contract
 
-* MCIdentity caches the active session in RAM and exposes it through its
+* MCIdentity keeps the worn profession in RAM and exposes it through its
   provider. That single lookup is the entire integration surface.
 * Never read MCIdentity's database, its config, or its item formats, and never
   write to any of them. See
@@ -26,10 +26,11 @@ is currently wearing.
   This keeps the build free of a credentialed GitHub Packages dependency and
   keeps a core version bump from breaking this jar at compile time.
 * Resolve once at enable, cache the handle, and treat any resolution failure as
-  "no active identity" — which shows nothing, never someone else's runes.
+  "no worn profession", which shows and writes nothing.
 
-## Why identity and not player
+## Keyed by the player
 
-Every row this plugin stores is keyed by the **identity** UUID it belongs to. A
-player wearing a different identity must see different runes. Keying by
-player UUID would leak one identity's state onto another and is always a bug.
+Since MCIdentity 5.0.0 a player has one character and wears one profession at a
+time. Every row this plugin stores is keyed by the player's own UUID; the worn
+profession only decides whether runes can be used (the base `player` profession
+has no rune slots).

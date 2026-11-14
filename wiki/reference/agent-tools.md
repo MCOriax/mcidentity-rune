@@ -10,7 +10,7 @@ registered.
 
 | Tool | Returns |
 |---|---|
-| `get_my_runes` | The rune slots of the identity the player is wearing right now: the rune in each filled slot (display name and code), the empty slots, and which slot is the ultimate slot. |
+| `get_my_runes` | The calling player's rune slots, with the profession they wear: the rune in each filled slot (display name and code), the empty slots, and which slot is the ultimate slot. |
 | `list_rune_types` | Every rune type registered on the server, by code and display name — the same catalogue `/rune list` shows. |
 
 Both tools take no arguments and are **read-only**. Neither can equip, clear,
@@ -23,17 +23,17 @@ or register anything; that stays with the `/rune` commands in
   account that is not an online player answers
   `Error: <tool> is only available to an in-game player.` and reads nothing.
 * **Your own data only.** `get_my_runes` has no target argument: it always
-  answers for the calling player's active identity, so it cannot be pointed at
+  answers for the calling player, so it cannot be pointed at
   somebody else. `list_rune_types` names rune types only, never who holds them.
 * No permission node is needed, matching `/rune` and `/rune list`, which every
   player has by default.
 
 ## What the answers mean
 
-* Runes belong to the **active identity**, not the player. Swap identity and
-  `get_my_runes` shows that identity's runes.
-* No active identity, or an identity on the base `player` profession, shows no
-  runes, with a sentence saying why — never another identity's runes.
+* Runes belong to the **player** and are read by the player UUID. Wearing
+  another profession does not change them.
+* No worn profession, or the base `player` profession, shows no runes, with a
+  sentence saying why.
 * A storage read that fails answers with an error asking to try again, never
   with an empty slot list.
 

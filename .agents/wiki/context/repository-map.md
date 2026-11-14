@@ -29,7 +29,7 @@ Root package for every module: `io.github.mcoriax.mcidentityrune`.
 
 | Concern | Module and path | Detail for humans |
 |---|---|---|
-| Published contracts — `RuneProvider`, `IdentitySource`, `IMCIdentityRuneDB`, `Rune`, `ActiveIdentity` | `api/src/main/java/…/api/` | [`wiki/reference/api.md`](../../../wiki/reference/api.md) |
+| Published contracts — `RuneProvider`, `ProfessionSource`, `IMCIdentityRuneDB`, `Rune`, `ActiveProfession` | `api/src/main/java/…/api/` | [`wiki/reference/api.md`](../../../wiki/reference/api.md) |
 | Backend factory, keyed on `database.type` | `common/…/common/MCIdentityRuneManager.java` | [`wiki/reference/database.md`](../../../wiki/reference/database.md) |
 | Storage backends — SQLite, MySQL, PostgreSQL, MongoDB, and the central REST server | `common/…/common/db/`, `common/…/common/central/` | [`wiki/reference/database.md`](../../../wiki/reference/database.md) |
 | Shared SQL implementation every relational backend extends | `common/…/common/db/AbstractSqlRuneDB.java` | — |
@@ -39,7 +39,7 @@ Root package for every module: `io.github.mcoriax.mcidentityrune`.
 | Commands and tab completion — `MCIdentityRuneCommand` dispatches and checks the node; one `RuneSubcommand` class per subcommand | `bukkit/…/bukkit/commands/`, `bukkit/…/bukkit/tabcompleter/` | [`wiki/reference/commands.md`](../../../wiki/reference/commands.md) |
 | Permission nodes | `bukkit/…/bukkit/permission/Permissions.java` | [`wiki/reference/commands.md`](../../../wiki/reference/commands.md) |
 | Rune menu — layout, opening, click handling | `bukkit/…/bukkit/gui/`, `bukkit/…/bukkit/listeners/` | [`wiki/information/runes.md`](../../../wiki/information/runes.md) |
-| Reading the player's active identity from the core plugin | `bukkit/…/bukkit/identity/MCIdentityBridge.java` | [`wiki/information/overview.md`](../../../wiki/information/overview.md) |
+| Reading the player's worn profession from the core plugin | `bukkit/…/bukkit/identity/MCIdentityProfessionSource.java` | [`wiki/information/overview.md`](../../../wiki/information/overview.md) |
 | MCAgents AI tools — the tools, the `PluginTool` contract, and the reflective `AITool` adapter | `tools/…/tools/` | [`wiki/reference/agent-tools.md`](../../../wiki/reference/agent-tools.md) |
 | Registering the tools with MCAgents, and the live port they read | `bukkit/…/bukkit/bridge/mcagents/` | [`wiki/reference/agent-tools.md`](../../../wiki/reference/agent-tools.md) |
 | Scheduler registry and Folia scheduler (the interface and Bukkit scheduler come from the core) | `bukkit/…/bukkit/scheduler/`, `platforms/foliamc/…/scheduler/` | [`wiki/information/architecture.md`](../../../wiki/information/architecture.md) |
@@ -54,10 +54,10 @@ boundary is a rule, not a habit. See
 * **Two tables, and only two.** This plugin owns `identity_runes` and
   `identity_equipped_runes`. Any other table belongs to the core plugin or a sibling
   add-on and is never read or written from here.
-* **Keyed by identity, never by player.** A rune is a permanent slot assignment on an
-  identity, so every row is keyed by an identity UUID.
-* **MCIdentity is a hard dependency**, 4.2.0 or newer — the first release that exports
-  the scheduler types this add-on shares. Declared in each `plugin.yml`.
+* **Keyed by the player.** A rune is a permanent slot assignment on a player, so
+  every row is keyed by the player's own UUID (MCIdentity 5.0.0 profession wearing).
+* **MCIdentity is a hard dependency**, 5.0.0 or newer: the first release with
+  profession wearing, which also exports the scheduler types this add-on shares. Declared in each `plugin.yml`.
 * **The plugin is off by default.** `enable: false` in `config.yml` means it
   registers nothing and creates no data files until an operator turns it on, so
   "nothing happened" is a valid, expected first run.

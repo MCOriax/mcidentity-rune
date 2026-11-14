@@ -6,10 +6,10 @@ All commands live under `/rune`.
 
 | Command | Description | Permission | Default |
 |---|---|---|---|
-| `/rune` | Open the Rune GUI for the identity you are currently wearing. | `mcoriax.mcidentity.rune.command.use` | everyone |
+| `/rune` | Open your Rune GUI. | `mcoriax.mcidentity.rune.command.use` | everyone |
 | `/rune list` | List every registered rune type. | `mcoriax.mcidentity.rune.command.list` | everyone |
 | `/rune register <code> <display name>` | Register a rune type. Holding an item stores it as the type's template. | `mcoriax.mcidentity.rune.command.register` | `op` |
-| `/rune set <slot> <code>` | Equip a rune into an **empty** slot of the identity you are wearing. | `mcoriax.mcidentity.rune.command.set` | `op` |
+| `/rune set <slot> <code>` | Equip a rune into one of your **empty** slots. | `mcoriax.mcidentity.rune.command.set` | `op` |
 | `/rune clear <slot>` | Empty a slot. The only way an assignment is ever removed. | `mcoriax.mcidentity.rune.command.clear` | `op` |
 
 ## Permissions
@@ -36,8 +36,8 @@ All commands live under `/rune`.
   `set` or `clear` only with that subcommand's node.
 * The rune menu is display-only. Clicking a slot never assigns or clears a rune, so
   it reaches no administrative action.
-* No subcommand reads another player's data: `set` and `clear` act on the identity
-  the sender is wearing.
+* No subcommand reads another player's data: `set` and `clear` act on the
+  sender's own slots.
 
 ## `/rune set` fills, it does not swap
 
@@ -47,13 +47,12 @@ over them:
 | Case | Message |
 |---|---|
 | The slot already holds a rune | Rune slot N already holds a rune. An assignment is permanent, so clear the slot before setting it. |
-| The identity already holds that rune elsewhere | This identity already holds `<code>` in another slot. A rune is held in one slot or none. |
+| You already hold that rune elsewhere | You already hold `<code>` in another slot. A rune is held in one slot or none. |
 
 Moving a rune is therefore deliberate: `/rune clear <slot>` first, then
 `/rune set`. See [runes.md](../information/runes.md) for the rules themselves.
 
-## Requires an active identity
+## Requires a worn profession
 
-`/rune` acts on the identity you are wearing right now. With no active identity
-the command reports that and does nothing — it never falls back to a player-wide
-view, because runes do not belong to players.
+`/rune` acts on your own runes. With no worn profession the command reports that
+and does nothing, and the base `player` profession has no rune slots.

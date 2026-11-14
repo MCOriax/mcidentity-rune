@@ -23,7 +23,7 @@ This plugin **owns its own database**. That is a deliberate contrast with the
 skill add-on, which is storage free:
 
 * A skill *is* an item you hold, so the item can carry it.
-* A rune is a permanent slot assignment on an identity. Equipped state has to survive a relog and follow the identity, which
+* A rune is a permanent slot assignment on a player. Equipped state has to survive a relog and follow the player, which
   an item cannot do.
 
 It creates and owns `identity_runes` and `identity_equipped_runes`, selected with `database.type` in `config.yml`
@@ -39,23 +39,24 @@ across SQLite, MySQL, PostgreSQL, MongoDB, and the central REST server.
    identity_runes, identity_equipped_runes
 ```
 
-## Identity scoping
+## Player scoping
 
-Every row is keyed by the **identity** UUID it belongs to, never the player UUID.
-A player wearing a different identity sees different runes. This is the single
-most important invariant in the plugin, and the reason the API takes an identity
-UUID everywhere.
+Every row is keyed by the player's own UUID. Since MCIdentity 5.0.0 a player has
+one character and wears one profession at a time, so their runes stay the same
+whichever profession they wear. The worn profession only decides whether runes
+can be used: the base `player` profession has no rune slots.
 
 ## Integration boundary
 
 ```text
-  MCIdentity ──(which identity is this player wearing?)──▶ MCIdentityRune
-   identity, stats,                                        runes, keyed by
-   sessions                                                that identity
+  MCIdentity ──(which profession is this player wearing?)──▶ MCIdentityRune
+   professions,                                              runes, keyed by
+   stats                                                     the player UUID
 ```
 
 MCIdentity is a **hard dependency**, verified at enable time. From it this plugin
-reads exactly one thing: the player's active identity. It never reads or writes a
+reads exactly one thing: the player's worn profession, through
+`MCIdentityProvider#getActiveProfession(UUID)`. It never reads or writes a
 core table.
 
 ## Threading

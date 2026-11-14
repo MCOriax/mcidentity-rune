@@ -1,21 +1,21 @@
 # MCOriax Identity Rune Plugin
 
-Permanent rune slots for MCIdentity identities. A standalone add-on to the core
+Permanent rune slots for MCIdentity players. A standalone add-on to the core
 [MCIdentity](https://github.com/MCOriax/mcidentity) plugin, supporting
 **SpigotMC**, **PaperMC**, and **Folia** from a single universal jar.
 
-A rune is a permanent slot assignment on an identity — not an item, not a player
-property. Swap identity and your runes change with it.
+A rune is a permanent slot assignment on a player, not an item. It stays the same
+whichever profession the player wears.
 
 ## Key features
 
-- A registry of rune types plus per-identity slot assignments.
+- A registry of rune types plus per-player slot assignments.
 - Its own `/rune` command and GUI.
 - Owns `identity_runes` and `identity_equipped_runes`, and never touches a
   core-plugin table.
 - Selectable storage: SQLite (default), MySQL, PostgreSQL, MongoDB, or the
   MCIdentity central REST server.
-- Fully asynchronous persistence, cached per identity and dropped on swap.
+- Fully asynchronous persistence.
 - Optional read-only MCAgents AI tools — see [`wiki/reference/agent-tools.md`](wiki/reference/agent-tools.md).
 
 ## Quick start

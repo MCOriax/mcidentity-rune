@@ -24,7 +24,7 @@ own thread. There is no single "main thread".
 * `bukkit` targets the plain spigot-api and cannot reference Folia types, so it
   schedules through `PlatformScheduler`.
 * `PlatformScheduler`, `PlatformTask` and `BukkitPlatformScheduler` come from the
-  core plugin's `bukkit` module (`compileOnly`, core 4.2.0 or newer).
+  core plugin's `bukkit` module (`compileOnly`, core 5.0.0 or newer).
   `platforms:foliamc` supplies `FoliaPlatformScheduler`, which implements the
   core's interface; Spigot and Paper share the core's `BukkitPlatformScheduler`.
   The universal engine jar detects the server at enable time and installs the

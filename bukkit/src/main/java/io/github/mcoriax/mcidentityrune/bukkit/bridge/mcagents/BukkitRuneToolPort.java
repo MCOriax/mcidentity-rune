@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentityrune.bukkit.bridge.mcagents;
 
-import io.github.mcoriax.mcidentityrune.api.model.ActiveIdentity;
+import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
 import io.github.mcoriax.mcidentityrune.bukkit.AbstractMCIdentityRunePlugin;
 import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
@@ -19,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
 /**
  * The live server behind the MCAgents rune tools.
  *
- * <p>MCAgents may run a tool on any thread. The active identity is therefore
+ * <p>MCAgents may run a tool on any thread. The worn profession is therefore
  * read on the player's own thread through {@link Schedulers#runForEntity}, which
  * is where every listener already reads it, and the rune reads go through the
  * plugin's asynchronous provider. Nothing here blocks or touches a player off
@@ -45,16 +45,16 @@ final class BukkitRuneToolPort implements RuneToolPort {
     }
 
     @Override
-    public CompletableFuture<Optional<ActiveIdentity>> activeIdentity(UUID playerUuid) {
+    public CompletableFuture<Optional<ActiveProfession>> activeProfession(UUID playerUuid) {
         MCIdentityRuneService service = plugin.getRuneService();
         Player player = playerUuid == null ? null : plugin.getServer().getPlayer(playerUuid);
         if (service == null || player == null) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
-        CompletableFuture<Optional<ActiveIdentity>> result = new CompletableFuture<>();
+        CompletableFuture<Optional<ActiveProfession>> result = new CompletableFuture<>();
         Schedulers.runForEntity(player, () -> {
             try {
-                result.complete(service.activeIdentity(player));
+                result.complete(service.activeProfession(player));
             } catch (RuntimeException e) {
                 result.complete(Optional.empty());
             }
@@ -63,12 +63,12 @@ final class BukkitRuneToolPort implements RuneToolPort {
     }
 
     @Override
-    public CompletableFuture<Map<Integer, String>> equippedRunes(UUID identityUuid) {
+    public CompletableFuture<Map<Integer, String>> equippedRunes(UUID playerUuid) {
         MCIdentityRuneService service = plugin.getRuneService();
         if (service == null) {
             return notRunning();
         }
-        return service.provider().getEquippedRunes(identityUuid);
+        return service.provider().getEquippedRunes(playerUuid);
     }
 
     @Override

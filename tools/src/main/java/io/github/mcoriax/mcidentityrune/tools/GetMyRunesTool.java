@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentityrune.tools;
 
-import io.github.mcoriax.mcidentityrune.api.model.ActiveIdentity;
+import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
 
 import java.util.ArrayList;
@@ -13,10 +13,10 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Reports the rune slots of the identity the calling player is wearing.
+ * Reports the calling player's own rune slots.
  *
- * <p>Read-only. The identity is resolved from the caller, so the tool can only
- * ever describe the caller's own active identity.</p>
+ * <p>Read-only. The player is resolved from the caller, so the tool can only
+ * ever describe the caller's own worn profession.</p>
  */
 public final class GetMyRunesTool extends PlayerRuneTool {
 
@@ -39,10 +39,9 @@ public final class GetMyRunesTool extends PlayerRuneTool {
 
     @Override
     public String getDescription() {
-        return "Shows the rune slots of the identity the calling player is currently wearing:"
-                + " which rune is equipped in each slot, which slots are still empty, and which slot"
-                + " is the ultimate slot. Runes belong to the active MCIdentity identity, so a different"
-                + " identity shows different runes. Read-only; takes no arguments.";
+        return "Shows the calling player's rune slots: which rune is equipped in each slot,"
+                + " which slots are still empty, and which slot is the ultimate slot. Runes belong"
+                + " to the player, with the MCIdentity profession they wear. Read-only; takes no arguments.";
     }
 
     @Override
@@ -57,19 +56,19 @@ public final class GetMyRunesTool extends PlayerRuneTool {
 
     @Override
     CompletableFuture<String> executeFor(UUID playerUuid) {
-        return port.activeIdentity(playerUuid).thenCompose(identity -> {
-            if (identity.isEmpty()) {
+        return port.activeProfession(playerUuid).thenCompose(worn -> {
+            if (worn.isEmpty()) {
                 return CompletableFuture.completedFuture(
-                        "You are not wearing an identity right now, so there are no runes to show."
-                                + " Choose an identity with MCIdentity first.");
+                        "You are not wearing a profession right now, so there are no runes to show."
+                                + " Choose a profession with MCIdentity first.");
             }
-            ActiveIdentity active = identity.get();
+            ActiveProfession active = worn.get();
             if (active.isBaseProfession()) {
                 return CompletableFuture.completedFuture(
-                        "Your active identity plays the base '" + ActiveIdentity.BASE_PROFESSION
-                                + "' profession, which cannot equip runes. Switch to another identity to use runes.");
+                        "You wear the base '" + ActiveProfession.BASE_PROFESSION
+                                + "' profession, which cannot equip runes. Wear another profession to use runes.");
             }
-            CompletableFuture<Map<Integer, String>> equipped = port.equippedRunes(active.identityUuid());
+            CompletableFuture<Map<Integer, String>> equipped = port.equippedRunes(active.playerUuid());
             // A missing catalogue only costs the display names, not the answer.
             CompletableFuture<Collection<Rune>> types = port.runeTypes()
                     .exceptionally(error -> List.of());
@@ -80,12 +79,12 @@ public final class GetMyRunesTool extends PlayerRuneTool {
     /**
      * Formats the slot table for the AI.
      *
-     * @param identity The active identity.
+     * @param worn The worn profession.
      * @param equipped Slot number to rune code.
      * @param runes    The registered rune types, used for display names.
      * @return The text sent back to the AI.
      */
-    private String format(ActiveIdentity identity, Map<Integer, String> equipped, Collection<Rune> runes) {
+    private String format(ActiveProfession worn, Map<Integer, String> equipped, Collection<Rune> runes) {
         Map<String, String> names = new HashMap<>();
         for (Rune rune : runes) {
             if (rune != null && rune.getSystemCode() != null) {
@@ -111,9 +110,9 @@ public final class GetMyRunesTool extends PlayerRuneTool {
         }
 
         StringBuilder out = new StringBuilder();
-        out.append("Runes on your active identity");
-        if (identity.professionCode() != null) {
-            out.append(" (profession: ").append(identity.professionCode()).append(')');
+        out.append("Your runes");
+        if (worn.professionCode() != null) {
+            out.append(" (profession: ").append(worn.professionCode()).append(')');
         }
         out.append(": ").append(filled).append(" of ").append(slotCount).append(" slots filled.\n");
         for (String line : lines) {

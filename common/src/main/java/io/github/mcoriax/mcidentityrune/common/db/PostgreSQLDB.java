@@ -71,7 +71,7 @@ public class PostgreSQLDB extends AbstractSqlRuneDB {
             // IF NOT EXISTS makes this a no-op on a current table, so no
             // error code needs ignoring here.
             "ALTER TABLE identity_runes ADD COLUMN IF NOT EXISTS item TEXT",
-            "CREATE TABLE IF NOT EXISTS identity_equipped_runes (identity_uuid VARCHAR(36) NOT NULL, rune_id INT NOT NULL, slot_number INT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (identity_uuid, slot_number), FOREIGN KEY (rune_id) REFERENCES identity_runes(id))"
+            "CREATE TABLE IF NOT EXISTS identity_equipped_runes (player_uuid VARCHAR(36) NOT NULL, rune_id INT NOT NULL, slot_number INT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (player_uuid, slot_number), FOREIGN KEY (rune_id) REFERENCES identity_runes(id))"
         };
     }
 
@@ -84,8 +84,8 @@ public class PostgreSQLDB extends AbstractSqlRuneDB {
     /** {@inheritDoc} */
     @Override
     protected String upsertEquippedRuneSql() {
-        return "INSERT INTO identity_equipped_runes (identity_uuid, rune_id, slot_number) "
+        return "INSERT INTO identity_equipped_runes (player_uuid, rune_id, slot_number) "
              + "VALUES (?, (SELECT id FROM identity_runes WHERE system_code = ?), ?) "
-             + "ON CONFLICT (identity_uuid, slot_number) DO UPDATE SET rune_id = EXCLUDED.rune_id";
+             + "ON CONFLICT (player_uuid, slot_number) DO UPDATE SET rune_id = EXCLUDED.rune_id";
     }
 }

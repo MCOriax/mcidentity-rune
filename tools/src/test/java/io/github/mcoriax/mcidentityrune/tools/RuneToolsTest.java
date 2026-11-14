@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentityrune.tools;
 
-import io.github.mcoriax.mcidentityrune.api.model.ActiveIdentity;
+import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -37,13 +37,12 @@ class RuneToolsTest {
     }
 
     private static final UUID PLAYER = UUID.randomUUID();
-    private static final UUID IDENTITY = UUID.randomUUID();
 
-    /** A port with one online player wearing one identity. */
+    /** A port with one online player wearing one profession. */
     private static class FakePort implements RuneToolPort {
-        Optional<ActiveIdentity> identity = Optional.of(new ActiveIdentity(IDENTITY, "warrior"));
+        Optional<ActiveProfession> worn = Optional.of(new ActiveProfession(PLAYER, "warrior"));
         Map<Integer, String> equipped = Map.of(1, "fire", 10, "storm");
-        UUID lastIdentityRead;
+        UUID lastPlayerRead;
 
         @Override
         public boolean isOnlinePlayer(UUID playerUuid) {
@@ -51,13 +50,13 @@ class RuneToolsTest {
         }
 
         @Override
-        public CompletableFuture<Optional<ActiveIdentity>> activeIdentity(UUID playerUuid) {
-            return CompletableFuture.completedFuture(PLAYER.equals(playerUuid) ? identity : Optional.empty());
+        public CompletableFuture<Optional<ActiveProfession>> activeProfession(UUID playerUuid) {
+            return CompletableFuture.completedFuture(PLAYER.equals(playerUuid) ? worn : Optional.empty());
         }
 
         @Override
-        public CompletableFuture<Map<Integer, String>> equippedRunes(UUID identityUuid) {
-            lastIdentityRead = identityUuid;
+        public CompletableFuture<Map<Integer, String>> equippedRunes(UUID playerUuid) {
+            lastPlayerRead = playerUuid;
             return CompletableFuture.completedFuture(equipped);
         }
 
@@ -132,29 +131,29 @@ class RuneToolsTest {
                     new FakeAccount("player", UUID.randomUUID().toString())).join());
             assertEquals(expected, proxy.execute(null, null).join());
         }
-        assertNull(port.lastIdentityRead, "no data may be read for a refused caller");
+        assertNull(port.lastPlayerRead, "no data may be read for a refused caller");
     }
 
     @Test
-    @DisplayName("Runes are read for the active identity, never the player UUID")
-    void readsByIdentity() {
+    @DisplayName("Runes are read by the player UUID")
+    void readsByPlayer() {
         FakePort port = new FakePort();
         new GetMyRunesTool(port).execute(Map.of(), new ToolCaller("player", PLAYER.toString())).join();
-        assertEquals(IDENTITY, port.lastIdentityRead);
+        assertEquals(PLAYER, port.lastPlayerRead);
     }
 
     @Test
-    @DisplayName("No active identity and the base profession show no runes")
-    void noIdentityOrBaseProfession() {
+    @DisplayName("No worn profession and the base profession show no runes")
+    void noProfessionOrBaseProfession() {
         FakePort port = new FakePort();
         ToolCaller caller = new ToolCaller("player", PLAYER.toString());
 
-        port.identity = Optional.empty();
-        assertTrue(new GetMyRunesTool(port).execute(Map.of(), caller).join().contains("not wearing an identity"));
+        port.worn = Optional.empty();
+        assertTrue(new GetMyRunesTool(port).execute(Map.of(), caller).join().contains("not wearing a profession"));
 
-        port.identity = Optional.of(new ActiveIdentity(IDENTITY, "player"));
+        port.worn = Optional.of(new ActiveProfession(PLAYER, "player"));
         assertTrue(new GetMyRunesTool(port).execute(Map.of(), caller).join().contains("cannot equip runes"));
-        assertNull(port.lastIdentityRead);
+        assertNull(port.lastPlayerRead);
     }
 
     @Test

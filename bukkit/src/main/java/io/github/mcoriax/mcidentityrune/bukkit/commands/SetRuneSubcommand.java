@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 
 /**
  * {@code /rune set <slot> <code>}: equips a rune into an empty slot of the
- * identity the sender is wearing.
+ * sender's own runes.
  */
 final class SetRuneSubcommand implements RuneSubcommand {
 

@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentityrune.bukkit.gui;
 
-import io.github.mcoriax.mcidentityrune.api.model.ActiveIdentity;
+import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
 import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
 import io.github.mcoriax.mcidentityrune.bukkit.scheduler.Schedulers;
@@ -20,9 +20,9 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Renders the rune menu for the identity a player is currently wearing.
+ * Renders the rune menu for a player.
  *
- * <p>The registry and the identity's slot assignments are independent reads, so
+ * <p>The registry and the player's slot assignments are independent reads, so
  * they are fetched concurrently and the menu is built once both complete —
  * back on the thread that owns the player, because opening an inventory is
  * entity-bound work.</p>
@@ -40,18 +40,18 @@ public final class OpenRuneGui {
      * @param player  The player to open the menu for.
      */
     public static void execute(Plugin plugin, MCIdentityRuneService service, Player player) {
-        ActiveIdentity identity = service.activeIdentity(player).orElse(null);
-        if (identity == null) {
-            Messages.error(player, "You must be wearing an identity to manage runes.");
+        ActiveProfession worn = service.activeProfession(player).orElse(null);
+        if (worn == null) {
+            Messages.error(player, "You must be wearing a profession to manage runes.");
             return;
         }
-        if (identity.isBaseProfession()) {
+        if (worn.isBaseProfession()) {
             Messages.error(player, "The base Player profession cannot use runes.");
             return;
         }
 
         CompletableFuture<Map<Integer, String>> equippedFuture =
-                service.provider().getEquippedRunes(identity.identityUuid());
+                service.provider().getEquippedRunes(worn.playerUuid());
         CompletableFuture<Collection<Rune>> runesFuture = service.provider().getRunes();
 
         CompletableFuture.allOf(equippedFuture, runesFuture).thenAccept(ignored ->
@@ -68,7 +68,7 @@ public final class OpenRuneGui {
     /**
      * Builds the menu contents.
      *
-     * @param equipped The identity's slot assignments.
+     * @param equipped The player's slot assignments.
      * @param names    Rune code to display name, for labelling filled slots.
      * @return The rendered inventory.
      */

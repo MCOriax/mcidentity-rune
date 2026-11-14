@@ -3,15 +3,15 @@ version: ${version}
 main: io.github.mcoriax.mcidentityrune.spigotmc.MCIdentityRunePlugin
 commands:
   rune:
-    description: Manage permanent rune slots for your active identity
+    description: Manage your permanent rune slots
     usage: /rune
 api-version: '1.20'
 author: MCOriax
 description: A rune add-on plugin for SpigotMC
 
-# MCIdentity is a hard dependency: it owns the identity a rune is attached to.
-# MCIdentity 4.2.0 or newer is required: it is the first release that exports
-# the scheduler types this add-on shares. An older core makes it disable itself.
+# MCIdentity is a hard dependency: it owns the worn profession and the shared
+# scheduler. MCIdentity 5.0.0 or newer is required: it is the first release with
+# profession wearing. An older core makes it disable itself.
 depend:
   - MCIdentity
 

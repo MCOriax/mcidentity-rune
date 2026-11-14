@@ -6,7 +6,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /rune clear <slot>}: empties a slot of the identity the sender is
+ * {@code /rune clear <slot>}: empties a slot of the player the sender is
  * wearing — the only way an assignment is ever removed.
  */
 final class ClearRuneSubcommand implements RuneSubcommand {

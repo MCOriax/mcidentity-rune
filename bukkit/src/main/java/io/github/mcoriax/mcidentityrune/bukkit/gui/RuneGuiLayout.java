@@ -44,7 +44,7 @@ public final class RuneGuiLayout {
     }
 
     /**
-     * @return The number of rune slots an identity has.
+     * @return The number of rune slots a player has.
      */
     public static int slotCount() {
         return SLOT_ORDER.length;

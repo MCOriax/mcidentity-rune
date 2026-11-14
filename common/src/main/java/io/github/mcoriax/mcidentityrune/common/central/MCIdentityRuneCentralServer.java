@@ -81,8 +81,8 @@ public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID identityUuid) {
-        return http.read("/v1/identities/" + identityUuid + "/runes", Collections.emptyMap(), json -> {
+    public CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID playerUuid) {
+        return http.read("/v1/identities/" + playerUuid + "/runes", Collections.emptyMap(), json -> {
             Map<Integer, String> slots = new HashMap<>();
             for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject().entrySet()) {
                 slots.put(Integer.valueOf(entry.getKey()), entry.getValue().getAsString());
@@ -93,10 +93,10 @@ public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> setEquippedRune(UUID identityUuid, int slot, String runeCode) {
+    public CompletableFuture<Void> setEquippedRune(UUID playerUuid, int slot, String runeCode) {
         JsonObject body = new JsonObject();
         body.addProperty("runeCode", runeCode);
-        return http.write("PUT", "/v1/identities/" + identityUuid + "/runes/" + slot, body);
+        return http.write("PUT", "/v1/identities/" + playerUuid + "/runes/" + slot, body);
     }
 
     /** {@inheritDoc} */

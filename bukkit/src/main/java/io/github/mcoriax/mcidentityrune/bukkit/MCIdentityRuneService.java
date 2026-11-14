@@ -1,8 +1,8 @@
 package io.github.mcoriax.mcidentityrune.bukkit;
 
-import io.github.mcoriax.mcidentityrune.api.IdentitySource;
+import io.github.mcoriax.mcidentityrune.api.ProfessionSource;
 import io.github.mcoriax.mcidentityrune.api.RuneProvider;
-import io.github.mcoriax.mcidentityrune.api.model.ActiveIdentity;
+import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
 import io.github.mcoriax.mcidentityrune.bukkit.event.MCIdentityRuneSetEvent;
 import io.github.mcoriax.mcidentityrune.bukkit.scheduler.Schedulers;
 import org.bukkit.entity.Player;
@@ -16,26 +16,25 @@ import java.util.concurrent.CompletableFuture;
 /**
  * The runtime facade every listener and command goes through.
  *
- * <p>It pairs the storage provider with the identity lookup, so callers never
- * have to remember that a rune belongs to an identity rather than a player —
- * they pass a {@link Player}, and this class resolves which identity that
- * currently means.</p>
+ * <p>It pairs the storage provider with the worn profession lookup, so callers
+ * pass a {@link Player} and this class checks the profession they wear before
+ * reading or writing the runes keyed by their own UUID.</p>
  */
 public final class MCIdentityRuneService {
 
     private final Plugin plugin;
     private final RuneProvider provider;
-    private final IdentitySource identitySource;
+    private final ProfessionSource professionSource;
 
     /**
      * @param plugin         The owning plugin, used to fire events.
      * @param provider       The storage facade.
-     * @param identitySource Resolves which identity a player is wearing.
+     * @param professionSource Resolves which identity a player is wearing.
      */
-    public MCIdentityRuneService(Plugin plugin, RuneProvider provider, IdentitySource identitySource) {
+    public MCIdentityRuneService(Plugin plugin, RuneProvider provider, ProfessionSource professionSource) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.provider = Objects.requireNonNull(provider, "provider");
-        this.identitySource = Objects.requireNonNull(identitySource, "identitySource");
+        this.professionSource = Objects.requireNonNull(professionSource, "professionSource");
     }
 
     /**
@@ -46,25 +45,28 @@ public final class MCIdentityRuneService {
     }
 
     /**
-     * Resolves the identity a player is currently wearing.
+     * Resolves the profession a player is currently wearing.
      *
-     * <p>Empty means "show nothing". Never substitute a player-keyed lookup:
-     * runes belong to identities.</p>
+     * <p>Empty means "show nothing": no rune is read or written while the worn
+     * profession is unknown.</p>
      *
      * @param player The player.
-     * @return The active identity, or empty when there is none.
+     * @return The worn profession, or empty when there is none.
      */
-    public Optional<ActiveIdentity> activeIdentity(Player player) {
-        return player == null ? Optional.empty() : identitySource.activeIdentity(player.getUniqueId());
+    public Optional<ActiveProfession> activeProfession(Player player) {
+        if (player == null) {
+            return Optional.empty();
+        }
+        UUID playerUuid = player.getUniqueId();
+        return professionSource.activeProfession(playerUuid)
+                .map(code -> new ActiveProfession(playerUuid, code));
     }
 
     /**
-     * Equips a rune into a slot, or clears it, for the identity the player is
-     * currently wearing.
+     * Equips a rune into a slot, or clears it, for the player.
      *
-     * <p>The identity is resolved once, up front, and the write is made against
-     * that UUID. A player who swaps identity mid-interaction therefore cannot
-     * write to the identity they just left.</p>
+     * <p>The worn profession is resolved once, up front, and the write is made
+     * against the player's own UUID. The base profession has no rune slots.</p>
      *
      * <p>Two rules govern equipping, decided by {@link RuneSlotRules} here rather
      * than at the command so a future menu or API caller inherits them:</p>
@@ -73,7 +75,7 @@ public final class MCIdentityRuneService {
      *   <li><strong>An assignment is permanent.</strong> A rune may fill an
      *       empty slot and may never replace a filled one. Clearing is the only
      *       way a slot is emptied, and it is administrative.</li>
-     *   <li><strong>A rune is held once.</strong> An identity may not hold the
+     *   <li><strong>A rune is held once.</strong> A player may not hold the
      *       same rune code in two slots.</li>
      * </ul>
      *
@@ -83,27 +85,27 @@ public final class MCIdentityRuneService {
      * @return A future completing with the outcome.
      */
     public CompletableFuture<RuneSetResult> setRune(Player player, int slot, String runeCode) {
-        ActiveIdentity identity = activeIdentity(player).orElse(null);
-        if (identity == null) {
-            return CompletableFuture.completedFuture(RuneSetResult.NO_IDENTITY);
+        ActiveProfession worn = activeProfession(player).orElse(null);
+        if (worn == null) {
+            return CompletableFuture.completedFuture(RuneSetResult.NO_PROFESSION);
         }
-        if (identity.isBaseProfession()) {
+        if (worn.isBaseProfession()) {
             return CompletableFuture.completedFuture(RuneSetResult.BASE_PROFESSION);
         }
 
-        UUID identityUuid = identity.identityUuid();
+        UUID playerUuid = worn.playerUuid();
         String code = RuneSlotRules.normalise(runeCode);
 
         // Clearing skips both rules deliberately. It is the administrative way
         // to correct a bad row, and the only way a slot is ever emptied.
         if (code == null) {
-            return announceAndWrite(player, identityUuid, slot, null, RuneSetResult.CLEARED);
+            return announceAndWrite(player, playerUuid, slot, null, RuneSetResult.CLEARED);
         }
 
-        return provider.getEquippedRunes(identityUuid).thenCompose(equipped ->
+        return provider.getEquippedRunes(playerUuid).thenCompose(equipped ->
                 RuneSlotRules.refusal(equipped, slot, code)
                         .map(CompletableFuture::completedFuture)
-                        .orElseGet(() -> announceAndWrite(player, identityUuid, slot, code, RuneSetResult.SET)));
+                        .orElseGet(() -> announceAndWrite(player, playerUuid, slot, code, RuneSetResult.SET)));
     }
 
     /**
@@ -118,19 +120,19 @@ public final class MCIdentityRuneService {
      * left to have asked for the change.</p>
      *
      * @param player       The player performing the change.
-     * @param identityUuid The identity the change applies to.
+     * @param playerUuid   The player the change applies to.
      * @param slot         The rune slot number.
      * @param runeCode     The normalised rune code, or null to clear.
      * @param success      The outcome to report once written.
      * @return A future completing with the outcome.
      */
-    private CompletableFuture<RuneSetResult> announceAndWrite(Player player, UUID identityUuid,
+    private CompletableFuture<RuneSetResult> announceAndWrite(Player player, UUID playerUuid,
                                                               int slot, String runeCode,
                                                               RuneSetResult success) {
         CompletableFuture<Boolean> allowed = new CompletableFuture<>();
         Schedulers.runForEntity(player, () -> {
             MCIdentityRuneSetEvent event =
-                    new MCIdentityRuneSetEvent(player, identityUuid, slot, runeCode);
+                    new MCIdentityRuneSetEvent(player, playerUuid, slot, runeCode);
             plugin.getServer().getPluginManager().callEvent(event);
             allowed.complete(!event.isCancelled());
         }, () -> allowed.complete(false));
@@ -139,7 +141,7 @@ public final class MCIdentityRuneService {
             if (!ok) {
                 return CompletableFuture.completedFuture(RuneSetResult.CANCELLED);
             }
-            return provider.setEquippedRune(identityUuid, slot, runeCode)
+            return provider.setEquippedRune(playerUuid, slot, runeCode)
                     .thenApply(ignored -> success);
         });
     }
@@ -154,11 +156,11 @@ public final class MCIdentityRuneService {
         CLEARED,
         /** The slot already holds a rune, and an assignment is permanent. */
         SLOT_OCCUPIED,
-        /** The identity already holds this rune in another slot. */
+        /** The player already holds this rune in another slot. */
         DUPLICATE_RUNE,
-        /** The player is not wearing an identity to change runes on. */
-        NO_IDENTITY,
-        /** The worn identity plays the base profession, which uses no runes. */
+        /** The player is not wearing a profession to change runes on. */
+        NO_PROFESSION,
+        /** The worn profession wears the base profession, which uses no runes. */
         BASE_PROFESSION,
         /** A listener cancelled the change. */
         CANCELLED

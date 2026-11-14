@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentityrune.bukkit.commands;
 
-import io.github.mcoriax.mcidentityrune.api.model.ActiveIdentity;
+import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
 import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
 import io.github.mcoriax.mcidentityrune.bukkit.gui.RuneGuiLayout;
 import io.github.mcoriax.mcidentityrune.bukkit.scheduler.Schedulers;
@@ -54,12 +54,12 @@ final class RuneSlotChange {
         // The service refuses both of these too. Answering them here as well
         // keeps the message immediate rather than arriving after a storage
         // round trip that was never going to write anything.
-        ActiveIdentity identity = service.activeIdentity(player).orElse(null);
-        if (identity == null) {
-            Messages.error(player, "You must be wearing an identity to change runes.");
+        ActiveProfession worn = service.activeProfession(player).orElse(null);
+        if (worn == null) {
+            Messages.error(player, "You must be wearing a profession to change runes.");
             return;
         }
-        if (identity.isBaseProfession()) {
+        if (worn.isBaseProfession()) {
             Messages.error(player, "The base Player profession cannot use runes.");
             return;
         }
@@ -84,11 +84,11 @@ final class RuneSlotChange {
             case SLOT_OCCUPIED -> Messages.error(player, "Rune slot " + slot
                     + " already holds a rune. An assignment is permanent, so clear the"
                     + " slot before setting it.");
-            case DUPLICATE_RUNE -> Messages.error(player, "This identity already holds "
+            case DUPLICATE_RUNE -> Messages.error(player, "You already hold "
                     + Messages.sanitize(runeCode) + " in another slot. A rune is held"
                     + " in one slot or none.");
-            case NO_IDENTITY -> Messages.error(player,
-                    "You must be wearing an identity to change runes.");
+            case NO_PROFESSION -> Messages.error(player,
+                    "You must be wearing a profession to change runes.");
             case BASE_PROFESSION -> Messages.error(player,
                     "The base Player profession cannot use runes.");
             case CANCELLED -> Messages.error(player, "That rune change was refused.");

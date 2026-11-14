@@ -15,9 +15,8 @@ import java.util.Objects;
 /**
  * Executor for {@code /rune}.
  *
- * <p>With no arguments it opens the rune menu for the identity the player is
- * wearing. The administrative subcommands register rune types and assign them
- * to that identity's slots. This class only dispatches: each subcommand is its
+ * <p>With no arguments it opens the rune menu for the player. The administrative subcommands register rune types and assign them
+ * to that player's slots. This class only dispatches: each subcommand is its
  * own {@link RuneSubcommand}, and its node is checked here before it runs.</p>
  */
 public final class MCIdentityRuneCommand implements CommandExecutor {
@@ -71,7 +70,7 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
      * @param sender The recipient.
      */
     private static void sendHelp(CommandSender sender) {
-        Messages.info(sender, "Runes belong to the identity you are wearing.");
+        Messages.info(sender, "Runes belong to you, whichever profession you wear.");
         sender.sendMessage(ChatColor.GRAY + "  /rune"
                 + ChatColor.DARK_GRAY + " — open the rune menu");
         sender.sendMessage(ChatColor.GRAY + "  /rune list"

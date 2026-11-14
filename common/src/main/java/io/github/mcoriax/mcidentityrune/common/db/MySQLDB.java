@@ -71,7 +71,7 @@ public class MySQLDB extends AbstractSqlRuneDB {
             // Adds the column to a table created before it existed; the
             // duplicate-column failure on a current table is ignorable.
             "ALTER TABLE identity_runes ADD COLUMN item LONGTEXT",
-            "CREATE TABLE IF NOT EXISTS identity_equipped_runes (identity_uuid VARCHAR(36) NOT NULL, rune_id INT NOT NULL, slot_number INT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (identity_uuid, slot_number), FOREIGN KEY (rune_id) REFERENCES identity_runes(id))"
+            "CREATE TABLE IF NOT EXISTS identity_equipped_runes (player_uuid VARCHAR(36) NOT NULL, rune_id INT NOT NULL, slot_number INT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (player_uuid, slot_number), FOREIGN KEY (rune_id) REFERENCES identity_runes(id))"
         };
     }
 
@@ -84,7 +84,7 @@ public class MySQLDB extends AbstractSqlRuneDB {
     /** {@inheritDoc} */
     @Override
     protected String upsertEquippedRuneSql() {
-        return "INSERT INTO identity_equipped_runes (identity_uuid, rune_id, slot_number) "
+        return "INSERT INTO identity_equipped_runes (player_uuid, rune_id, slot_number) "
              + "VALUES (?, (SELECT id FROM identity_runes WHERE system_code = ?), ?) "
              + "ON DUPLICATE KEY UPDATE rune_id = VALUES(rune_id)";
     }

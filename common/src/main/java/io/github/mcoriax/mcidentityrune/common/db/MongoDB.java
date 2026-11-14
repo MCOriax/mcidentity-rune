@@ -27,9 +27,9 @@ import java.util.logging.Logger;
  * MongoDB implementation of the rune persistence contract.
  *
  * <p>The rune registry is its own collection keyed by a unique system code.
- * Slot assignments are one document per identity, holding a
+ * Slot assignments are one document per player, holding a
  * {@code equipped_runes} sub-document of slot number to rune code — the natural
- * document shape for data that is always read whole, for one identity at a
+ * document shape for data that is always read whole, for one player at a
  * time.</p>
  *
  * <p>Failure semantics mirror the SQL backends: reads resolve to their neutral
@@ -44,7 +44,7 @@ public class MongoDB implements IMCIdentityRuneDB {
     private static final String RUNES = "identity_runes";
 
     /**
-     * The per-identity slot assignment collection name.
+     * The per-player slot assignment collection name.
      */
     private static final String EQUIPPED = "identity_equipped_runes";
 
@@ -145,11 +145,11 @@ public class MongoDB implements IMCIdentityRuneDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID identityUuid) {
+    public CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID playerUuid) {
         return supplyAsync(Collections.emptyMap(), () -> {
             Map<Integer, String> slots = new HashMap<>();
             Document doc = database.getCollection(EQUIPPED)
-                    .find(Filters.eq("_id", identityUuid.toString())).first();
+                    .find(Filters.eq("_id", playerUuid.toString())).first();
             if (doc != null && doc.containsKey(SLOTS_FIELD)) {
                 Document equipped = doc.get(SLOTS_FIELD, Document.class);
                 for (String key : equipped.keySet()) {
@@ -165,14 +165,14 @@ public class MongoDB implements IMCIdentityRuneDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> setEquippedRune(UUID identityUuid, int slot, String runeCode) {
+    public CompletableFuture<Void> setEquippedRune(UUID playerUuid, int slot, String runeCode) {
         return runAsync(() -> {
             MongoCollection<Document> equipped = database.getCollection(EQUIPPED);
             String field = SLOTS_FIELD + "." + slot;
             if (runeCode == null) {
-                equipped.updateOne(Filters.eq("_id", identityUuid.toString()), Updates.unset(field));
+                equipped.updateOne(Filters.eq("_id", playerUuid.toString()), Updates.unset(field));
             } else {
-                equipped.updateOne(Filters.eq("_id", identityUuid.toString()),
+                equipped.updateOne(Filters.eq("_id", playerUuid.toString()),
                         Updates.set(field, runeCode), new UpdateOptions().upsert(true));
             }
         });

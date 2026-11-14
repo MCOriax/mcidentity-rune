@@ -122,13 +122,13 @@ class MCIdentityRuneCentralServerTest {
      */
     @Test
     void equippedRunesUseTheSlotEndpoints() throws Exception {
-        UUID identity = UUID.randomUUID();
-        Map<Integer, String> slots = client.getEquippedRunes(identity).get();
+        UUID playerUuid = UUID.randomUUID();
+        Map<Integer, String> slots = client.getEquippedRunes(playerUuid).get();
         assertEquals(Map.of(1, "frost"), slots);
 
-        client.setEquippedRune(identity, 2, null).get();
+        client.setEquippedRune(playerUuid, 2, null).get();
         CapturedRequest put = requests.stream().filter(r -> r.method().equals("PUT")).findFirst().orElseThrow();
-        assertEquals("/v1/identities/" + identity + "/runes/2", put.path());
+        assertEquals("/v1/identities/" + playerUuid + "/runes/2", put.path());
         assertEquals(true, JsonParser.parseString(put.body()).getAsJsonObject().get("runeCode").isJsonNull());
     }
 

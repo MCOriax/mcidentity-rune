@@ -17,6 +17,8 @@ new version directory requires user approval — see the shared versioning rule,
 
 | Version | Summary | Files |
 |---|---|---|
+| [`0/7/0`](0/7/0/CHANGELOG.md) | Runes keyed by the player UUID for MCIdentity 5.0.0 profession wearing; `IdentitySource` and `ActiveIdentity` replaced. | `CHANGELOG.md` |
+| [`0/6/0`](0/6/0/CHANGELOG.md) | Every AI tool names a permission node for MCAgents 6.9.0 to filter by. | `CHANGELOG.md` |
 | [`0/5/1`](0/5/1/CHANGELOG.md) | The build applies the shared `io.github.mcengine.build-logic` Gradle convention plugin. | `CHANGELOG.md` |
 | [`0/5/0`](0/5/0/CHANGELOG.md) | Each `/rune` subcommand gated by its own node; oversized classes split into single-responsibility files. | `CHANGELOG.md` |
 | [`0/4/0`](0/4/0/CHANGELOG.md) | Each of the nine `agents` modalities read on its own, resolving `global` from MCAgents 6.3.0. | `CHANGELOG.md` |

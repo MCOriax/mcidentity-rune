@@ -5,7 +5,7 @@ description: Task record for keying runes by the player UUID instead of an ident
 
 # Profession wearing
 
-**Status:** in progress
+**Status:** done
 
 *Opened on project version 0.6.0.*
 
@@ -38,9 +38,9 @@ profession still has no rune slots.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Record the plan | `plan/profession-wearing` | |
-| 2 | Key runes by the player | `refactor/profession-wearing` | |
-| 3 | Release 0.7.0 | `release/0.7.0` | |
+| 1 | Record the plan | `plan/profession-wearing` | #40 |
+| 2 | Key runes by the player | `refactor/profession-wearing` | #41 |
+| 3 | Release 0.7.0 | `release/0.7.0` | #42 |
 
 ### Task 1 — plan/profession-wearing
 
@@ -53,3 +53,8 @@ Ported `ProfessionSource`, `ActiveProfession` and `MCIdentityProfessionSource` f
 cosmetic add-on, keyed `identity_equipped_runes` by `player_uuid` on every backend, and
 reworded the wiki, README and knowledge pages. The enable check probes the core's
 `ProfessionWearing` class, which ships in the bukkit module the add-on compiles against.
+
+### Task 3 — release/0.7.0
+
+Set `project-version` to 0.7.0, added the 0.7.0 changelog and the 0.7.0 and 0.6.0 logs
+index rows.

@@ -8,12 +8,12 @@ import java.util.Optional;
 
 /**
  * The two rules that make a rune assignment stick, decided against an
- * identity's current slots.
+ * player's current slots.
  *
  * <ul>
  *   <li><strong>An assignment is permanent.</strong> A rune may fill an empty
  *       slot and may never replace a filled one.</li>
- *   <li><strong>A rune is held once.</strong> An identity may not hold the same
+ *   <li><strong>A rune is held once.</strong> A player may not hold the same
  *       rune code in two slots.</li>
  * </ul>
  */
@@ -55,7 +55,7 @@ final class RuneSlotRules {
     }
 
     /**
-     * Whether an identity already holds a rune code in any slot.
+     * Whether a player already holds a rune code in any slot.
      *
      * <p>Compared case-insensitively rather than by a plain lookup: the provider
      * lower-cases what it writes, but a row predating that — or edited straight

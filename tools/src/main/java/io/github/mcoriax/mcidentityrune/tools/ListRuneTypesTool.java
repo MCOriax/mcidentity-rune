@@ -13,7 +13,7 @@ import java.util.concurrent.CompletableFuture;
  * Lists the rune types registered on the server, the same catalogue
  * {@code /rune list} shows every player.
  *
- * <p>Read-only, and it reveals nothing about any identity: it says which runes
+ * <p>Read-only, and it reveals nothing about any player: it says which runes
  * exist, not who holds them.</p>
  */
 public final class ListRuneTypesTool extends PlayerRuneTool {

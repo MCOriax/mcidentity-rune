@@ -8,7 +8,7 @@ import io.github.mcoriax.mcidentityrune.bukkit.commands.MCIdentityRuneCommand;
 import io.github.mcoriax.mcidentityrune.bukkit.config.AgentsSettings;
 import io.github.mcoriax.mcidentityrune.bukkit.config.DatabaseOptions;
 import io.github.mcoriax.mcidentityrune.bukkit.config.MCAgentsGlobal;
-import io.github.mcoriax.mcidentityrune.bukkit.identity.MCIdentityBridge;
+import io.github.mcoriax.mcidentityrune.bukkit.identity.MCIdentityProfessionSource;
 import io.github.mcoriax.mcidentityrune.bukkit.listeners.RuneGuiListener;
 import io.github.mcoriax.mcidentityrune.bukkit.scheduler.Schedulers;
 import io.github.mcoriax.mcidentityrune.bukkit.storage.RuneStorageInitializer;
@@ -28,28 +28,29 @@ import java.util.Optional;
  * extends this class with a concrete entry point.
  * </p>
  * <p>
- * Runes are permanent slot assignments on an identity. They are stored in this
+ * Runes are permanent slot assignments on a player. They are stored in this
  * plugin's own database rather than on an item, because an equipped rune has to
- * survive a relog and follow the identity, not the item that granted it.
+ * survive a relog and follow the player, not the item that granted it.
  * </p>
  */
 public abstract class AbstractMCIdentityRunePlugin extends JavaPlugin {
 
     /**
-     * Name of the core identity plugin this add-on extends.
+     * Name of the core plugin this add-on extends.
      */
     public static final String CORE_PLUGIN_NAME = "MCIdentity";
 
     /**
      * Lowest core plugin version this add-on can run on.
      *
-     * <p>MCIdentity 4.2.0 is the first release that exports the scheduler types
-     * ({@code PlatformScheduler}, {@code PlatformTask},
-     * {@code BukkitPlatformScheduler}) this add-on shares with the core instead
-     * of carrying its own copies. An older core lacks them, so the add-on refuses
-     * to enable rather than failing later with a class-loading error.</p>
+     * <p>MCIdentity 5.0.0 is the first release with profession wearing, where a
+     * player has one character keyed by their own UUID and runes belong to it.
+     * It also exports the scheduler types ({@code PlatformScheduler},
+     * {@code PlatformTask}, {@code BukkitPlatformScheduler}) this add-on shares
+     * with the core. An older core lacks them, so the add-on refuses to enable
+     * rather than failing later.</p>
      */
-    public static final String MINIMUM_CORE_VERSION = "4.2.0";
+    public static final String MINIMUM_CORE_VERSION = "5.0.0";
 
     /**
      * The core class whose presence proves the shared scheduler types exist.
@@ -57,6 +58,14 @@ public abstract class AbstractMCIdentityRunePlugin extends JavaPlugin {
      */
     private static final String CORE_SCHEDULER_CLASS =
             "io.github.mcoriax.mcidentity.bukkit.scheduler.PlatformScheduler";
+
+    /**
+     * The core class whose presence proves profession wearing (MCIdentity
+     * 5.0.0), where runes belong to the player's own UUID. It lives in the
+     * core's bukkit module, the one this add-on compiles against.
+     */
+    private static final String CORE_PROFESSION_CLASS =
+            "io.github.mcoriax.mcidentity.bukkit.profession.ProfessionWearing";
 
     /**
      * Creates the schema on enable, retrying until the database answers; null
@@ -129,7 +138,7 @@ public abstract class AbstractMCIdentityRunePlugin extends JavaPlugin {
     public void onEnable() {
         if (!coreSchedulerAvailable(getClassLoader())) {
             getLogger().severe(CORE_PLUGIN_NAME + " " + MINIMUM_CORE_VERSION + " or newer is required:"
-                    + " the installed " + CORE_PLUGIN_NAME + " does not export the shared scheduler."
+                    + " the installed " + CORE_PLUGIN_NAME + " does not export the shared scheduler or wear professions."
                     + " Disabling...");
             getServer().getPluginManager().disablePlugin(this);
             return;
@@ -159,9 +168,9 @@ public abstract class AbstractMCIdentityRunePlugin extends JavaPlugin {
             return;
         }
 
-        Optional<MCIdentityBridge> identitySource = MCIdentityBridge.resolve(this, corePlugin);
-        if (identitySource.isEmpty()) {
-            getLogger().severe("Cannot resolve the active identity without MCIdentity. Disabling...");
+        Optional<MCIdentityProfessionSource> professionSource = MCIdentityProfessionSource.resolve(this, corePlugin);
+        if (professionSource.isEmpty()) {
+            getLogger().severe("Cannot resolve the worn profession without MCIdentity. Disabling...");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -171,7 +180,7 @@ public abstract class AbstractMCIdentityRunePlugin extends JavaPlugin {
             return;
         }
 
-        service = new MCIdentityRuneService(this, MCIdentityRuneProvider.instance, identitySource.get());
+        service = new MCIdentityRuneService(this, MCIdentityRuneProvider.instance, professionSource.get());
 
         getCommand("rune").setExecutor(new MCIdentityRuneCommand(this, service));
         getCommand("rune").setTabCompleter(new MCIdentityRuneTabCompleter());
@@ -211,15 +220,17 @@ public abstract class AbstractMCIdentityRunePlugin extends JavaPlugin {
 
     /**
      * Whether the core plugin visible to the given class loader exports the
-     * scheduler types this add-on shares with it.
+     * scheduler types this add-on shares with it, and wears professions.
      *
      * @param loader The class loader to probe, normally this plugin's own.
-     * @return True when {@code PlatformScheduler} can be found, false on a core
+     * @return True when {@code PlatformScheduler} and {@code ProfessionWearing}
+     *         can be found, false on a core
      *         older than {@value #MINIMUM_CORE_VERSION}.
      */
     static boolean coreSchedulerAvailable(ClassLoader loader) {
         try {
             Class.forName(CORE_SCHEDULER_CLASS, false, loader);
+            Class.forName(CORE_PROFESSION_CLASS, false, loader);
             return true;
         } catch (ClassNotFoundException | LinkageError e) {
             return false;

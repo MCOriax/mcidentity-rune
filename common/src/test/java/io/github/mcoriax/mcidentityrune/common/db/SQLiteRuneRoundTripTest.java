@@ -22,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class SQLiteRuneRoundTripTest {
 
-    private static final UUID IDENTITY = UUID.fromString("00000000-0000-0000-0000-0000000000c1");
-    private static final UUID OTHER_IDENTITY = UUID.fromString("00000000-0000-0000-0000-0000000000c2");
+    private static final UUID PLAYER = UUID.fromString("00000000-0000-0000-0000-0000000000c1");
+    private static final UUID OTHER_PLAYER = UUID.fromString("00000000-0000-0000-0000-0000000000c2");
 
     private SQLiteDB database;
 
@@ -64,9 +64,9 @@ class SQLiteRuneRoundTripTest {
     @DisplayName("An equipped rune reads back in its slot")
     void testEquipRoundTrip() {
         database.createRune("ember", "Ember", null).join();
-        database.setEquippedRune(IDENTITY, 1, "ember").join();
+        database.setEquippedRune(PLAYER, 1, "ember").join();
 
-        assertEquals(Map.of(1, "ember"), database.getEquippedRunes(IDENTITY).join());
+        assertEquals(Map.of(1, "ember"), database.getEquippedRunes(PLAYER).join());
     }
 
     @Test
@@ -75,10 +75,10 @@ class SQLiteRuneRoundTripTest {
         database.createRune("ember", "Ember", null).join();
         database.createRune("frost", "Frost", null).join();
 
-        database.setEquippedRune(IDENTITY, 1, "ember").join();
-        database.setEquippedRune(IDENTITY, 1, "frost").join();
+        database.setEquippedRune(PLAYER, 1, "ember").join();
+        database.setEquippedRune(PLAYER, 1, "frost").join();
 
-        assertEquals(Map.of(1, "frost"), database.getEquippedRunes(IDENTITY).join());
+        assertEquals(Map.of(1, "frost"), database.getEquippedRunes(PLAYER).join());
     }
 
     @Test
@@ -86,38 +86,38 @@ class SQLiteRuneRoundTripTest {
     void testClearSlotIsolated() {
         database.createRune("ember", "Ember", null).join();
         database.createRune("frost", "Frost", null).join();
-        database.setEquippedRune(IDENTITY, 1, "ember").join();
-        database.setEquippedRune(IDENTITY, 2, "frost").join();
+        database.setEquippedRune(PLAYER, 1, "ember").join();
+        database.setEquippedRune(PLAYER, 2, "frost").join();
 
-        database.setEquippedRune(IDENTITY, 1, null).join();
+        database.setEquippedRune(PLAYER, 1, null).join();
 
-        assertEquals(Map.of(2, "frost"), database.getEquippedRunes(IDENTITY).join());
+        assertEquals(Map.of(2, "frost"), database.getEquippedRunes(PLAYER).join());
     }
 
     @Test
-    @DisplayName("Two identities hold their runes independently")
-    void testIdentitiesIsolated() {
+    @DisplayName("Two players hold their runes independently")
+    void testPlayersIsolated() {
         database.createRune("ember", "Ember", null).join();
         database.createRune("frost", "Frost", null).join();
 
-        database.setEquippedRune(IDENTITY, 1, "ember").join();
-        database.setEquippedRune(OTHER_IDENTITY, 1, "frost").join();
+        database.setEquippedRune(PLAYER, 1, "ember").join();
+        database.setEquippedRune(OTHER_PLAYER, 1, "frost").join();
 
-        assertEquals(Map.of(1, "ember"), database.getEquippedRunes(IDENTITY).join());
-        assertEquals(Map.of(1, "frost"), database.getEquippedRunes(OTHER_IDENTITY).join());
+        assertEquals(Map.of(1, "ember"), database.getEquippedRunes(PLAYER).join());
+        assertEquals(Map.of(1, "frost"), database.getEquippedRunes(OTHER_PLAYER).join());
     }
 
     @Test
-    @DisplayName("An identity with nothing equipped reads back empty, not missing")
-    void testEmptyIdentity() {
-        assertTrue(database.getEquippedRunes(IDENTITY).join().isEmpty());
+    @DisplayName("A player with nothing equipped reads back empty, not missing")
+    void testEmptyPlayer() {
+        assertTrue(database.getEquippedRunes(PLAYER).join().isEmpty());
     }
 
     @Test
     @DisplayName("Clearing a slot that was never set is harmless")
     void testClearUnsetSlot() {
-        assertDoesNotThrow(() -> database.setEquippedRune(IDENTITY, 5, null).join());
-        assertTrue(database.getEquippedRunes(IDENTITY).join().isEmpty());
+        assertDoesNotThrow(() -> database.setEquippedRune(PLAYER, 5, null).join());
+        assertTrue(database.getEquippedRunes(PLAYER).join().isEmpty());
     }
 
     @Test

@@ -51,24 +51,24 @@ public interface IMCIdentityRuneDB {
     CompletableFuture<Collection<Rune>> getRunes();
 
     /**
-     * Retrieves the runes an identity holds.
-     * @param identityUuid The UUID of the identity.
+     * Retrieves the runes a player holds.
+     * @param playerUuid The UUID of the player.
      * @return A future containing a map of slot number to rune system code,
-     *         empty when the identity holds none.
+     *         empty when the player holds none.
      */
-    CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID identityUuid);
+    CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID playerUuid);
 
     /**
      * Equips a rune into a slot, or clears the slot.
      *
      * <p>Equipping into an occupied slot replaces whatever was there. Other
      * slots are never touched.</p>
-     * @param identityUuid The UUID of the identity.
+     * @param playerUuid The UUID of the player.
      * @param slot The slot number.
      * @param runeCode The rune system code, or null to clear the slot.
      * @return A future that completes when saved.
      */
-    CompletableFuture<Void> setEquippedRune(UUID identityUuid, int slot, String runeCode);
+    CompletableFuture<Void> setEquippedRune(UUID playerUuid, int slot, String runeCode);
 
     /**
      * Releases the backend's connections and worker threads.

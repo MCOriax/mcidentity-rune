@@ -1,8 +1,7 @@
 package io.github.mcoriax.mcidentityrune.bukkit;
 
-import io.github.mcoriax.mcidentityrune.api.IdentitySource;
+import io.github.mcoriax.mcidentityrune.api.ProfessionSource;
 import io.github.mcoriax.mcidentityrune.api.RuneProvider;
-import io.github.mcoriax.mcidentityrune.api.model.ActiveIdentity;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.DisplayName;
@@ -27,7 +26,7 @@ import static org.mockito.Mockito.when;
  *
  * <p>A rune is described everywhere in this repository as a <em>permanent</em>
  * slot assignment, so the cases asserted here are the ones where the write must
- * not happen: a slot that is already filled, and a rune the identity already
+ * not happen: a slot that is already filled, and a rune the player already
  * holds somewhere else.</p>
  *
  * <p>Each case is decided before the change event is fired, which is what makes
@@ -36,10 +35,9 @@ import static org.mockito.Mockito.when;
 class MCIdentityRuneServiceTest {
 
     private static final UUID PLAYER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
-    private static final UUID IDENTITY = UUID.fromString("00000000-0000-0000-0000-0000000000b2");
 
     /**
-     * Builds a player the identity source can be asked about.
+     * Builds a player the profession source can be asked about.
      *
      * @return The stubbed player.
      */
@@ -50,14 +48,13 @@ class MCIdentityRuneServiceTest {
     }
 
     /**
-     * Builds an identity source reporting one fixed identity.
+     * Builds a profession source reporting one fixed worn profession.
      *
-     * @param profession The profession code the worn identity plays.
+     * @param profession The profession code the player wears.
      * @return The source under test.
      */
-    private static IdentitySource wearing(String profession) {
-        ActiveIdentity identity = new ActiveIdentity(IDENTITY, profession);
-        return uuid -> Optional.of(identity);
+    private static ProfessionSource wearing(String profession) {
+        return uuid -> PLAYER.equals(uuid) ? Optional.of(profession) : Optional.empty();
     }
 
     /**
@@ -76,12 +73,12 @@ class MCIdentityRuneServiceTest {
     /**
      * Builds the service under test.
      *
-     * @param identitySource The identity lookup.
+     * @param professionSource The player lookup.
      * @param provider       The storage facade.
      * @return The service.
      */
-    private static MCIdentityRuneService service(IdentitySource identitySource, RuneProvider provider) {
-        return new MCIdentityRuneService(mock(Plugin.class), provider, identitySource);
+    private static MCIdentityRuneService service(ProfessionSource professionSource, RuneProvider provider) {
+        return new MCIdentityRuneService(mock(Plugin.class), provider, professionSource);
     }
 
     @Test
@@ -126,15 +123,15 @@ class MCIdentityRuneServiceTest {
     }
 
     @Test
-    @DisplayName("A player wearing no identity is refused before storage is read")
-    void testNoIdentityRefused() {
+    @DisplayName("A player wearing no profession is refused before storage is read")
+    void testNoProfessionRefused() {
         RuneProvider provider = mock(RuneProvider.class);
         MCIdentityRuneService service = service(uuid -> Optional.empty(), provider);
 
         MCIdentityRuneService.RuneSetResult result =
                 service.setRune(player(), 1, "ember").join();
 
-        assertEquals(MCIdentityRuneService.RuneSetResult.NO_IDENTITY, result);
+        assertEquals(MCIdentityRuneService.RuneSetResult.NO_PROFESSION, result);
         verify(provider, never()).getEquippedRunes(any(UUID.class));
     }
 

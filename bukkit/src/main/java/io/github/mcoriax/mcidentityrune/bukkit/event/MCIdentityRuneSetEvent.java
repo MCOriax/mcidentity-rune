@@ -11,9 +11,8 @@ import java.util.UUID;
 /**
  * Fired when a rune is about to be equipped into a slot, or cleared from one.
  *
- * <p>Fired after the plugin has resolved which identity the change applies to
- * and confirmed that identity may use runes, so a listener never has to repeat
- * either check. Cancelling stops the write.</p>
+ * <p>Fired after the plugin has resolved the player's worn profession and
+ * confirmed it may use runes, so a listener never has to repeat that check. Cancelling stops the write.</p>
  *
  * <p>Supports Folia's asynchronous execution context.</p>
  */
@@ -30,9 +29,9 @@ public class MCIdentityRuneSetEvent extends Event implements Cancellable {
     private final Player player;
 
     /**
-     * The identity the change applies to.
+     * The player the change applies to.
      */
-    private final UUID identityUuid;
+    private final UUID playerUuid;
 
     /**
      * The rune slot being changed.
@@ -53,14 +52,14 @@ public class MCIdentityRuneSetEvent extends Event implements Cancellable {
      * Creates a new rune set event.
      * Automatically determines if the event is asynchronous based on the current thread.
      * @param player The player making the change.
-     * @param identityUuid The identity the change applies to.
+     * @param playerUuid The player the change applies to.
      * @param slot The rune slot being changed.
      * @param runeCode The rune code being equipped, or null to clear.
      */
-    public MCIdentityRuneSetEvent(Player player, UUID identityUuid, int slot, String runeCode) {
+    public MCIdentityRuneSetEvent(Player player, UUID playerUuid, int slot, String runeCode) {
         super(!Bukkit.isPrimaryThread());
         this.player = player;
-        this.identityUuid = identityUuid;
+        this.playerUuid = playerUuid;
         this.slot = slot;
         this.runeCode = runeCode;
     }
@@ -74,15 +73,12 @@ public class MCIdentityRuneSetEvent extends Event implements Cancellable {
     }
 
     /**
-     * Gets the identity the change applies to.
+     * Gets the player the change applies to.
      *
-     * <p>This is the identity resolved when the interaction began, not a fresh
-     * lookup. A player who swaps identity mid-interaction still writes to the
-     * identity they started with.</p>
-     * @return The identity UUID.
+     * @return The player's UUID.
      */
-    public UUID getIdentityUuid() {
-        return identityUuid;
+    public UUID getPlayerUuid() {
+        return playerUuid;
     }
 
     /**

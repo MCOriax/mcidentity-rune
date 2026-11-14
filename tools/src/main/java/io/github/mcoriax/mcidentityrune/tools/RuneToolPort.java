@@ -1,6 +1,6 @@
 package io.github.mcoriax.mcidentityrune.tools;
 
-import io.github.mcoriax.mcidentityrune.api.model.ActiveIdentity;
+import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
 
 import java.util.Collection;
@@ -26,23 +26,22 @@ public interface RuneToolPort {
     boolean isOnlinePlayer(UUID playerUuid);
 
     /**
-     * Resolves the identity the player is currently wearing.
+     * Resolves the profession the player is currently wearing.
      *
-     * <p>Empty means "show nothing": the player is offline, between identities,
-     * or MCIdentity could not be read. Callers never fall back to a player-keyed
-     * lookup.</p>
+     * <p>Empty means "show nothing": the player is offline, between profession
+     * swaps, or MCIdentity could not be read.</p>
      *
      * @param playerUuid The player UUID.
-     * @return A future containing the active identity, or empty when there is none.
+     * @return A future containing the worn profession, or empty when there is none.
      */
-    CompletableFuture<Optional<ActiveIdentity>> activeIdentity(UUID playerUuid);
+    CompletableFuture<Optional<ActiveProfession>> activeProfession(UUID playerUuid);
 
     /**
-     * Reads the runes an identity holds.
-     * @param identityUuid The identity UUID, never a player UUID.
+     * Reads the runes a player holds.
+     * @param playerUuid The player UUID.
      * @return A future containing slot number to rune system code.
      */
-    CompletableFuture<Map<Integer, String>> equippedRunes(UUID identityUuid);
+    CompletableFuture<Map<Integer, String>> equippedRunes(UUID playerUuid);
 
     /**
      * Reads every rune type registered on the server.
@@ -51,7 +50,7 @@ public interface RuneToolPort {
     CompletableFuture<Collection<Rune>> runeTypes();
 
     /**
-     * Gets how many rune slots an identity has.
+     * Gets how many rune slots a player has.
      * @return The slot count; slots are numbered from 1.
      */
     int slotCount();

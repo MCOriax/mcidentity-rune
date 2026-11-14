@@ -82,14 +82,14 @@ class MCIdentityRuneCommandPermissionTest {
     }
 
     @Test
-    @DisplayName("/rune set and /rune clear without their nodes never resolve an identity")
+    @DisplayName("/rune set and /rune clear without their nodes never resolve a profession")
     void testSlotChangesRefusedWithoutNode() {
         MCIdentityRuneService service = mock(MCIdentityRuneService.class);
         Player player = holding(Permissions.CLEAR);
 
         assertTrue(run(service, player, "set", "1", "ember"));
         assertTrue(run(service, holding(Permissions.SET), "clear", "1"));
-        verify(service, never()).activeIdentity(any());
+        verify(service, never()).activeProfession(any());
     }
 
     @Test
@@ -99,7 +99,7 @@ class MCIdentityRuneCommandPermissionTest {
         Player player = holding(Permissions.SET);
 
         assertTrue(run(service, player, "set", "1", "ember"));
-        verify(service).activeIdentity(player);
+        verify(service).activeProfession(player);
     }
 
     @Test

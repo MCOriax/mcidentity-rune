@@ -18,10 +18,8 @@ import java.util.concurrent.CompletableFuture;
  * <p>It normalises rune codes and delegates to whichever backend the server
  * configured, so nothing above it ever sees SQL, Mongo, or HTTP.</p>
  *
- * <p>Every method takes an <strong>identity</strong> UUID. There is deliberately
- * no player-keyed overload: runes belong to identities, and offering a
- * convenience method keyed by player would make the most damaging mistake in
- * this plugin the easiest one to write.</p>
+ * <p>Every method takes the player's own UUID: since MCIdentity 5.0.0 a player
+ * has one character and their runes belong to it.</p>
  */
 public class MCIdentityRuneProvider implements RuneProvider {
 
@@ -73,14 +71,14 @@ public class MCIdentityRuneProvider implements RuneProvider {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID identityUuid) {
-        return database.getEquippedRunes(identityUuid);
+    public CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID playerUuid) {
+        return database.getEquippedRunes(playerUuid);
     }
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> setEquippedRune(UUID identityUuid, int slot, String runeCode) {
-        return database.setEquippedRune(identityUuid, slot, lower(runeCode));
+    public CompletableFuture<Void> setEquippedRune(UUID playerUuid, int slot, String runeCode) {
+        return database.setEquippedRune(playerUuid, slot, lower(runeCode));
     }
 
     /**

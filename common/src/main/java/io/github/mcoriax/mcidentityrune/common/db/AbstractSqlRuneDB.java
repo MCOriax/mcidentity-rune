@@ -101,7 +101,7 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
     protected abstract String insertRuneIgnoreSql();
 
     /**
-     * Supplies the equipped-rune upsert with (identity_uuid, rune system_code,
+     * Supplies the equipped-rune upsert with (player_uuid, rune system_code,
      * slot_number) parameters.
      * @return The dialect-specific SQL.
      */
@@ -158,13 +158,13 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID identityUuid) {
+    public CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID playerUuid) {
         return supplyAsync(Collections.emptyMap(), conn -> {
             String sql = "SELECT r.system_code, ir.slot_number FROM identity_equipped_runes ir "
-                       + "JOIN identity_runes r ON ir.rune_id = r.id WHERE ir.identity_uuid = ?";
+                       + "JOIN identity_runes r ON ir.rune_id = r.id WHERE ir.player_uuid = ?";
             Map<Integer, String> slots = new HashMap<>();
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, identityUuid.toString());
+                ps.setString(1, playerUuid.toString());
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         slots.put(rs.getInt("slot_number"), rs.getString("system_code"));
@@ -177,18 +177,18 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> setEquippedRune(UUID identityUuid, int slot, String runeCode) {
+    public CompletableFuture<Void> setEquippedRune(UUID playerUuid, int slot, String runeCode) {
         return runAsync(conn -> {
             if (runeCode == null) {
-                String sql = "DELETE FROM identity_equipped_runes WHERE identity_uuid = ? AND slot_number = ?";
+                String sql = "DELETE FROM identity_equipped_runes WHERE player_uuid = ? AND slot_number = ?";
                 try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                    ps.setString(1, identityUuid.toString());
+                    ps.setString(1, playerUuid.toString());
                     ps.setInt(2, slot);
                     ps.executeUpdate();
                 }
             } else {
                 try (PreparedStatement ps = conn.prepareStatement(upsertEquippedRuneSql())) {
-                    ps.setString(1, identityUuid.toString());
+                    ps.setString(1, playerUuid.toString());
                     ps.setString(2, runeCode);
                     ps.setInt(3, slot);
                     ps.executeUpdate();

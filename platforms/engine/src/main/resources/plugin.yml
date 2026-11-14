@@ -18,8 +18,12 @@ depend:
 
 # MCAgents is optional: when installed, the rune AI tools are registered with it.
 # Listing it here makes MCAgents enable first and its classes visible.
+# MCMultiverse and MCRealm are optional: listed so that, when installed, they
+# enable first, the load order every MCPlugins plugin declares.
 softdepend:
   - MCAgents
+  - MCMultiverse
+  - MCRealm
 
 libraries:
   - com.google.code.gson:gson:2.13.2

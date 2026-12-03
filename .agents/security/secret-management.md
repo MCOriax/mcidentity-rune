@@ -12,4 +12,4 @@ description: Rules for handling database credentials and build tokens.
 * The only build credentials are the GitHub Packages ones, read from the
   `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables.
 * Do not create a `.env.example`. Document environment variables in
-  `wiki/environment.md` using placeholder values such as `your_github_token`.
+  `wiki/environments/env.md` using placeholder values such as `your_github_token`.

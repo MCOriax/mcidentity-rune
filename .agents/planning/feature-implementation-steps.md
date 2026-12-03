@@ -19,12 +19,12 @@ Work bottom-up so each layer is testable before the next depends on it.
    onto the owning thread before touching a player.
 5. **Entry points (`platforms:*`).** Only if the feature needs new registration
    or a new `plugin.yml` entry.
-6. **Docs.** Update the matching `wiki/` page and `INDEX.md` in the same pull
-   request, and bump the version.
+6. **Docs.** Update the matching `wiki/` page in the same pull request (see
+   [Wiki Sync Rules](../docs/wiki-sync-rules.md)).
 
 ## Before starting
 
 * Confirm the feature belongs to this add-on and not to the core plugin. If it
-  is about identity, stats, or sessions, it is not ours.
+  is about professions, stats, or sessions, it is not ours.
 * Confirm it needs a new column before adding one; a config setting is often the
   right answer instead.

@@ -1,21 +1,21 @@
 ---
 name: RAM Caching Rules
-description: When to cache runes in memory and how to keep the cache honest.
+description: Why MCIdentityRune holds no rune cache today, and the rules any future cache must follow.
 ---
 
-# Performance: RAM Caching Rules
+# RAM Caching Rules
 
-## Rules
+## Today
 
-* Cache only what a hot path actually needs, keyed by **identity** UUID.
-* A write updates RAM and the database together. Never let them drift: if the
-  write fails, the cache entry must not claim success.
-* Drop a player's cached entries when they disconnect, and when they swap
-  identity — a stale entry after a swap shows the wrong runes.
-* Never cache across a plugin reload; rebuild from the database on enable.
+There is no rune cache. `MCIdentityRuneService` reads equipped runes from
+storage, asynchronously, for each interaction. The worn profession is read from
+the core's in-memory provider and is not cached here either.
 
-## Anti-patterns
+## If a cache is added
 
-* Caching by player UUID. Identity is the key; player is not.
-* Treating an empty cache entry as "no data" when it only means "not loaded".
-* Unbounded maps that grow with the number of identities ever seen.
+* Key it by the player's own UUID, the same key as `identity_equipped_runes`.
+* A write updates RAM and the database together. If the write fails, the cache
+  entry must not claim success.
+* Drop a player's entries when they disconnect.
+* Never cache across a plugin reload; rebuild from storage on enable.
+* An empty entry means "not loaded", not "no runes".

@@ -14,7 +14,7 @@ Every file added to or removed from this scope gets its row here in the same com
 
 | File | Purpose |
 |---|---|
-| [`rules/repository.md`](../rules/repository.md) | Rules specific to this repository (own your tables, key by identity). |
+| [`rules/repository.md`](../rules/repository.md) | The standing rules for any change: own your tables, key by player, verification, version carriers. |
 
 ## Git
 
@@ -34,9 +34,6 @@ Every file added to or removed from this scope gets its row here in the same com
 |---|---|
 | [`wiki/context/repository-map.md`](../wiki/context/repository-map.md) | Where each concern lives in the source tree, which command verifies it, and which `wiki/` page holds the human-facing detail. |
 
-Agent knowledge exists so an agent behaves correctly. Facts a human contributor
-would read live once in `wiki/` and are linked from here, never mirrored.
-
 ## Prompts
 
 | File | Purpose |
@@ -55,8 +52,8 @@ would read live once in `wiki/` and are linked from here, never mirrored.
 
 | File | Purpose |
 |---|---|
-| [`knowledge/rune-data-model.md`](../knowledge/rune-data-model.md) | Rune registry, slot assignments, and identity scoping. |
-| [`knowledge/mcidentity-integration.md`](../knowledge/mcidentity-integration.md) | Reading the player's active identity from the core plugin. |
+| [`knowledge/rune-data-model.md`](../knowledge/rune-data-model.md) | Rune registry, slot assignments, and keying by the player UUID. |
+| [`knowledge/mcidentity-integration.md`](../knowledge/mcidentity-integration.md) | Reading the player's worn profession from the core plugin. |
 | [`knowledge/folia-threading-model.md`](../knowledge/folia-threading-model.md) | Folia regions and the `PlatformScheduler` abstraction. |
 
 ## Skills
@@ -90,13 +87,13 @@ would read live once in `wiki/` and are linked from here, never mirrored.
 | File | Purpose |
 |---|---|
 | [`performance/async-first-policy.md`](../performance/async-first-policy.md) | Never issue a database call on a game thread. |
-| [`performance/ram-caching-rules.md`](../performance/ram-caching-rules.md) | Cache by identity, drop on swap and disconnect. |
+| [`performance/ram-caching-rules.md`](../performance/ram-caching-rules.md) | There is no rune cache today; rules for any future cache. |
 
 ## Dependencies
 
 | File | Purpose |
 |---|---|
-| [`dependencies/hard-dependencies.md`](../dependencies/hard-dependencies.md) | The MCIdentity hard dependency and its minimum version. |
+| [`dependencies/hard-dependencies.md`](../dependencies/hard-dependencies.md) | The MCIdentity hard dependency, its 5.0.0 minimum, and what the add-on takes from the core. |
 | [`dependencies/gradle-multi-project-rules.md`](../dependencies/gradle-multi-project-rules.md) | `compileOnly` scoping and shading rules. |
 | [`dependencies/java-25-toolchain.md`](../dependencies/java-25-toolchain.md) | Java 25 features and the Foojay toolchain. |
 
@@ -111,7 +108,7 @@ would read live once in `wiki/` and are linked from here, never mirrored.
 
 | File | Purpose |
 |---|---|
-| [`workflows/ci-pipeline.md`](../workflows/ci-pipeline.md) | Build, test, dialect parity, shading, and documentation gates. |
+| [`workflows/ci-pipeline.md`](../workflows/ci-pipeline.md) | The Publish and Release workflows, and the checks to run before review. |
 
 ## Docs
 
@@ -123,11 +120,11 @@ would read live once in `wiki/` and are linked from here, never mirrored.
 
 | File | Purpose |
 |---|---|
-| [`ethics/safe-degradation.md`](../ethics/safe-degradation.md) | Reads and writes fail soft; schema setup fails loud; never show the wrong identity's data. |
+| [`ethics/safe-degradation.md`](../ethics/safe-degradation.md) | Reads and writes fail soft; schema setup fails loud; never show another player's data. |
 
 ## Tools
 
 | File | Purpose |
 |---|---|
 | [`tools/schema-parity-validator.json`](../tools/schema-parity-validator.json) | Validate every backend implements the same schema and operations. |
-| [`tools/identity-scope-linter.json`](../tools/identity-scope-linter.json) | Catch persistence keyed by player instead of identity. |
+| [`tools/identity-scope-linter.json`](../tools/identity-scope-linter.json) | Catch persistence not keyed by the player UUID. |

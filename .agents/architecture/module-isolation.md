@@ -23,7 +23,8 @@ Strict architectural constraint on module boundaries.
 ## Enforcement
 
 * If core logic seems to need a Minecraft type, invert the dependency: expose a
-  pure abstraction from `api` and implement it in `bukkit`. The active identity
-  lookup is the reference example.
+  pure abstraction from `api` and implement it in `bukkit`. `ProfessionSource`
+  (implemented by `bukkit/identity/MCIdentityProfessionSource`) is the reference
+  example.
 * Threading concerns belong to the `PlatformScheduler` abstraction, not to
   `common`.

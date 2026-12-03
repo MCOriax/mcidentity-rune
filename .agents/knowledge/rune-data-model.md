@@ -9,14 +9,16 @@ Two tables, both owned by this plugin and nothing else.
 
 ## `identity_runes` — the registry
 
-The set of rune *types* that exist on the server: a unique `system_code` and a
-`display_name`. Registration is idempotent, so re-running it on every start is
+The set of rune *types* that exist on the server: an `id`, a unique
+`system_code`, a `display_name`, and an optional `item` (a Base64 item template
+that says what the rune looks like, not what it does). Registration is idempotent, so re-running it on every start is
 safe and is how the server declares its rune catalogue.
 
 ## `identity_equipped_runes` — the slot assignments
 
 Which rune a player has in which slot. Keyed by `(player_uuid,
-slot_number)`, with a foreign key onto the registry.
+slot_number)`, with `rune_id` a foreign key onto the registry and an
+`updated_at` timestamp.
 
 ## Rules
 

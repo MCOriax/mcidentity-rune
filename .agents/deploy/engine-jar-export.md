@@ -1,27 +1,32 @@
 ---
 name: Engine Jar Export
-description: Building and exporting the universal shaded plugin jar to a test server.
+description: How the universal MCIdentityRune jar is built and copied to a local test server, and what to check in it.
 ---
 
-# Deploy: Engine Jar Export
+# Engine Jar Export
 
-The universal jar built by `platforms:engine` is the only artifact server owners
-install. It carries the Folia scheduler and picks the right scheduler at enable
-time; the shared scheduler types and the classic Bukkit scheduler come from the
+`platforms:engine` builds `MCIdentityRune-{version}.jar`, the only artifact
+server owners install. It carries the Folia scheduler and picks the scheduler at
+enable time; the shared scheduler types and the Bukkit scheduler come from the
 core plugin.
 
-## Procedure
+## What runs
 
-1. Build the project. The engine module's `shadowJar` runs as part of `build`.
-2. `exportJar` copies the shaded jar into the root build directory, and — when
-   `ENGINE_PLUGIN_JAR_PATH` points at a plugins folder — into that folder,
-   deleting older jars of this project first.
-3. The target server must already have MCIdentity installed; without it the
-   plugin refuses to enable.
+1. `./gradlew build` runs the engine `shadowJar`, and `build` is
+   `finalizedBy exportJar`.
+2. `exportJar` copies the jar into the root `build/`, and into
+   `ENGINE_PLUGIN_JAR_PATH` when that names an existing directory.
+3. The target server must already have MCIdentity 5.0.0 or newer.
+
+## Gotchas
+
+* `exportJar` deletes old jars whose names start with `mcidentity-rune` (the
+  `rootProject.name`), but the jar it writes is `MCIdentityRune-...`. On a
+  case-sensitive file system an old jar is not removed. Check `plugins/` by hand.
 
 ## Checks before shipping
 
 * The jar contains exactly one `plugin.yml`, the engine's.
-* No Bukkit, Paper, Folia, MCIdentity, or database driver classes are inside it.
-* The `depend` list still names MCIdentity, and `libraries` still lists the
-  drivers downloaded at runtime.
+* No Bukkit, Paper, Folia, MCIdentity or database driver classes are inside it.
+* `depend` still names MCIdentity, and `libraries` still lists the drivers
+  downloaded at runtime.

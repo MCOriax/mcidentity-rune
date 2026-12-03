@@ -19,7 +19,7 @@ description: Steps for implementing a new storage backend for this plugin.
    `libraries` list so it is downloaded rather than shaded.
 6. **Test it.** Round-trip every operation. A driver that cannot run in CI is
    covered over mocks.
-7. **Document it** in `wiki/database.md` and `wiki/environment.md`.
+7. **Document it** in `wiki/reference/database.md` and `wiki/environments/env.md`.
 
 ## Never
 

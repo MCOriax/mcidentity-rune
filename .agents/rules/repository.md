@@ -1,70 +1,44 @@
 ---
 name: Repository Rules
-description: Rules specific to the MCIdentityRune add-on plugin repository.
+description: The standing rules for any change in the MCIdentityRune add-on, with links to the files that hold each rule in detail.
 ---
 
-# Repository-specific rules — mcidentity-rune
+# Repository Rules
 
-This repository is the **MCIdentityRune Minecraft plugin**: a Gradle multi-project
-build (`api`, `common`, `bukkit`, `platforms:*`) that ships runes across
-SpigotMC, PaperMC, and Folia. It is an **add-on** to the core MCIdentity plugin,
-not a fork of it. Read
-[`../../wiki/information/architecture.md`](../../wiki/information/architecture.md)
-for the module and package layout before making changes.
-
-## Build and test commands
-
-| Command | Purpose |
-|---|---|
-| `./gradlew build` | Compile every module and run the test suite. |
-| `./gradlew :common:test` | Run the data-layer tests. |
-| `./gradlew :platforms:engine:shadowJar` | Build the universal shaded jar. |
-
-The Gradle wrapper is committed; never invoke a system-installed `gradle`.
+MCIdentityRune is an add-on to the core MCIdentity plugin, not a fork of it.
+Layout and commands live in the [Repository Map](../wiki/context/repository-map.md).
 
 ## Rules
 
-* **Own your tables, only your tables.** This plugin creates and owns `identity_runes` and `identity_equipped_runes`.
-  Never read or write a table belonging to the core plugin, the skill add-on, or
-  any sibling. See
-  [`../architecture/storage-ownership.md`](../architecture/storage-ownership.md).
-* **Key by identity.** A rune is a permanent slot assignment on an identity. Every row is keyed by an identity UUID, never
-  a player UUID.
-* **Module boundaries.** Keep `api` and `common` pure Java; confine platform
-  types to `bukkit` and `platforms:*`. See
-  [`../architecture/module-isolation.md`](../architecture/module-isolation.md).
-* **Async + Folia.** Never block the game thread; route persistence through the
-  async executor and world work through the `PlatformScheduler`. See
-  [`../performance/async-first-policy.md`](../performance/async-first-policy.md).
-* **Bottom-up changes.** Define contracts in `api` before implementing in
-  `common`/`bukkit`. See
-  [`../planning/feature-implementation-steps.md`](../planning/feature-implementation-steps.md).
-* **Docs and index.** Keep the `wiki/` pages current with any structural or
-  user-facing change, and update the index that owns the changed scope in the
-  same commit. See `{shared}/creators/index-creator.md`.
-* **Versions.** Never edit a version carrier on your own initiative — the rule is
-  `{shared}/rules/versioning.md`; the carriers in this repository are the table
-  below.
-* **Blast radius.** Tag every branch and pull request with the change category it
-  falls into. See [`../git/change-tags.md`](../git/change-tags.md).
+* **Own your tables, only your tables.** This plugin owns `identity_runes` and
+  `identity_equipped_runes`. See [Storage Ownership](../architecture/storage-ownership.md).
+* **Key by the player.** Every equipped-rune row is keyed by the player's own
+  UUID (`player_uuid`). See [Rune Data Model](../knowledge/rune-data-model.md).
+* **Module boundaries.** `api` and `common` stay pure Java. See
+  [Module Isolation](../architecture/module-isolation.md).
+* **Async and Folia.** Never block the game thread. See
+  [Async-First Policy](../performance/async-first-policy.md) and
+  [Folia Threading Model](../knowledge/folia-threading-model.md).
+* **Bottom-up changes.** See
+  [Feature Implementation Steps](../planning/feature-implementation-steps.md).
+* **Docs.** A user-facing change updates its `wiki/` page in the same pull
+  request. See [Wiki Sync Rules](../docs/wiki-sync-rules.md).
+* **Blast radius.** Every pull request names its change category. See
+  [Change Tags](../git/change-tags.md).
+
+## Verify
+
+A change is verified when `./gradlew build` passes.
 
 ## Version carriers
 
-Every carrier the shared versioning rule gates in this repository:
+Never change any of these without explicit approval from the owner.
 
 | Carrier | Where |
 |---|---|
 | `project-version` | `gradle.properties` |
+| Minimum core version | `mcidentity-core-version` in `gradle.properties`, `MINIMUM_CORE_VERSION` in `AbstractMCIdentityRunePlugin`, and the `plugin.yml` comments |
 | Gradle wrapper and plugin versions | `gradle/`, `build.gradle`, `settings.gradle` |
-| `plugin.yml` version fields | `platforms/*/src/main/resources/plugin.yml` (resolved from `project-version` as `${version}`, so the bump happens in `gradle.properties` alone) |
+| `plugin.yml` version | `platforms/*/src/main/resources/plugin.yml`, resolved from `project-version` as `${version}` |
 | Log directories | `wiki/logs/{Major}/{Minor}/{Patch}/` |
-| Git tags and release drafts | GitHub releases |
-
-Creating a `wiki/logs/{Major}/{Minor}/{Patch}/` directory **is** a version claim and
-needs the same approval as editing `gradle.properties`.
-
-## Commit scopes used here
-
-The format is the shared set's; these are the scopes this repository uses:
-`feat(rune):`, `feat(database):`, `fix(gui):`, `fix(folia):`, `perf(cache):`,
-`docs(wiki):`, `chore(agents):`, `chore(deps):`.
+| Git tags `v{Major}.{Minor}.{Patch}` | Created by `.github/workflows/publish.yml` |

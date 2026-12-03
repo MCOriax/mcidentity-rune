@@ -113,7 +113,6 @@ repository's own.
 | Create or evolve a table | [`.agents/database/schema-migrations.md`](.agents/database/schema-migrations.md) |
 | Write SQL of any kind | [`.agents/database/sql-injection-prevention.md`](.agents/database/sql-injection-prevention.md) |
 | Handle a credential or a connection string | [`.agents/security/secret-management.md`](.agents/security/secret-management.md) |
-| Add, bump, or shade a dependency | [`.agents/security/dependency-supply-chain.md`](.agents/security/dependency-supply-chain.md) |
 | Issue a database call | [`.agents/performance/async-first-policy.md`](.agents/performance/async-first-policy.md) |
 | Cache anything in memory | [`.agents/performance/ram-caching-rules.md`](.agents/performance/ram-caching-rules.md) |
 | Rely on the core MCIdentity plugin | [`.agents/dependencies/hard-dependencies.md`](.agents/dependencies/hard-dependencies.md) |
@@ -123,11 +122,7 @@ repository's own.
 | Export the shaded jar to a server | [`.agents/deploy/engine-jar-export.md`](.agents/deploy/engine-jar-export.md) |
 | Change what CI must verify | [`.agents/workflows/ci-pipeline.md`](.agents/workflows/ci-pipeline.md) |
 | Make a user-facing change | [`.agents/docs/wiki-sync-rules.md`](.agents/docs/wiki-sync-rules.md) |
-| Add, move, or remove any indexed file | [`.agents/docs/index-maintenance.md`](.agents/docs/index-maintenance.md) |
-| Design across the platforms | [`.agents/personas/mc-plugin-architect.md`](.agents/personas/mc-plugin-architect.md) |
-| Write a dialect-agnostic query | [`.agents/personas/database-specialist.md`](.agents/personas/database-specialist.md) |
 | Decide how a failure behaves | [`.agents/ethics/safe-degradation.md`](.agents/ethics/safe-degradation.md) |
-| Add a source file, or copy code in | [`.agents/compliance/license-headers.md`](.agents/compliance/license-headers.md) |
 
 ## Placement
 

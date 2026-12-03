@@ -60,8 +60,8 @@ Every file added to or removed from this scope gets its row here in the same com
 
 | File | Purpose |
 |---|---|
-| [`skills/add-storage-backend.md`](../skills/add-storage-backend.md) | Implement a new storage backend. |
-| [`skills/add-rune-field.md`](../skills/add-rune-field.md) | Add a field to the rune schema compatibly. |
+| [`../skills/storage/add-storage-backend.md`](../skills/storage/add-storage-backend.md) | Implement a new storage backend. |
+| [`../skills/schema/add-rune-field.md`](../skills/schema/add-rune-field.md) | Add a field to the rune schema compatibly. |
 
 ## API
 

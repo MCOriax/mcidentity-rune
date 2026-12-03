@@ -1,5 +1,5 @@
 ---
-name: storage-ownership
+name: Storage Ownership
 description: The rule that this plugin owns its own tables and never touches another plugin's.
 ---
 

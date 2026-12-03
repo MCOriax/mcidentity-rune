@@ -1,5 +1,5 @@
 ---
-name: storage-abstraction
+name: Storage Abstraction
 description: Keeping every backend behind one persistence facade.
 ---
 

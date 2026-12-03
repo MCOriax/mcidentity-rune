@@ -1,5 +1,5 @@
 ---
-name: secret-management
+name: Secret Management
 description: Rules for handling database credentials and build tokens.
 ---
 

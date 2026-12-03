@@ -1,5 +1,5 @@
 ---
-name: hard-dependencies
+name: Hard Dependencies
 description: Policy for the MCIdentity hard dependency.
 ---
 

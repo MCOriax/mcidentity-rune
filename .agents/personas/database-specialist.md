@@ -1,5 +1,5 @@
 ---
-name: database-specialist
+name: Database Specialist
 description: DBA persona for dialect-agnostic, injection-safe, identity-scoped queries.
 ---
 

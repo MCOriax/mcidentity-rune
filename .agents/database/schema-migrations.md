@@ -1,5 +1,5 @@
 ---
-name: schema-migrations
+name: Schema Migrations
 description: Automatic schema creation and the rules for evolving it compatibly.
 ---
 

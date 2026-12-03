@@ -1,5 +1,5 @@
 ---
-name: profession-wearing
+name: Profession Wearing
 description: Task record for keying runes by the player UUID instead of an identity UUID, for MCIdentity 5.0.0 profession wearing; released as 0.7.0.
 ---
 

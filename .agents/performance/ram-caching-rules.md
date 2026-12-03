@@ -1,5 +1,5 @@
 ---
-name: ram-caching-rules
+name: RAM Caching Rules
 description: When to cache runes in memory and how to keep the cache honest.
 ---
 

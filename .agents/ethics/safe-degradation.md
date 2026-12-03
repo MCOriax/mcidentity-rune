@@ -1,5 +1,5 @@
 ---
-name: safe-degradation
+name: Safe Degradation
 description: Fail-soft policy for reads and writes, and fail-loud policy for schema setup.
 ---
 

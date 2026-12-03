@@ -1,5 +1,5 @@
 ---
-name: rune-data-model
+name: Rune Data Model
 description: Rune registry, slot assignments, and how they are keyed by the player UUID.
 ---
 

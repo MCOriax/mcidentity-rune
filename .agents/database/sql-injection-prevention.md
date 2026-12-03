@@ -1,5 +1,5 @@
 ---
-name: sql-injection-prevention
+name: SQL Injection Prevention
 description: Parameter binding and identifier allow-list rules for every query.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: provider-contract
+name: Provider Contract
 description: Design standards for the public contracts other plugins compile against.
 ---
 

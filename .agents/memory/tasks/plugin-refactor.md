@@ -1,5 +1,5 @@
 ---
-name: memory-task-plugin-refactor
+name: Plugin Refactor
 description: Record of the /rune permission audit, the single-responsibility split of the largest classes, and the 0.5.0 release.
 ---
 

@@ -7,7 +7,8 @@ description: How this add-on reads the player's worn profession from the core MC
 
 MCIdentity is a **hard dependency**. It owns professions and stats. This add-on
 reads exactly one thing from it: which profession the player is currently
-wearing, through `MCIdentityProvider#getActiveProfession(UUID)`.
+wearing, through `getActiveProfession(UUID)` on the core's
+`io.github.mcoriax.mcidentity.common.MCIdentityProvider`.
 
 ## The contract
 
@@ -19,10 +20,12 @@ wearing, through `MCIdentityProvider#getActiveProfession(UUID)`.
 
 ## The binding
 
-* `common` depends on a pure interface, never on a MCIdentity type, so the
-  logic stays testable without the core plugin present.
-* `bukkit` binds that interface to the live plugin at enable time and resolves
-  the provider reflectively through the MCIdentity plugin's own classloader.
+* The lookup is behind the pure `api` interface `ProfessionSource`, so the rune
+  logic stays testable without the core plugin present. (`common` does compile
+  against the core's `CentralHttpClient` for the `central` backend; see
+  [Hard Dependencies](../dependencies/hard-dependencies.md).)
+* `bukkit/identity/MCIdentityProfessionSource` binds that interface at enable
+  time and resolves the provider reflectively through the MCIdentity plugin's own classloader.
   This keeps the build free of a credentialed GitHub Packages dependency and
   keeps a core version bump from breaking this jar at compile time.
 * Resolve once at enable, cache the handle, and treat any resolution failure as

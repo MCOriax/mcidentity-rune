@@ -1,6 +1,6 @@
 {
   "name": "identity_scope_linter",
-  "description": "Lints that persistence is keyed by identity UUID rather than player UUID, which is the most damaging mistake possible in this plugin.",
+  "description": "Lints that rune persistence is keyed by the player's own UUID (player_uuid), as MCIdentity 5.0.0 profession wearing requires, and never by a profession or a leftover identity UUID.",
   "input_schema": {
     "type": "object",
     "properties": {
@@ -13,10 +13,10 @@
     "required": ["source_paths"]
   },
   "checks": [
-    "No storage method takes a parameter named playerUuid.",
-    "No query binds a player UUID to an identity_uuid column.",
-    "Cache keys are identity UUIDs, not player UUIDs.",
-    "A GUI write path uses the identity captured when the GUI opened, not a re-read at click time.",
-    "Failing to resolve the active identity yields empty, never a player-keyed fallback."
+    "Every slot method in the storage contract takes a playerUuid.",
+    "No query binds to an identity_uuid column; the key column is player_uuid.",
+    "No row is keyed by the worn profession code.",
+    "A GUI write path uses the player captured when the GUI opened.",
+    "Failing to resolve the worn profession yields empty, never another player's data."
   ]
 }

@@ -1,31 +1,26 @@
 ---
 name: GitHub Packages Publishing
-description: Procedure for publishing the api, common, and bukkit jars to the GitHub Maven registry.
+description: How the MCIdentityRune api, common and bukkit jars reach the GitHub Maven registry.
 ---
 
-# Deploy: GitHub Packages Publishing
+# GitHub Packages Publishing
 
-Publish the `api`, `common`, and `bukkit` jars to the GitHub Maven registry so
-other plugins can compile against this add-on's contracts.
-
-## Authentication
-
-* Authenticate with `GITHUB_ACTOR` (username) and `GITHUB_TOKEN` (password) read
-  from the environment. Never hardcode credentials. See
-  [`../security/secret-management.md`](../security/secret-management.md).
+The `api`, `common` and `bukkit` jars are published to GitHub Packages under the
+`io.github.mcoriax` group, as `mcidentity-rune-api`, `mcidentity-rune-common` and
+`mcidentity-rune-bukkit`, so other plugins can compile against the add-on.
+`tools` and the platform modules are not published.
 
 ## Procedure
 
-1. Ensure the version follows Semantic Versioning (`Major.Minor.Patch`) and has
-   been bumped for this release.
-2. Run the Gradle publish task for the `api`, `common`, and `bukkit` modules
-   targeting the GitHub Packages Maven repository.
-3. Confirm the artifacts appear in the registry under the `io.github.mcoriax`
-   group.
+`.github/workflows/publish.yml` publishes; nobody runs it by hand.
 
-## Notes
+1. The approved version is `project-version` in `gradle.properties`.
+2. Merge the `release/{version}` pull request into `master`. Only such a merge
+   publishes, and the shared workflow checks that `{version}` matches
+   `project-version`.
+3. If tag `v{version}` already exists the run stops. Otherwise it builds, tests,
+   publishes, and only then tags, so a failed run leaves no tag.
+4. `workflow_dispatch` on `master` retries a failed release.
 
-* Only publish the library modules — the shaded engine jar is exported
-  separately, see [`engine-jar-export.md`](engine-jar-export.md).
-* Platform APIs and database drivers are `compileOnly` and must not be bundled
-  into published jars.
+Credentials are `GITHUB_ACTOR` and `GITHUB_TOKEN` (see
+[Secret Management](../security/secret-management.md)).

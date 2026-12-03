@@ -24,15 +24,15 @@ That split is only real if each plugin owns its own data:
 
 ## The one thing read from the core plugin
 
-Which identity a player is currently wearing. That is a single in-memory lookup
-through the documented provider, never a database read. See
+Which profession a player is currently wearing. That is a single in-memory lookup
+through the core's provider, never a database read. See
 [`../knowledge/mcidentity-integration.md`](../knowledge/mcidentity-integration.md).
 
 ## Enforcement
 
 * No SQL in this repository may name a table outside `identity_runes` and `identity_equipped_runes`.
-* Never `JOIN` onto `identity_keys`, `identity_properties`, or any core table.
-  Store the identity UUID and treat it as an opaque key.
+* Never `JOIN` onto any core table, such as `player_stats` or
+  `player_professions`. Store the player UUID and treat it as an opaque key.
 * A foreign key onto a core table is forbidden for the same reason: it couples
   the schemas and blocks independent upgrades.
 * Deleting this plugin's tables must never orphan or corrupt core data.

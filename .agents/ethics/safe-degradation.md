@@ -22,9 +22,9 @@ than swallowed.
 
 ## Never show the wrong data
 
-Failing to resolve the player's active identity means showing **nothing**, never
-falling back to another identity's runes or to a player-keyed lookup. An empty
-GUI is correct; someone else's data is not.
+Failing to resolve the player's worn profession is treated as "no worn
+profession": the GUI shows nothing and nothing is written. An empty GUI is
+correct; another player's data is not.
 
 ## Startup
 

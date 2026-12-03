@@ -1,34 +1,31 @@
 ---
 name: Hard Dependencies
-description: Policy for the MCIdentity hard dependency.
+description: The MCIdentity hard dependency of MCIdentityRune, its minimum version, and what the add-on takes from the core.
 ---
 
-# Dependencies: Hard Plugin Dependencies
+# Hard Dependencies
 
-This plugin has exactly one hard dependency, declared under `depend:` in every
-`plugin.yml` so the server enforces load order.
+This plugin has exactly one hard dependency, MCIdentity, listed under `depend:`
+in every `plugin.yml`. MCAgents, MCMultiverse and MCRealm are `softdepend:` only.
 
-| Plugin | Owns | Without it |
+| Plugin | Provides | Without it |
 |---|---|---|
-| `MCIdentity` | The player's active identity | Nothing to attach a rune to |
+| `MCIdentity` | The worn profession, the shared scheduler types, and `CentralHttpClient` | Nothing to attach a rune to; the plugin disables itself |
 
 ## Rules
 
-* MCIdentity is verified at enable time. Missing means this plugin logs a severe
-  message and disables itself — it never runs with runes attached to nothing.
-* The minimum supported core version is **4.2.0**, the first release that exports
-  `PlatformScheduler`, `PlatformTask` and `BukkitPlatformScheduler` from its
-  `bukkit` module. They are `compileOnly` from the core's published
-  `mcidentity-bukkit` and never shaded. On an older core the plugin logs a severe
-  message and disables itself at enable time; it does not fail with a
-  class-loading error.
+* The minimum core version is **5.0.0**, the first release with profession
+  wearing. It is `MINIMUM_CORE_VERSION` in `AbstractMCIdentityRunePlugin` and
+  `mcidentity-core-version` in `gradle.properties`. On an older or missing core
+  the plugin logs a severe message and disables itself at enable time.
+* `PlatformScheduler`, `PlatformTask` and `BukkitPlatformScheduler` come from the
+  core's published `mcidentity-bukkit` (`compileOnly`, `transitive = false`) and
+  are never shaded.
 * The `Schedulers` registry is not shared. It is owned by this plugin and bound
-  to its own `Plugin` instance, so tasks are cancelled with the plugin that
-  scheduled them. Never import the core's `Schedulers`.
-* The `central` database type needs core **4.7.0** or newer: the HTTP transport is
-  `CentralHttpClient` from the core's `common` module, resolved from the
-  provider plugin at runtime. It is a `compileOnly` dependency and is never
-  shaded; an older core makes `createDatabase` refuse with a clear message.
+  to its own `Plugin` instance (see `.agents/memory/decisions/shared-scheduler.md`).
+  Never import the core's `Schedulers`.
+* The `central` database type uses `CentralHttpClient` from the core's
+  `mcidentity-common` (`compileOnly`). `MCIdentityRuneManager` refuses it with a
+  clear message when the core class is missing.
 * MCIdentity is never bundled or shaded. The server provides its jar.
-* Do not add a second hard dependency without an explicit decision from the
-  user; every one of them is a server that cannot start without it.
+* A second hard dependency needs an explicit decision from the owner.

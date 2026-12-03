@@ -1,27 +1,25 @@
 ---
 name: CI Pipeline
-description: What continuous integration must verify for every change.
+description: What the two GitHub Actions workflows in MCIdentityRune do, and the checks to run before review because no workflow does.
 ---
 
-# Workflows: CI Pipeline
+# CI Pipeline
 
-Every pull request must pass these gates.
+`.github/workflows/` holds two workflows. Both call shared workflows in
+`MCEngine/actions`.
 
-## Gates
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `publish.yml` (Publish) | A merged pull request from a `release/{version}` branch into `master`, or `workflow_dispatch` | Builds, tests, publishes the library modules, then tags `v{version}`. See [GitHub Packages Publishing](../deploy/github-packages-publishing.md). |
+| `release.yml` (Release) | A completed Publish run, or `workflow_dispatch` | Builds the engine jar and attaches it to the GitHub release for the tag. |
 
-1. **Build.** `./gradlew build` succeeds on the Java 25 toolchain, including the
-   engine module's shaded jar.
-2. **Tests.** The unit suites in `common`, `bukkit`, and the platform modules
-   pass. A storage change requires a test that fails without it.
-3. **Dialect parity.** A schema or query change is covered for every backend,
-   not just the default SQLite one.
-4. **Shading validation.** The engine jar carries a single `plugin.yml` and none
-   of the compile-only dependencies.
-5. **Docs.** `INDEX.md` and the affected `wiki/` pages were updated, and the
-   version in `gradle.properties` was bumped.
+## Checks before review
 
-## Notes
+No workflow runs on an ordinary push or pull request, so run these yourself:
 
-* The SQLite backend is exercised against a real database file, so CI needs no
-  external service. MySQL, PostgreSQL, and MongoDB are covered over mocked
-  drivers.
+1. `./gradlew build` passes on the Java 25 toolchain, including the engine jar.
+2. A storage change has a test that fails without it.
+3. A schema or query change covers every backend, not only SQLite. SQLite runs
+   against a real file; MySQL, PostgreSQL and MongoDB over mocked drivers.
+4. The engine jar carries one `plugin.yml` and none of the `compileOnly`
+   dependencies (see [Engine Jar Export](../deploy/engine-jar-export.md)).

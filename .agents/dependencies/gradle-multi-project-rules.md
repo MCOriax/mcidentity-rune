@@ -3,7 +3,11 @@ name: Gradle Multi-Project Rules
 description: Dependency scoping and shading rules for the Gradle multi-project build.
 ---
 
-# Dependencies: Gradle Multi-Project Rules
+# Gradle Multi-Project Rules
+
+The root `build.gradle` applies the `io.github.mcengine.build-logic` convention
+plugin, which supplies group, version, toolchain, publishing and Shadow. A module
+without its own `build.gradle` is skipped by it silently.
 
 ## Scoping
 
@@ -14,6 +18,11 @@ description: Dependency scoping and shading rules for the Gradle multi-project b
   second, conflicting copy alongside the server's own.
 * `api`, `common`, and `bukkit` are `compileOnly` inside each `platforms:*`
   module. They are shaded exactly once, by the engine jar.
+* `tools` is `compileOnly` in `bukkit`, so the published `bukkit` does not drag
+  it in, and `implementation` in engine.
+* The core's `mcidentity-common` and `mcidentity-bukkit` are `compileOnly` with
+  `transitive = false`, at `mcidentity-core-version` from `gradle.properties`.
+  They are never shaded (see [Hard Dependencies](hard-dependencies.md)).
 
 ## Shading
 
@@ -24,9 +33,6 @@ description: Dependency scoping and shading rules for the Gradle multi-project b
 
 ## Versions
 
-* Keep every module on the same version of a shared dependency. A version bump
-  is a repository-wide change, not a per-module one.
-* Prefer the newest published release of each dependency, and keep the Gradle
-  wrapper and the Shadow plugin current with it.
-* Keep the dependency set aligned with the sibling add-ons so the ecosystem
-  builds on one toolchain.
+* Keep every module on the same version of a shared dependency.
+* A driver's `compileOnly` version and its `libraries:` entry in each
+  `plugin.yml` are separate strings. Change them together.

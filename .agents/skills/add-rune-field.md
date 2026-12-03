@@ -1,5 +1,5 @@
 ---
-name: add-rune-field
+name: Add Rune Field
 description: Steps for adding a field to the rune schema compatibly.
 ---
 

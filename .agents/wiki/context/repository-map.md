@@ -1,6 +1,6 @@
 ---
-name: repository-map
-description: Orientation for an agent starting work here — where each concern lives in the source tree, which command verifies it, and which page holds the human-facing detail.
+name: Repository Map
+description: Orientation for an agent starting work here, where each concern lives in the source tree, which command verifies it, and which page holds the human-facing detail.
 ---
 
 # Repository Map

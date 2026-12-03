@@ -1,5 +1,5 @@
 ---
-name: change-tags
+name: Change Tags
 description: The blast-radius categories a change in this repository falls into, and where each one must be called out.
 ---
 

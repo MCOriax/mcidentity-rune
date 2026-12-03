@@ -1,5 +1,5 @@
 ---
-name: mcidentity-integration
+name: MCIdentity Integration
 description: How this add-on reads the player's worn profession from the core MCIdentity plugin.
 ---
 

@@ -1,10 +1,11 @@
 ---
-name: shared-instruction-adoption-task
-description: Task record — remove the instructions duplicated from the shared set, adopt the connector as the single source, and release 0.1.1.
-status: done
+name: Shared Instruction Adoption
+description: Task record for removing the instructions duplicated from the shared set, adopting the connector as the single source, and releasing 0.1.1.
 ---
 
 # Task: Shared Instruction Adoption
+
+Status: done
 
 The confirmed task list for the duplicate-instruction audit and the 0.1.1 release,
 written before the work was built.

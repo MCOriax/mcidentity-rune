@@ -1,5 +1,5 @@
 ---
-name: async-first-policy
+name: Async First Policy
 description: Rules keeping the game thread free of database work.
 ---
 

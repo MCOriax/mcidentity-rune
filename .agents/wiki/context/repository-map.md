@@ -80,4 +80,4 @@ boundary is a rule, not a habit. See
 | What happened, or what was decided | `.agents/memory/{type}/{file}.md` |
 
 Placement authority is `{shared}/rules/directories.md`; the routing tables are
-[`.agents/INDEX.md`](../../INDEX.md) and [`wiki/INDEX.md`](../../../wiki/INDEX.md).
+[`.agents/index/root-index.md`](../../index/root-index.md) and [`wiki/INDEX.md`](../../../wiki/INDEX.md).

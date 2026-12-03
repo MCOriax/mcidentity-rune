@@ -19,8 +19,8 @@ Adding a column changes a schema that live servers already hold rows in.
    breaks integrators.
 5. **Test** the round trip, the absent-value fallback, and a malformed value.
 6. **Document** it in `wiki/reference/database.md` and
-   [Rune Data Model](../knowledge/rune-data-model.md), and tag the pull request as
-   a schema change (see [Change Tags](../git/change-tags.md)).
+   [Rune Data Model](../../knowledge/rune-data-model.md), and tag the pull request as
+   a schema change (see [Change Tags](../../git/change-tags.md)).
 
 ## Never
 

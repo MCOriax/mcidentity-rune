@@ -118,7 +118,6 @@ happened; it never states a rule.
 | File | Purpose |
 |---|---|
 | [`security/secret-management.md`](security/secret-management.md) | Credentials from config and environment only, never logged. |
-| [`security/dependency-supply-chain.md`](security/dependency-supply-chain.md) | Dependency sourcing and shaded-jar integrity. |
 
 ## Performance
 
@@ -153,26 +152,12 @@ happened; it never states a rule.
 | File | Purpose |
 |---|---|
 | [`docs/wiki-sync-rules.md`](docs/wiki-sync-rules.md) | Keep `wiki/` in sync with user-facing changes. |
-| [`docs/index-maintenance.md`](docs/index-maintenance.md) | Keep every index current with structural changes. |
-
-## Personas
-
-| File | Purpose |
-|---|---|
-| [`personas/mc-plugin-architect.md`](personas/mc-plugin-architect.md) | Senior cross-platform Minecraft plugin developer persona. |
-| [`personas/database-specialist.md`](personas/database-specialist.md) | DBA persona for dialect-agnostic, injection-safe queries. |
 
 ## Ethics
 
 | File | Purpose |
 |---|---|
 | [`ethics/safe-degradation.md`](ethics/safe-degradation.md) | Reads and writes fail soft; schema setup fails loud; never show the wrong identity's data. |
-
-## Compliance
-
-| File | Purpose |
-|---|---|
-| [`compliance/license-headers.md`](compliance/license-headers.md) | License headers and no source copying between repositories. |
 
 ## Tools
 

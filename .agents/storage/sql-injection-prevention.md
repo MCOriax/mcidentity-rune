@@ -1,9 +1,17 @@
 ---
 name: SQL Injection Prevention
 description: Parameter binding and identifier allow-list rules for every query.
+tags:
+  - agents/domain
+  - area/storage
+related:
+  - "[[storage-abstraction]]"
+source-paths:
+  - common/
+updated: 2026-12-05
 ---
 
-# Database: SQL Injection Prevention
+# SQL Injection Prevention
 
 ## Rules
 

@@ -1,9 +1,19 @@
 ---
 name: Safe Degradation
 description: Fail-soft policy for reads and writes, and fail-loud policy for schema setup.
+tags:
+  - agents/domain
+  - area/architecture
+related:
+  - "[[hard-dependencies]]"
+  - "[[storage-abstraction]]"
+source-paths:
+  - common/
+  - bukkit/
+updated: 2026-12-05
 ---
 
-# Ethics: Safe Degradation
+# Safe Degradation
 
 ## Reads and writes fail soft
 

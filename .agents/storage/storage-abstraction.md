@@ -1,9 +1,19 @@
 ---
 name: Storage Abstraction
 description: Keeping every backend behind one persistence facade.
+tags:
+  - agents/domain
+  - area/storage
+related:
+  - "[[storage-ownership]]"
+  - "[[safe-degradation]]"
+source-paths:
+  - api/
+  - common/
+updated: 2026-12-05
 ---
 
-# Architecture: Storage Abstraction
+# Storage Abstraction
 
 ## Rule
 

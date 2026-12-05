@@ -1,9 +1,18 @@
 ---
 name: Folia Threading Model
 description: Folia's regionised threading and the PlatformScheduler abstraction used to stay correct on it.
+tags:
+  - agents/domain
+  - area/threading
+related:
+  - "[[async-first-policy]]"
+source-paths:
+  - bukkit/
+  - platforms/
+updated: 2026-12-05
 ---
 
-# Knowledge: Folia Threading Model
+# Folia Threading Model
 
 Folia partitions the world into independently ticking regions, each owned by its
 own thread. There is no single "main thread".
@@ -13,7 +22,7 @@ own thread. There is no single "main thread".
 * Persistence is asynchronous and returns on an executor thread. Anything that
   then touches a player, an inventory, or the world must hop back with
   `Schedulers.runForEntity(player, ...)`.
-* Opening a GUI, updating an item, or applying a cosmetic to a player is
+* Opening a GUI or updating an item is
   entity-bound work. Doing it straight from a database callback is a bug that
   only shows up on Folia.
 * Event handlers already run on the owning region thread, so a read inside a

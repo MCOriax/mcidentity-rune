@@ -1,9 +1,18 @@
 ---
 name: Storage Ownership
 description: The rule that this plugin owns its own tables and never touches another plugin's.
+tags:
+  - agents/domain
+  - area/storage
+related:
+  - "[[storage-abstraction]]"
+  - "[[schema-migrations]]"
+source-paths:
+  - common/
+updated: 2026-12-05
 ---
 
-# Architecture: Storage Ownership
+# Storage Ownership
 
 ## Rule
 
@@ -26,7 +35,7 @@ That split is only real if each plugin owns its own data:
 
 Which profession a player is currently wearing. That is a single in-memory lookup
 through the core's provider, never a database read. See
-[`../knowledge/mcidentity-integration.md`](../knowledge/mcidentity-integration.md).
+[[mcidentity-integration]].
 
 ## Enforcement
 

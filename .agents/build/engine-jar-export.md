@@ -1,6 +1,14 @@
 ---
 name: Engine Jar Export
 description: How the universal MCIdentityRune jar is built and copied to a local test server, and what to check in it.
+tags:
+  - agents/domain
+  - area/build
+related:
+  - "[[gradle-multi-project-rules]]"
+source-paths:
+  - platforms/engine/
+updated: 2026-12-05
 ---
 
 # Engine Jar Export

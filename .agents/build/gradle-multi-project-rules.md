@@ -1,6 +1,16 @@
 ---
 name: Gradle Multi-Project Rules
 description: Dependency scoping and shading rules for the Gradle multi-project build.
+tags:
+  - agents/domain
+  - area/build
+related:
+  - "[[engine-jar-export]]"
+source-paths:
+  - build.gradle
+  - settings.gradle
+  - gradle.properties
+updated: 2026-12-05
 ---
 
 # Gradle Multi-Project Rules
@@ -22,7 +32,7 @@ without its own `build.gradle` is skipped by it silently.
   it in, and `implementation` in engine.
 * The core's `mcidentity-common` and `mcidentity-bukkit` are `compileOnly` with
   `transitive = false`, at `mcidentity-core-version` from `gradle.properties`.
-  They are never shaded (see [Hard Dependencies](hard-dependencies.md)).
+  They are never shaded (see [[hard-dependencies|Hard Dependencies]]).
 
 ## Shading
 

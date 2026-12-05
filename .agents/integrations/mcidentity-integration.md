@@ -1,9 +1,19 @@
 ---
 name: MCIdentity Integration
 description: How this add-on reads the player's worn profession from the core MCIdentity plugin.
+tags:
+  - agents/domain
+  - area/integrations
+related:
+  - "[[hard-dependencies]]"
+source-paths:
+  - bukkit/
+  - common/
+  - gradle.properties
+updated: 2026-12-05
 ---
 
-# Knowledge: MCIdentity Integration
+# MCIdentity Integration
 
 MCIdentity is a **hard dependency**. It owns professions and stats. This add-on
 reads exactly one thing from it: which profession the player is currently
@@ -16,14 +26,14 @@ wearing, through `getActiveProfession(UUID)` on the core's
   provider. That single lookup is the entire integration surface.
 * Never read MCIdentity's database, its config, or its item formats, and never
   write to any of them. See
-  [`../architecture/storage-ownership.md`](../architecture/storage-ownership.md).
+  [[storage-ownership]].
 
 ## The binding
 
 * The lookup is behind the pure `api` interface `ProfessionSource`, so the rune
   logic stays testable without the core plugin present. (`common` does compile
   against the core's `CentralHttpClient` for the `central` backend; see
-  [Hard Dependencies](../dependencies/hard-dependencies.md).)
+  [[hard-dependencies|Hard Dependencies]].)
 * `bukkit/identity/MCIdentityProfessionSource` binds that interface at enable
   time and resolves the provider reflectively through the MCIdentity plugin's own classloader.
   This keeps the build free of a credentialed GitHub Packages dependency and

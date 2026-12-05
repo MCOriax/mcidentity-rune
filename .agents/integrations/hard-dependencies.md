@@ -1,6 +1,15 @@
 ---
 name: Hard Dependencies
 description: The MCIdentity hard dependency of MCIdentityRune, its minimum version, and what the add-on takes from the core.
+tags:
+  - agents/domain
+  - area/integrations
+related:
+  - "[[mcidentity-integration]]"
+source-paths:
+  - platforms/engine/src/main/resources/plugin.yml
+  - bukkit/
+updated: 2026-12-05
 ---
 
 # Hard Dependencies
@@ -22,7 +31,7 @@ in every `plugin.yml`. MCAgents, MCMultiverse and MCRealm are `softdepend:` only
   core's published `mcidentity-bukkit` (`compileOnly`, `transitive = false`) and
   are never shaded.
 * The `Schedulers` registry is not shared. It is owned by this plugin and bound
-  to its own `Plugin` instance (see `.agents/memory/decisions/shared-scheduler.md`).
+  to its own `Plugin` instance (see [[0001-share-the-core-scheduler-types]]).
   Never import the core's `Schedulers`.
 * The `central` database type uses `CentralHttpClient` from the core's
   `mcidentity-common` (`compileOnly`). `MCIdentityRuneManager` refuses it with a

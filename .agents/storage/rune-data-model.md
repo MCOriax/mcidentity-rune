@@ -1,9 +1,18 @@
 ---
 name: Rune Data Model
 description: Rune registry, slot assignments, and how they are keyed by the player UUID.
+tags:
+  - agents/domain
+  - area/storage
+related:
+  - "[[mcidentity-integration]]"
+  - "[[schema-migrations]]"
+source-paths:
+  - common/
+updated: 2026-12-05
 ---
 
-# Knowledge: Rune Data Model
+# Rune Data Model
 
 Two tables, both owned by this plugin and nothing else.
 

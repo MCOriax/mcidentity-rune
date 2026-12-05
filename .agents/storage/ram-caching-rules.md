@@ -1,6 +1,14 @@
 ---
 name: RAM Caching Rules
 description: Why MCIdentityRune holds no rune cache today, and the rules any future cache must follow.
+tags:
+  - agents/domain
+  - area/storage
+related:
+  - "[[rune-data-model]]"
+source-paths:
+  - bukkit/
+updated: 2026-12-05
 ---
 
 # RAM Caching Rules

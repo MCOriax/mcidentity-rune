@@ -1,9 +1,18 @@
 ---
 name: Schema Migrations
 description: Automatic schema creation and the rules for evolving it compatibly.
+tags:
+  - agents/domain
+  - area/storage
+related:
+  - "[[add-rune-field]]"
+  - "[[storage-ownership]]"
+source-paths:
+  - common/
+updated: 2026-12-05
 ---
 
-# Database: Schema Migrations
+# Schema Migrations
 
 ## Rules
 

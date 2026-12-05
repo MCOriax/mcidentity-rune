@@ -1,6 +1,15 @@
 ---
 name: Change Tags
 description: The blast-radius categories a change in MCIdentityRune falls into, and how each is called out in a pull request.
+tags:
+  - agents/domain
+  - area/review
+related:
+  - "[[module-isolation]]"
+  - "[[storage-ownership]]"
+source-paths:
+  - .github/
+updated: 2026-12-05
 ---
 
 # Change Tags
@@ -27,4 +36,4 @@ it did.
 
 Changes confined to `api` and `common` with no platform impact. Lower risk and
 reviewable on their own. A platform type appearing in this category is itself a
-finding (see [Module Isolation](../architecture/module-isolation.md)).
+finding (see [[module-isolation|Module Isolation]]).

@@ -1,30 +1,38 @@
 ---
 name: Repository Rules
 description: The standing rules for any change in the MCIdentityRune add-on, with links to the files that hold each rule in detail.
+tags:
+  - agents/domain
+  - area/architecture
+related:
+  - "[[repository-map]]"
+source-paths:
+  - gradle.properties
+updated: 2026-12-05
 ---
 
 # Repository Rules
 
 MCIdentityRune is an add-on to the core MCIdentity plugin, not a fork of it.
-Layout and commands live in the [Repository Map](../wiki/context/repository-map.md).
+Layout and commands live in the [[repository-map|Repository Map]].
 
 ## Rules
 
 * **Own your tables, only your tables.** This plugin owns `identity_runes` and
-  `identity_equipped_runes`. See [Storage Ownership](../architecture/storage-ownership.md).
+  `identity_equipped_runes`. See [[storage-ownership|Storage Ownership]].
 * **Key by the player.** Every equipped-rune row is keyed by the player's own
-  UUID (`player_uuid`). See [Rune Data Model](../knowledge/rune-data-model.md).
+  UUID (`player_uuid`). See [[rune-data-model|Rune Data Model]].
 * **Module boundaries.** `api` and `common` stay pure Java. See
-  [Module Isolation](../architecture/module-isolation.md).
+  [[module-isolation|Module Isolation]].
 * **Async and Folia.** Never block the game thread. See
-  [Async-First Policy](../performance/async-first-policy.md) and
-  [Folia Threading Model](../knowledge/folia-threading-model.md).
+  [[async-first-policy|Async-First Policy]] and
+  [[folia-threading-model|Folia Threading Model]].
 * **Bottom-up changes.** See
-  [Feature Implementation Steps](../planning/feature-implementation-steps.md).
+  [[feature-implementation-steps|Feature Implementation Steps]].
 * **Docs.** A user-facing change updates its `wiki/` page in the same pull
-  request. See [Wiki Sync Rules](../docs/wiki-sync-rules.md).
+  request. See [[wiki-sync-rules|Wiki Sync Rules]].
 * **Blast radius.** Every pull request names its change category. See
-  [Change Tags](../git/change-tags.md).
+  [[change-tags|Change Tags]].
 
 ## Verify
 

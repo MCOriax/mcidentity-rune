@@ -1,6 +1,15 @@
 ---
 name: Wiki Sync Rules
 description: Mandate to update the matching wiki/ page for any user-facing change in the same pull request.
+tags:
+  - agents/domain
+  - area/wiki
+related:
+  - "[[repository-rules]]"
+source-paths:
+  - wiki/
+  - README.md
+updated: 2026-12-05
 ---
 
 # Wiki Sync Rules
@@ -29,6 +38,4 @@ same pull request:
   `wiki/environments/env.md`; do not create a `.env.example`.
 * A page added to or removed from `wiki/` updates `wiki/INDEX.md` in the same
   commit.
-* When a change is user-visible on the website too, mirror it in
-  `mcoriax/mcoriax.github.io` — but only from that repository's own branch and
-  its own agent instructions.
+* A user-visible change may also need mirroring on the project website, which lives in a separate repository. Never edit that repository from a branch of this one.

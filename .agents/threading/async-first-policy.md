@@ -1,9 +1,18 @@
 ---
-name: Async First Policy
+name: Async-First Policy
 description: Rules keeping the game thread free of database work.
+tags:
+  - agents/domain
+  - area/threading
+related:
+  - "[[folia-threading-model]]"
+source-paths:
+  - bukkit/
+  - common/
+updated: 2026-12-05
 ---
 
-# Performance: Async-First Policy
+# Async-First Policy
 
 ## Rules
 

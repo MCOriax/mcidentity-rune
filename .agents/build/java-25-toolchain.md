@@ -1,9 +1,18 @@
 ---
 name: Java 25 Toolchain
 description: Java 25 toolchain provisioning and the language level this repository targets.
+tags:
+  - agents/domain
+  - area/build
+related:
+  - "[[gradle-multi-project-rules]]"
+source-paths:
+  - settings.gradle
+  - build.gradle
+updated: 2026-12-05
 ---
 
-# Dependencies: Java 25 Toolchain
+# Java 25 Toolchain
 
 * Every module declares `JavaLanguageVersion.of(25)`. The Foojay resolver plugin
   in `settings.gradle` downloads a matching JDK, so contributors need no local

@@ -1,9 +1,13 @@
 ---
-name: Plugin Refactor
+name: 2026-10-30 Plugin Refactor
 description: Record of the /rune permission audit, the single-responsibility split of the largest classes, and the 0.5.0 release.
+tags:
+  - agents/history
+  - area/tasks
+date: 2026-10-30
 ---
 
-# Task — Plugin Refactor and Command Permissions
+# 2026-10-30 Plugin Refactor
 
 *Opened on project version 0.4.0.*
 

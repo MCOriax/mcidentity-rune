@@ -1,9 +1,13 @@
 ---
-name: Shared Instruction Adoption
+name: 2026-08-27 Shared Instruction Adoption
 description: Task record for removing the instructions duplicated from the shared set, adopting the connector as the single source, and releasing 0.1.1.
+tags:
+  - agents/history
+  - area/tasks
+date: 2026-08-27
 ---
 
-# Task: Shared Instruction Adoption
+# 2026-08-27 Shared Instruction Adoption
 
 Status: done
 

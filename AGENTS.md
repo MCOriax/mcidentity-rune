@@ -1,44 +1,105 @@
 ---
 name: Agent Entry File
-description: Summary of the MCIdentityRune repository for agents, with links to the detailed files under .agents/.
+description: Entry point for AI agents working in mcidentity-rune. Summarizes the repository and links to detailed docs, skills, current state, and history.
+tags:
+  - agents/entry
+updated: 2026-12-05
 ---
 
-# MCIdentityRune
+# Agent Entry File
 
-MCIdentityRune is an add-on to the core MCIdentity plugin that gives players
-permanent rune slots, on SpigotMC, PaperMC and Folia from one universal jar. It
-owns two tables, `identity_runes` and `identity_equipped_runes`, and reads only
-the worn profession from the core.
+> [!info] Audience
+> This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
-## Modules
+`mcidentity-rune` builds MCIdentityRune, an add-on to the MCIdentity core plugin that gives players permanent rune slots on SpigotMC, PaperMC and Folia from one universal jar. It owns two tables, `identity_runes` and `identity_equipped_runes`, and reads only the worn profession from the core. The plugin ships disabled (`enable: false` in `config.yml`).
 
-| Module | Role |
-|---|---|
-| `api` | Pure Java contracts: `RuneProvider`, `ProfessionSource`, `IMCIdentityRuneDB`. Published. |
-| `common` | Storage backends (SQLite, MySQL, PostgreSQL, MongoDB, central) and `MCIdentityRuneManager`. Published. |
-| `bukkit` | Runtime service, commands, rune menu, scheduler registry, MCAgents bridge. Published. |
-| `tools` | MCAgents tool definitions. Bundled, not published. |
-| `platforms:spigotmc`, `papermc`, `foliamc` | Per-platform entry points. Bundled into engine. |
-| `platforms:engine` | The universal entry point and the only distributed jar. |
+## Tech Stack
 
-## Key boundaries
+- Java 25 toolchain, Gradle multi-project with the committed wrapper (`gradlew`, `settings.gradle`)
+- Shared build logic from `io.github.mcengine.build-logic` and Shadow 9.6.1 (`build.gradle`)
+- Storage: SQLite (default), MySQL, PostgreSQL, MongoDB and the central server
+- Version 0.7.1 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
 
-* MCIdentity 5.0.0 or newer is a hard dependency; it is never shaded.
-* Equipped runes are keyed by the player's own UUID. No other plugin's table is touched.
-* `api` and `common` never import a platform type, and nothing blocks the game thread.
-* Never change `project-version` in `gradle.properties` without the owner's approval.
+## Repository Map
 
-Branching, commits, pull requests and the plan workflow follow the owner's shared
-conventions and are not restated in this repository.
+| Path | Purpose |
+|------|---------|
+| `api/` | Pure Java contracts: `RuneProvider`, `ProfessionSource`, `IMCIdentityRuneDB`. Published. |
+| `common/` | Storage backends and `MCIdentityRuneManager`. Published. |
+| `bukkit/` | Runtime service, commands, rune menu, scheduler registry, MCAgents bridge. Published. |
+| `tools/` | MCAgents AI tools. Bundled, not published. |
+| `platforms/spigotmc/`, `platforms/papermc/`, `platforms/foliamc/` | Thin entry points. |
+| `platforms/engine/` | Universal entry point and the only distributed jar. |
+| `.github/workflows/` | `publish.yml` and `release.yml`. |
+| `wiki/` | Human documentation and release logs. |
 
-## Where to read next
+## Key Boundaries
 
-| Need | File |
-|---|---|
-| Every agent file, by topic | [`.agents/index/root-index.md`](.agents/index/root-index.md) |
-| Layout, commands, where each concern lives | [`.agents/wiki/context/repository-map.md`](.agents/wiki/context/repository-map.md) |
-| Rules for any change | [`.agents/rules/repository.md`](.agents/rules/repository.md) |
-| Tables and keys | [`.agents/knowledge/rune-data-model.md`](.agents/knowledge/rune-data-model.md) |
-| What the core provides | [`.agents/dependencies/hard-dependencies.md`](.agents/dependencies/hard-dependencies.md) |
-| Threading on Folia | [`.agents/knowledge/folia-threading-model.md`](.agents/knowledge/folia-threading-model.md) |
-| Prior work and decisions | [`.agents/index/memory-index.md`](.agents/index/memory-index.md) |
+- Touch only `identity_runes` and `identity_equipped_runes`, keyed by the player UUID. See [Storage Ownership](.agents/storage/storage-ownership.md) and [Rune Data Model](.agents/storage/rune-data-model.md).
+- `api` and `common` never import a platform type. See [Module Isolation](.agents/architecture/module-isolation.md).
+- Nothing blocks a game or region thread. See [Folia Threading Model](.agents/threading/folia-threading-model.md).
+- Never change `project-version` without the owner's approval. See [Repository Rules](.agents/architecture/repository-rules.md).
+
+## External Integrations
+
+- MCIdentity core, hard dependency (5.0.0 or newer, never shaded); only the worn profession is read: [MCIdentity Integration](.agents/integrations/mcidentity-integration.md).
+- MCAgents, MCMultiverse and MCRealm, soft dependencies: [Hard Dependencies](.agents/integrations/hard-dependencies.md).
+
+## Documentation
+
+### Architecture and API
+
+- [Repository Map](.agents/architecture/repository-map.md): where each concern lives
+- [Repository Rules](.agents/architecture/repository-rules.md): standing rules and version carriers
+- [Module Isolation](.agents/architecture/module-isolation.md): pure Java layers
+- [Safe Degradation](.agents/architecture/safe-degradation.md): failure handling
+- [Provider Contract](.agents/api/provider-contract.md): the published `api` surface
+
+### Storage
+
+- [Storage Abstraction](.agents/storage/storage-abstraction.md): backends and contract rules
+- [Storage Ownership](.agents/storage/storage-ownership.md): the two tables this plugin owns
+- [Rune Data Model](.agents/storage/rune-data-model.md): tables and keys
+- [Schema Migrations](.agents/storage/schema-migrations.md): idempotent schema rules
+- [SQL Injection Prevention](.agents/storage/sql-injection-prevention.md): bound values only
+- [RAM Caching Rules](.agents/storage/ram-caching-rules.md): current state and rules for a cache
+
+### Integrations and Threading
+
+- [MCIdentity Integration](.agents/integrations/mcidentity-integration.md): the worn-profession lookup
+- [Hard Dependencies](.agents/integrations/hard-dependencies.md): declared dependencies
+- [Folia Threading Model](.agents/threading/folia-threading-model.md): scheduler abstraction
+- [Async-First Policy](.agents/threading/async-first-policy.md): database calls and threads
+
+### Build, CI, Security, Wiki and Review
+
+- [Gradle Multi-Project Rules](.agents/build/gradle-multi-project-rules.md): scoping and shading
+- [Java 25 Toolchain](.agents/build/java-25-toolchain.md): language level
+- [Engine Jar Export](.agents/build/engine-jar-export.md): the distributed jar
+- [CI Pipeline](.agents/ci/ci-pipeline.md): workflows and local checks
+- [Secret Management](.agents/security/secret-management.md): credentials
+- [Wiki Sync Rules](.agents/wiki/wiki-sync-rules.md): which wiki page to update
+- [Change Tags](.agents/review/change-tags.md): pull request risk categories
+
+## Skills
+
+- [Build and Test MCIdentityRune](.agents/skills/build/build-and-test.md): build, test, jar
+- [Implement a Feature](.agents/skills/features/feature-implementation-steps.md): layer by layer
+- [Add a Rune Field](.agents/skills/schema/add-rune-field.md): extend the tables
+- [Add a Storage Backend](.agents/skills/storage/add-storage-backend.md): new database type
+- [Check Folia Compatibility](.agents/skills/threading/folia-compatibility-check.md): review a diff
+- [Publish a Release](.agents/skills/release/publish-release.md): release branch and publishing
+- [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md): keep these docs current
+
+## State and History
+
+- [Project Status](.agents/state/project-status.md): current state of the repository
+- [Open Work](.agents/state/open-work.md): in-progress and planned work
+- [Known Issues](.agents/state/known-issues.md): known bugs and limitations
+- [History Index](.agents/history/history-index.md): chronological record of changes
+- [Decisions Index](.agents/decisions/decisions-index.md): significant technical decisions
+
+## Working Rules
+
+- Before starting a task, read Project Status and Open Work.
+- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md).

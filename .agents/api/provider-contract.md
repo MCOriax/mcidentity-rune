@@ -1,9 +1,18 @@
 ---
 name: Provider Contract
 description: Design standards for the public contracts other plugins compile against.
+tags:
+  - agents/domain
+  - area/api
+related:
+  - "[[module-isolation]]"
+  - "[[rune-data-model]]"
+source-paths:
+  - api/
+updated: 2026-12-05
 ---
 
-# API: Provider Contract
+# Provider Contract
 
 The `api` module is what integrating plugins compile against. Treat it as a
 published surface.

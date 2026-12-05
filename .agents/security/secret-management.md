@@ -1,9 +1,18 @@
 ---
 name: Secret Management
 description: Rules for handling database credentials and build tokens.
+tags:
+  - agents/domain
+  - area/security
+related:
+  - "[[gradle-multi-project-rules]]"
+source-paths:
+  - bukkit/
+  - gradle.properties
+updated: 2026-12-05
 ---
 
-# Security: Secret Management
+# Secret Management
 
 * Database credentials and the central server token live in `config.yml` and are
   read at enable time. Never hardcode them and never commit a filled-in config.

@@ -1,9 +1,19 @@
 ---
 name: Module Isolation
 description: Constraint keeping api and common pure Java, with Minecraft types confined to platform modules.
+tags:
+  - agents/domain
+  - area/architecture
+related:
+  - "[[provider-contract]]"
+source-paths:
+  - api/
+  - common/
+  - bukkit/
+updated: 2026-12-05
 ---
 
-# Architecture: Module Isolation
+# Module Isolation
 
 Strict architectural constraint on module boundaries.
 

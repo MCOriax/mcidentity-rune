@@ -1,13 +1,10 @@
 ---
-name: Check Folia Compatibility
+name: folia-compatibility-check
 description: Review a diff for Folia region-threading violations. Use when a change touches storage, a GUI or scheduling.
-tags:
-  - agents/skill
-  - area/threading
-related:
-  - "[[folia-threading-model]]"
-  - "[[async-first-policy]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/threading
+  related: "folia-threading-model async-first-policy"
+  updated: "2026-12-14"
 ---
 
 # Check Folia Compatibility
@@ -42,4 +39,4 @@ Report each violation with the file, the line and the correct scheduling call.
 
 ## Related
 
-- [[feature-implementation-steps|Implement a Feature]]
+- [Implement a Feature](../feature-implementation-steps/SKILL.md)

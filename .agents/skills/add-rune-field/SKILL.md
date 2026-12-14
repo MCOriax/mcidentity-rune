@@ -1,14 +1,10 @@
 ---
-name: Add a Rune Field
+name: add-rune-field
 description: Add a column or document field to the rune tables on every storage backend without breaking existing rows. Use when a rune needs a new stored value.
-tags:
-  - agents/skill
-  - area/storage
-related:
-  - "[[rune-data-model]]"
-  - "[[schema-migrations]]"
-  - "[[change-tags]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/storage
+  related: "rune-data-model schema-migrations change-tags"
+  updated: "2026-12-14"
 ---
 
 # Add a Rune Field
@@ -45,4 +41,4 @@ Adds a stored rune value to a schema that live servers already hold rows in.
 
 ## Related
 
-- [[add-storage-backend|Add a Storage Backend]]
+- [Add a Storage Backend](../add-storage-backend/SKILL.md)

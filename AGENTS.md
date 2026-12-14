@@ -83,13 +83,13 @@ updated: 2026-12-05
 
 ## Skills
 
-- [Build and Test MCIdentityRune](.agents/skills/build/build-and-test.md): build, test, jar
-- [Implement a Feature](.agents/skills/features/feature-implementation-steps.md): layer by layer
-- [Add a Rune Field](.agents/skills/schema/add-rune-field.md): extend the tables
-- [Add a Storage Backend](.agents/skills/storage/add-storage-backend.md): new database type
-- [Check Folia Compatibility](.agents/skills/threading/folia-compatibility-check.md): review a diff
-- [Publish a Release](.agents/skills/release/publish-release.md): release branch and publishing
-- [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md): keep these docs current
+- [Build and Test MCIdentityRune](.agents/skills/build-and-test/SKILL.md): build, test, jar
+- [Implement a Feature](.agents/skills/feature-implementation-steps/SKILL.md): layer by layer
+- [Add a Rune Field](.agents/skills/add-rune-field/SKILL.md): extend the tables
+- [Add a Storage Backend](.agents/skills/add-storage-backend/SKILL.md): new database type
+- [Check Folia Compatibility](.agents/skills/folia-compatibility-check/SKILL.md): review a diff
+- [Publish a Release](.agents/skills/publish-release/SKILL.md): release branch and publishing
+- [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
 
 ## State and History
 
@@ -102,4 +102,4 @@ updated: 2026-12-05
 ## Working Rules
 
 - Before starting a task, read Project Status and Open Work.
-- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md).
+- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md).

@@ -17,7 +17,7 @@ updated: 2026-12-05
 - Storage on SQLite, MySQL, PostgreSQL, MongoDB and the central server: complete, see [[storage-abstraction]]
 - `/rune` command with one subcommand class per action and per-subcommand permission nodes, plus the rune menu: complete, see [[repository-map]]
 - MCAgents AI tools with their own permission nodes: complete, see [[hard-dependencies]]
-- Publish and Release workflows: complete, see [[publish-release]]
+- Publish and Release workflows: complete, see [Publish a Release](../skills/publish-release/SKILL.md)
 
 ## Build and Test Health
 

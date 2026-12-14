@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/architecture
 related:
-  - "[[build-and-test]]"
+  - "[Build and Test MCIdentityRune](../skills/build-and-test/SKILL.md)"
 source-paths:
   - settings.gradle
   - platforms/
@@ -24,7 +24,7 @@ Where each class lives. What the plugin does for players lives once in `wiki/`, 
 `io.github.mcengine.build-logic` convention plugin. `.github/workflows/` holds
 `publish.yml` and `release.yml` (see [[ci-pipeline|CI Pipeline]]).
 
-Build and test commands are in [[build-and-test]]. The Gradle wrapper is committed; the toolchain is Java 25 ([[java-25-toolchain]]).
+Build and test commands are in [Build and Test MCIdentityRune](../skills/build-and-test/SKILL.md). The Gradle wrapper is committed; the toolchain is Java 25 ([[java-25-toolchain]]).
 
 Tests live in every module: `api` (1 class), `common` (3), `bukkit` (5), `tools` (2), and one each in `platforms/spigotmc`, `papermc`, `foliamc` and `engine`.
 

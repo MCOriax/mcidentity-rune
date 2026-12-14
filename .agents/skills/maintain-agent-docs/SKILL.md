@@ -1,14 +1,10 @@
 ---
-name: Maintain Agent Docs
+name: maintain-agent-docs
 description: How the agent docs of mcidentity-rune are organized and how to keep them current after every task. Use at the start and end of any task that changes this repository.
-tags:
-  - agents/skill
-  - area/agent-docs
-related:
-  - "[[project-status]]"
-  - "[[open-work]]"
-  - "[[history-index]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/agent-docs
+  related: "project-status open-work history-index"
+  updated: "2026-12-14"
 ---
 
 # Maintain Agent Docs
@@ -36,7 +32,7 @@ Keeps `AGENTS.md` and `.agents/**` accurate whenever this repository changes.
 | `.agents/threading/` | Folia threading model and async-first policy. |
 | `.agents/build/`, `.agents/ci/` | Gradle rules, Java toolchain, engine jar, verification gates. |
 | `.agents/security/`, `.agents/wiki/`, `.agents/review/` | Secret handling, wiki sync rules, pull request change tags. |
-| `.agents/skills/` | Procedures: `agent-docs/`, `build/`, `features/`, `release/`, `schema/`, `storage/`, `threading/`. |
+| `.agents/skills/{skill-name}/SKILL.md` | Procedures, one folder per skill. |
 | `.agents/state/` | `project-status.md`, `open-work.md`, `known-issues.md`. |
 | `.agents/history/` | `history-index.md` and `{YYYY}/{MM}/{YYYY-MM-DD}-{slug}.md`. |
 | `.agents/decisions/` | `decisions-index.md` and `{NNNN}-{slug}.md`. |

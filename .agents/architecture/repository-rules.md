@@ -28,7 +28,7 @@ Layout and commands live in the [[repository-map|Repository Map]].
   [[async-first-policy|Async-First Policy]] and
   [[folia-threading-model|Folia Threading Model]].
 * **Bottom-up changes.** See
-  [[feature-implementation-steps|Feature Implementation Steps]].
+  [Feature Implementation Steps](../skills/feature-implementation-steps/SKILL.md).
 * **Docs.** A user-facing change updates its `wiki/` page in the same pull
   request. See [[wiki-sync-rules|Wiki Sync Rules]].
 * **Blast radius.** Every pull request names its change category. See

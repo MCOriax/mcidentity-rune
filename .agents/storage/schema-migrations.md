@@ -5,7 +5,7 @@ tags:
   - agents/domain
   - area/storage
 related:
-  - "[[add-rune-field]]"
+  - "[Add a Rune Field](../skills/add-rune-field/SKILL.md)"
   - "[[storage-ownership]]"
 source-paths:
   - common/

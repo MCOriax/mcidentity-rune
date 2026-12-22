@@ -8,7 +8,7 @@ related:
   - "[Publish a Release](../skills/publish-release/SKILL.md)"
 source-paths:
   - .github/workflows/
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # CI Pipeline
@@ -27,7 +27,7 @@ No workflow runs on an ordinary push or pull request, so run these yourself:
 
 1. `./gradlew build` passes on the Java 25 toolchain, including the engine jar ([Build and Test MCIdentityRune](../skills/build-and-test/SKILL.md)).
 2. A storage change has a test that fails without it.
-3. A schema or query change covers every backend, not only SQLite. SQLite runs against a real file; MySQL, PostgreSQL and MongoDB over mocked drivers. Check that:
+3. A schema or query change covers every backend, not only SQLite. SQLite runs against a real file; MySQL, PostgreSQL and MongoDB have no test ([[known-issues#^untested-backends]]). Check that:
    - every contract method is implemented by every backend;
    - every backend creates the same tables and columns;
    - no SQL names a table other than `identity_runes` and `identity_equipped_runes`, and none joins onto another plugin's table ([[storage-ownership]]);

@@ -9,7 +9,7 @@ related:
 source-paths:
   - settings.gradle
   - platforms/
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Repository Map
@@ -18,15 +18,14 @@ Where each class lives. What the plugin does for players lives once in `wiki/`, 
 
 ## Modules
 
-`settings.gradle` includes `api`, `common`, `bukkit`, `tools`,
-`platforms:spigotmc`, `platforms:papermc`, `platforms:foliamc` and
+`settings.gradle` includes `api`, `common`, `tools`, `bukkit` and
 `platforms:engine`. The root `build.gradle` applies the
 `io.github.mcengine.build-logic` convention plugin. `.github/workflows/` holds
 `publish.yml` and `release.yml` (see [[ci-pipeline|CI Pipeline]]).
 
 Build and test commands are in [Build and Test MCIdentityRune](../skills/build-and-test/SKILL.md). The Gradle wrapper is committed; the toolchain is Java 25 ([[java-25-toolchain]]).
 
-Tests live in every module: `api` (1 class), `common` (3), `bukkit` (5), `tools` (2), and one each in `platforms/spigotmc`, `papermc`, `foliamc` and `engine`.
+Tests live in every module: `api` (1 class), `common` (3), `bukkit` (5), `tools` (2) and `platforms/engine` (1).
 
 ## Where each concern lives
 
@@ -47,8 +46,8 @@ Root package for every module: `io.github.mcoriax.mcidentityrune`.
 | Reading the player's worn profession from the core plugin | `bukkit/…/bukkit/identity/MCIdentityProfessionSource.java` | `wiki/information/overview.md` |
 | MCAgents AI tools — the tools, the `PluginTool` contract, and the reflective `AITool` adapter | `tools/…/tools/` | `wiki/reference/agent-tools.md` |
 | Registering the tools with MCAgents, and the live port they read | `bukkit/…/bukkit/bridge/mcagents/` | `wiki/reference/agent-tools.md` |
-| Scheduler registry and Folia scheduler (the interface and Bukkit scheduler come from the core) | `bukkit/…/bukkit/scheduler/`, `platforms/foliamc/…/scheduler/` | `wiki/information/architecture.md` |
-| Per-platform plugin entry points, `plugin.yml`, `config.yml` | `platforms/{spigotmc,papermc,foliamc,engine}/src/main/resources/` | `wiki/environments/env.md` |
+| Scheduler registry and Folia scheduler (the interface and Bukkit scheduler come from the core) | `bukkit/…/bukkit/scheduler/`, `platforms/engine/…/engine/` | `wiki/information/architecture.md` |
+| Entry point, `plugin.yml`, `config.yml` | `platforms/engine/src/main/` | `wiki/environments/env.md` |
 
 `api` and `common` are pure Java and must never import a platform type. See
 [[module-isolation]].

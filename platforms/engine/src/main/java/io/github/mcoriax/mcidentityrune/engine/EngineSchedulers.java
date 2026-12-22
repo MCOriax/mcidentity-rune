@@ -3,7 +3,6 @@ package io.github.mcoriax.mcidentityrune.engine;
 import io.github.mcoriax.mcidentity.bukkit.scheduler.BukkitPlatformScheduler;
 import io.github.mcoriax.mcidentity.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.engine.MCIdentityRuneEnginePlugin.ServerPlatform;
-import io.github.mcoriax.mcidentityrune.foliamc.scheduler.FoliaPlatformScheduler;
 import org.bukkit.plugin.Plugin;
 
 /**

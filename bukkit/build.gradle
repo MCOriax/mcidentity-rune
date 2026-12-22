@@ -1,70 +1,15 @@
 import org.gradle.api.tasks.PathSensitivity
 
-plugins {
-    id 'java-library'
-}
-
-repositories {
-    maven {
-        name = "spigotmc-repo"
-        url = "https://hub.spigotmc.org/nexus/content/repositories/snapshots/"
-    }
-    maven {
-        name = "sonatype"
-        url = "https://oss.sonatype.org/content/repositories/snapshots"
-    }
-}
-
 dependencies {
-    api project(':api')
-    api project(':common')
-
-    // The MCAgents tools are bundled by the engine jar, like the platform
-    // modules. Declared compileOnly so the published bukkit POM does not
-    // reference the unpublished tools module.
-    compileOnly project(':tools')
-
-    compileOnly 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
-
-    // spigot-api declares the JetBrains annotations as provided, so they are not on
-    // the compile classpath through it; the event and command classes use them.
+    compileOnly "io.github.mcoriax:mcidentity-bukkit:${project.property('mcidentity-core-version')}"
+    // spigot-api does not expose the annotations it uses.
     compileOnly 'org.jetbrains:annotations:26.1.0'
-    compileOnly("io.github.mcoriax:mcidentity-bukkit:${project.property('mcidentity-core-version')}") { transitive = false }
 
-    testImplementation 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
-    testImplementation("io.github.mcoriax:mcidentity-bukkit:${project.property('mcidentity-core-version')}") { transitive = false }
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.2'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.2'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation 'org.mockito:mockito-core:5.23.0'
-    testImplementation 'org.mockito:mockito-junit-jupiter:5.23.0'
 }
 
 test {
-    useJUnitPlatform()
-
-    // SharedSchedulerTest reads the platform modules' sources to prove no entry
-    // point imports the core's static Schedulers registry. They are not on this
-    // module's classpath, so declare them as task inputs; otherwise Gradle
-    // would call the test up to date after a newly introduced import.
-    inputs.files(
-        fileTree("${rootDir}/platforms") { include '*/src/main/java/**/*.java' }
-    ).withPropertyName('platformSources').withPathSensitivity(PathSensitivity.RELATIVE)
-}
-
-base {
-    archivesName = "${rootProject.name}-bukkit"
-}
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-
-            pom {
-                name = "${rootProject.name}-${project.name}"
-                description = "MCOriax Rune Plugin Bukkit"
-            }
-        }
-    }
+    // SharedSchedulerTest reads these sources, which are not on this module's classpath.
+    inputs.files(fileTree("${rootDir}/platforms") { include '*/src/main/java/**/*.java' })
+        .withPropertyName('platformSources').withPathSensitivity(PathSensitivity.RELATIVE)
 }

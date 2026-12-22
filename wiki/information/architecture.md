@@ -3,7 +3,7 @@
 ## Module layout
 
 The build is a Gradle multi project. Pure Java modules never import a platform
-type; platform code lives in `bukkit` and the `platforms:*` entry points. All
+type; server code lives in `bukkit` and `platforms:engine`. All
 packages sit under `io.github.mcoriax.mcidentityrune`.
 
 | Module | Role |
@@ -12,10 +12,7 @@ packages sit under `io.github.mcoriax.mcidentityrune`.
 | `common` | Pure Java logic and the storage backends. |
 | `bukkit` | Shared Bukkit core: the Rune GUI, listeners, commands, and the scheduler registry. |
 | `tools` | Pure Java MCAgents AI tools, bound to the optional MCAgents plugin by reflection. See [`agent-tools.md`](../reference/agent-tools.md). |
-| `platforms:spigotmc` | SpigotMC entry point. |
-| `platforms:papermc` | PaperMC entry point. |
-| `platforms:foliamc` | Folia entry point and its region-aware scheduler. |
-| `platforms:engine` | Universal entry point; detects the server at enable time and bundles the other three. The only distributed jar. |
+| `platforms:engine` | Entry point, `plugin.yml` and `config.yml`; detects the server at enable time and holds the Folia scheduler. The only distributed jar. |
 
 ## Storage architecture
 

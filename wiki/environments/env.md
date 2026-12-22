@@ -3,12 +3,8 @@
 ## Build and release environment variables
 
 ```text
-# Path to a test server's plugins folder. When set, `./gradlew build` copies the
-# universal jar there and removes older jars of this project first. Optional.
-ENGINE_PLUGIN_JAR_PATH=/path/to/server/plugins
-
-# Credentials for publishing the api, common, and bukkit jars to the GitHub
-# Maven registry. Required only when running the publish task.
+# Credentials for the GitHub Maven registry. The build reads the core plugin's
+# libraries from it, and the publish task writes the api, common, and bukkit jars.
 GITHUB_ACTOR=your_github_username
 GITHUB_TOKEN=your_github_token
 ```

@@ -9,7 +9,7 @@ related:
   - "[[storage-ownership]]"
 source-paths:
   - .github/
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Change Tags
@@ -25,9 +25,9 @@ The highest risk here: live servers already hold rows in the old shape, so a
 change is not reverted by rolling back the jar. Call it out at the top of the
 pull request body and say what happens to existing rows.
 
-## Engine and cross-platform adjustments
+## Engine adjustments
 
-Changes touching the schedulers or any `platforms:*` module. These affect the
+Changes touching the schedulers or `platforms:engine`. These affect the
 shaded universal jar, so they are validated only once
 `./gradlew :platforms:engine:shadowJar` has run. Say in the pull request whether
 it did.

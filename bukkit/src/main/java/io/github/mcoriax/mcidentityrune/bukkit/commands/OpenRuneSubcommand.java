@@ -1,28 +1,29 @@
 package io.github.mcoriax.mcidentityrune.bukkit.commands;
 
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
 import io.github.mcoriax.mcidentityrune.bukkit.gui.OpenRuneGui;
 import io.github.mcoriax.mcidentityrune.bukkit.permission.Permissions;
-import io.github.mcoriax.mcidentityrune.bukkit.util.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
+
+import static io.github.mcoriax.mcidentityrune.bukkit.util.Chat.CHAT;
 
 /**
  * {@code /rune} with no arguments: opens the rune menu.
  */
 final class OpenRuneSubcommand implements RuneSubcommand {
 
-    private final Plugin plugin;
     private final MCIdentityRuneService service;
+    private final PlatformScheduler scheduler;
 
     /**
-     * @param plugin  The owning plugin.
-     * @param service The runtime facade.
+     * @param service   The runtime facade.
+     * @param scheduler The plugin's scheduler.
      */
-    OpenRuneSubcommand(Plugin plugin, MCIdentityRuneService service) {
-        this.plugin = plugin;
+    OpenRuneSubcommand(MCIdentityRuneService service, PlatformScheduler scheduler) {
         this.service = service;
+        this.scheduler = scheduler;
     }
 
     /** {@inheritDoc} */
@@ -35,9 +36,9 @@ final class OpenRuneSubcommand implements RuneSubcommand {
     @Override
     public void execute(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            Messages.error(sender, "Only a player can open the rune menu.");
+            CHAT.error(sender, "Only a player can open the rune menu.");
             return;
         }
-        OpenRuneGui.execute(plugin, service, player);
+        OpenRuneGui.execute(service, scheduler, player);
     }
 }

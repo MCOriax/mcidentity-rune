@@ -9,7 +9,7 @@ related:
   - "[[rune-data-model]]"
 source-paths:
   - api/
-updated: 2026-12-05
+updated: 2026-12-23
 ---
 
 # Provider Contract
@@ -24,7 +24,7 @@ published surface.
   `CompletableFuture`. A synchronous accessor is only acceptable for a RAM-only
   cache read, and must say so in its javadoc.
 * **Player-keyed.** Every slot method takes the player's own UUID
-  (`playerUuid`), since MCIdentity 5.0.0 gives each player one character.
+  (`playerUuid`), since each player has one character.
 * **Optional over null.** Absent data is `Optional.empty()` or an empty map.
 
 ## Compatibility

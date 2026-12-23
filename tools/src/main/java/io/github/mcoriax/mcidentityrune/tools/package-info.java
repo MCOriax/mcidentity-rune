@@ -1,11 +1,10 @@
 /**
- * Read-only MCAgents AI tools that let a player ask about the runes on the
- * player, whichever profession they wear.
+ * Read-only AI tools that let a player ask about their own runes, whichever
+ * profession they wear.
  *
- * <p>Pure Java only: nothing in this package may import a Bukkit, Paper, Spigot,
- * Folia, or MCAgents type. Each tool reads the server through
+ * <p>Pure Java only: nothing in this package may import a server type. Each tool
+ * implements the MCLibs {@code AgentTool} contract and reads the server through
  * {@link io.github.mcoriax.mcidentityrune.tools.RuneToolPort}, which the bukkit
- * module implements, and {@link io.github.mcoriax.mcidentityrune.tools.MCAgentsToolAdapter}
- * exposes the tools to MCAgents by reflection, so MCAgents stays optional.</p>
+ * module implements.</p>
  */
 package io.github.mcoriax.mcidentityrune.tools;

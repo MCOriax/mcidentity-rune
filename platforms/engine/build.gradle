@@ -1,4 +1,0 @@
-dependencies {
-    // EngineSchedulers returns the core's scheduler types.
-    compileOnly "io.github.mcoriax:mcidentity-bukkit:${project.property('mcidentity-core-version')}"
-}

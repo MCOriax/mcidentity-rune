@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentityrune.bukkit.commands;
 
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.api.RuneProvider;
 import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
 import io.github.mcoriax.mcidentityrune.bukkit.permission.Permissions;
@@ -7,12 +8,12 @@ import io.github.mcoriax.mcidentityrune.bukkit.tabcompleter.MCIdentityRuneTabCom
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -55,7 +56,7 @@ class MCIdentityRuneCommandPermissionTest {
      * @return What the executor returned.
      */
     private static boolean run(MCIdentityRuneService service, CommandSender sender, String... args) {
-        return new MCIdentityRuneCommand(mock(Plugin.class), service)
+        return new MCIdentityRuneCommand(service, mock(PlatformScheduler.class))
                 .onCommand(sender, mock(Command.class), "rune", args);
     }
 
@@ -97,9 +98,11 @@ class MCIdentityRuneCommandPermissionTest {
     void testSetAllowedWithOwnNode() {
         MCIdentityRuneService service = mock(MCIdentityRuneService.class);
         Player player = holding(Permissions.SET);
+        UUID uuid = UUID.randomUUID();
+        when(player.getUniqueId()).thenReturn(uuid);
 
         assertTrue(run(service, player, "set", "1", "ember"));
-        verify(service).activeProfession(player);
+        verify(service).activeProfession(uuid);
     }
 
     @Test

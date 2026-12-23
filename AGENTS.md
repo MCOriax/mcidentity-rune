@@ -24,11 +24,11 @@ updated: 2026-12-05
 
 | Path | Purpose |
 |------|---------|
-| `api/` | Pure Java contracts: `RuneProvider`, `ProfessionSource`, `IMCIdentityRuneDB`. Published. |
+| `api/` | Pure Java contracts: `RuneProvider`, `IMCIdentityRuneDB`. Published. |
 | `common/` | Storage backends and `MCIdentityRuneManager`. Published. |
-| `bukkit/` | Runtime service, commands, rune menu, scheduler registry, MCAgents bridge. Published. |
+| `bukkit/` | The plugin on every server: plugin class, runtime service, commands, rune menu, tool registration. Published. |
 | `tools/` | MCAgents AI tools. Bundled, not published. |
-| `platforms/engine/` | Entry point, `plugin.yml`, `config.yml` and the only distributed jar. |
+| `platforms/engine/` | `plugin.yml`, `config.yml` and the only distributed jar. No Java. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/` | Human documentation and release logs. |
 
@@ -41,7 +41,8 @@ updated: 2026-12-05
 
 ## External Integrations
 
-- MCIdentity core, hard dependency (5.0.0 or newer, never shaded); only the worn profession is read: [MCIdentity Integration](.agents/integrations/mcidentity-integration.md).
+- MCIdentity core, hard dependency (6.0.0 or newer, never shaded): the worn profession and the storage helpers, see [MCIdentity Integration](.agents/integrations/mcidentity-integration.md).
+- MCLibs (`MCEngine/plugin-libs`), hard dependency: the scheduler, the agent contract and chat messages, never copied or shaded, see [Hard Dependencies](.agents/integrations/hard-dependencies.md).
 - MCAgents, MCMultiverse and MCRealm, soft dependencies: [Hard Dependencies](.agents/integrations/hard-dependencies.md).
 
 ## Documentation

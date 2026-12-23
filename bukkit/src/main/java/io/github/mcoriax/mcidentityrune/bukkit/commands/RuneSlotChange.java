@@ -1,11 +1,13 @@
 package io.github.mcoriax.mcidentityrune.bukkit.commands;
 
+import io.github.mcengine.mclibs.bukkit.message.Messages;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
 import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
 import io.github.mcoriax.mcidentityrune.bukkit.gui.RuneGuiLayout;
-import io.github.mcoriax.mcidentityrune.bukkit.scheduler.Schedulers;
-import io.github.mcoriax.mcidentityrune.bukkit.util.Messages;
 import org.bukkit.entity.Player;
+
+import static io.github.mcoriax.mcidentityrune.bukkit.util.Chat.CHAT;
 
 /**
  * The slot argument and the slot write shared by {@code /rune set} and
@@ -14,12 +16,15 @@ import org.bukkit.entity.Player;
 final class RuneSlotChange {
 
     private final MCIdentityRuneService service;
+    private final PlatformScheduler scheduler;
 
     /**
-     * @param service The runtime facade.
+     * @param service   The runtime facade.
+     * @param scheduler The plugin's scheduler.
      */
-    RuneSlotChange(MCIdentityRuneService service) {
+    RuneSlotChange(MCIdentityRuneService service, PlatformScheduler scheduler) {
         this.service = service;
+        this.scheduler = scheduler;
     }
 
     /**
@@ -33,12 +38,12 @@ final class RuneSlotChange {
         try {
             slot = Integer.parseInt(raw.trim());
         } catch (NumberFormatException e) {
-            Messages.error(player, "Slot must be a number between 1 and "
+            CHAT.error(player, "Slot must be a number between 1 and "
                     + RuneGuiLayout.slotCount() + ".");
             return -1;
         }
         if (slot < 1 || slot > RuneGuiLayout.slotCount()) {
-            Messages.error(player, "Slot must be between 1 and " + RuneGuiLayout.slotCount() + ".");
+            CHAT.error(player, "Slot must be between 1 and " + RuneGuiLayout.slotCount() + ".");
             return -1;
         }
         return slot;
@@ -54,18 +59,18 @@ final class RuneSlotChange {
         // The service refuses both of these too. Answering them here as well
         // keeps the message immediate rather than arriving after a storage
         // round trip that was never going to write anything.
-        ActiveProfession worn = service.activeProfession(player).orElse(null);
+        ActiveProfession worn = service.activeProfession(player.getUniqueId()).orElse(null);
         if (worn == null) {
-            Messages.error(player, "You must be wearing a profession to change runes.");
+            CHAT.error(player, "You must be wearing a profession to change runes.");
             return;
         }
         if (worn.isBaseProfession()) {
-            Messages.error(player, "The base Player profession cannot use runes.");
+            CHAT.error(player, "The base Player profession cannot use runes.");
             return;
         }
 
         service.setRune(player, slot, runeCode).thenAccept(result ->
-                Schedulers.runForEntity(player, () -> report(player, slot, runeCode, result), null));
+                scheduler.runForEntity(player, () -> report(player, slot, runeCode, result)));
     }
 
     /**
@@ -78,20 +83,20 @@ final class RuneSlotChange {
     private static void report(Player player, int slot, String runeCode,
                                MCIdentityRuneService.RuneSetResult result) {
         switch (result) {
-            case SET -> Messages.success(player, "Equipped "
-                    + Messages.sanitize(runeCode) + " into rune slot " + slot + ".");
-            case CLEARED -> Messages.success(player, "Cleared rune slot " + slot + ".");
-            case SLOT_OCCUPIED -> Messages.error(player, "Rune slot " + slot
+            case SET -> CHAT.success(player, "Equipped "
+                    + Messages.plain(runeCode) + " into rune slot " + slot + ".");
+            case CLEARED -> CHAT.success(player, "Cleared rune slot " + slot + ".");
+            case SLOT_OCCUPIED -> CHAT.error(player, "Rune slot " + slot
                     + " already holds a rune. An assignment is permanent, so clear the"
                     + " slot before setting it.");
-            case DUPLICATE_RUNE -> Messages.error(player, "You already hold "
-                    + Messages.sanitize(runeCode) + " in another slot. A rune is held"
+            case DUPLICATE_RUNE -> CHAT.error(player, "You already hold "
+                    + Messages.plain(runeCode) + " in another slot. A rune is held"
                     + " in one slot or none.");
-            case NO_PROFESSION -> Messages.error(player,
+            case NO_PROFESSION -> CHAT.error(player,
                     "You must be wearing a profession to change runes.");
-            case BASE_PROFESSION -> Messages.error(player,
+            case BASE_PROFESSION -> CHAT.error(player,
                     "The base Player profession cannot use runes.");
-            case CANCELLED -> Messages.error(player, "That rune change was refused.");
+            case CANCELLED -> CHAT.error(player, "That rune change was refused.");
         }
     }
 }

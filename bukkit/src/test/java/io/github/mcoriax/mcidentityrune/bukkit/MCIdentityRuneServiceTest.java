@@ -1,9 +1,8 @@
 package io.github.mcoriax.mcidentityrune.bukkit;
 
-import io.github.mcoriax.mcidentityrune.api.ProfessionSource;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.api.RuneProvider;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -11,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -37,7 +37,7 @@ class MCIdentityRuneServiceTest {
     private static final UUID PLAYER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
 
     /**
-     * Builds a player the profession source can be asked about.
+     * Builds a player the profession lookup can be asked about.
      *
      * @return The stubbed player.
      */
@@ -48,12 +48,12 @@ class MCIdentityRuneServiceTest {
     }
 
     /**
-     * Builds a profession source reporting one fixed worn profession.
+     * Builds a lookup reporting one fixed worn profession.
      *
      * @param profession The profession code the player wears.
-     * @return The source under test.
+     * @return The lookup.
      */
-    private static ProfessionSource wearing(String profession) {
+    private static Function<UUID, Optional<String>> wearing(String profession) {
         return uuid -> PLAYER.equals(uuid) ? Optional.of(profession) : Optional.empty();
     }
 
@@ -73,12 +73,13 @@ class MCIdentityRuneServiceTest {
     /**
      * Builds the service under test.
      *
-     * @param professionSource The player lookup.
+     * @param wornProfession The worn profession lookup.
      * @param provider       The storage facade.
      * @return The service.
      */
-    private static MCIdentityRuneService service(ProfessionSource professionSource, RuneProvider provider) {
-        return new MCIdentityRuneService(mock(Plugin.class), provider, professionSource);
+    private static MCIdentityRuneService service(Function<UUID, Optional<String>> wornProfession,
+                                                 RuneProvider provider) {
+        return new MCIdentityRuneService(mock(PlatformScheduler.class), provider, wornProfession);
     }
 
     @Test

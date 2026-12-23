@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -141,9 +142,22 @@ class SQLiteRuneRoundTripTest {
     @Test
     @DisplayName("Re-running the schema against an existing table is harmless")
     void testItemColumnMigrationIsIdempotent() {
-        // The ALTER that adds the item column runs unconditionally, so the
-        // second start must tolerate the column already being there.
+        // Every start creates the schema again, so a second one must tolerate
+        // the tables, item column included, already being there.
         assertDoesNotThrow(() -> database.initializeSchema().join());
         assertDoesNotThrow(() -> database.initializeSchema().join());
+    }
+
+    @Test
+    @DisplayName("Shutdown waits for the writes already queued")
+    void testShutdownWaitsForQueuedWrites() {
+        CompletableFuture<Void> last = null;
+        for (int i = 0; i < 40; i++) {
+            last = database.createRune("rune" + i, "Rune", null);
+        }
+
+        database.shutdown();
+
+        assertTrue(last.isDone());
     }
 }

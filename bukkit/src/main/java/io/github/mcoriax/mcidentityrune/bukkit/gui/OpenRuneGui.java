@@ -1,10 +1,10 @@
 package io.github.mcoriax.mcidentityrune.bukkit.gui;
 
+import io.github.mcengine.mclibs.bukkit.message.Messages;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
 import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
-import io.github.mcoriax.mcidentityrune.bukkit.scheduler.Schedulers;
-import io.github.mcoriax.mcidentityrune.bukkit.util.Messages;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -12,12 +12,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.plugin.Plugin;
 
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
+
+import static io.github.mcoriax.mcidentityrune.bukkit.util.Chat.CHAT;
 
 /**
  * Renders the rune menu for a player.
@@ -35,34 +35,32 @@ public final class OpenRuneGui {
     /**
      * Opens the rune menu.
      *
-     * @param plugin  The owning plugin, used for scheduling.
-     * @param service The runtime facade.
-     * @param player  The player to open the menu for.
+     * @param service   The runtime facade.
+     * @param scheduler The plugin's scheduler.
+     * @param player    The player to open the menu for.
      */
-    public static void execute(Plugin plugin, MCIdentityRuneService service, Player player) {
-        ActiveProfession worn = service.activeProfession(player).orElse(null);
+    public static void execute(MCIdentityRuneService service, PlatformScheduler scheduler, Player player) {
+        ActiveProfession worn = service.activeProfession(player.getUniqueId()).orElse(null);
         if (worn == null) {
-            Messages.error(player, "You must be wearing a profession to manage runes.");
+            CHAT.error(player, "You must be wearing a profession to manage runes.");
             return;
         }
         if (worn.isBaseProfession()) {
-            Messages.error(player, "The base Player profession cannot use runes.");
+            CHAT.error(player, "The base Player profession cannot use runes.");
             return;
         }
 
-        CompletableFuture<Map<Integer, String>> equippedFuture =
-                service.provider().getEquippedRunes(worn.playerUuid());
-        CompletableFuture<Collection<Rune>> runesFuture = service.provider().getRunes();
+        service.provider().getEquippedRunes(worn.playerUuid()).thenAcceptBoth(service.provider().getRunes(),
+                (equipped, runes) -> scheduler.runForEntity(player,
+                        () -> player.openInventory(build(equipped, displayNames(runes)))));
+    }
 
-        CompletableFuture.allOf(equippedFuture, runesFuture).thenAccept(ignored ->
-                Schedulers.runForEntity(player, () -> {
-                    Map<Integer, String> equipped = equippedFuture.join();
-                    Map<String, String> names = new HashMap<>();
-                    for (Rune rune : runesFuture.join()) {
-                        names.put(rune.getSystemCode(), rune.getDisplayName());
-                    }
-                    player.openInventory(build(equipped, names));
-                }, null));
+    private static Map<String, String> displayNames(Collection<Rune> runes) {
+        Map<String, String> names = new HashMap<>();
+        for (Rune rune : runes) {
+            names.put(rune.getSystemCode(), rune.getDisplayName());
+        }
+        return names;
     }
 
     /**
@@ -87,13 +85,13 @@ public final class OpenRuneGui {
             ItemStack item;
             if (code != null && names.containsKey(code)) {
                 item = pane(Material.LIME_STAINED_GLASS_PANE,
-                        ChatColor.GREEN + Messages.sanitize(names.get(code)));
+                        ChatColor.GREEN + Messages.plain(names.get(code)));
             } else if (code != null) {
                 // Assigned, but the registry no longer knows the code. Show it
                 // rather than pretending the slot is empty, so an admin can see
                 // what needs re-registering.
                 item = pane(Material.YELLOW_STAINED_GLASS_PANE,
-                        ChatColor.YELLOW + Messages.sanitize(code) + ChatColor.GRAY + " (unregistered)");
+                        ChatColor.YELLOW + Messages.plain(code) + ChatColor.GRAY + " (unregistered)");
             } else {
                 item = pane(Material.RED_STAINED_GLASS_PANE, ChatColor.RED + label);
             }

@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentityrune.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
 import org.junit.jupiter.api.DisplayName;
@@ -14,24 +16,8 @@ import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Tests for the MCAgents tools and the reflective adapter, with stand-ins for
- * the MCAgents types so no MCAgents jar is needed.
- */
+/** Tests for the MCAgents tools, called the way MCAgents calls them. */
 class RuneToolsTest {
-
-    /** Same shape as {@code io.github.mcpaimon.mcagents.tools.AITool}. */
-    public interface FakeAITool {
-        String getName();
-        String getDescription();
-        String getParametersJsonSchema();
-        List<String> getCategories();
-        CompletableFuture<String> execute(Map<String, Object> arguments, FakeAccount account);
-    }
-
-    /** Same accessors as {@code io.github.mcpaimon.mcagents.api.model.AIAccount}. */
-    public record FakeAccount(String accountType, String accountUuid) {
-    }
 
     private record SimpleRune(String getSystemCode, String getDisplayName, String getItem) implements Rune {
     }
@@ -39,7 +25,7 @@ class RuneToolsTest {
     private static final UUID PLAYER = UUID.randomUUID();
 
     /** A port with one online player wearing one profession. */
-    private static class FakePort implements RuneToolPort {
+    static class FakePort implements RuneToolPort {
         Optional<ActiveProfession> worn = Optional.of(new ActiveProfession(PLAYER, "warrior"));
         Map<Integer, String> equipped = Map.of(1, "fire", 10, "storm");
         UUID lastPlayerRead;
@@ -50,8 +36,8 @@ class RuneToolsTest {
         }
 
         @Override
-        public CompletableFuture<Optional<ActiveProfession>> activeProfession(UUID playerUuid) {
-            return CompletableFuture.completedFuture(PLAYER.equals(playerUuid) ? worn : Optional.empty());
+        public Optional<ActiveProfession> activeProfession(UUID playerUuid) {
+            return PLAYER.equals(playerUuid) ? worn : Optional.empty();
         }
 
         @Override
@@ -78,58 +64,29 @@ class RuneToolsTest {
         }
     }
 
-    private static FakeAITool adapt(PluginTool tool) {
-        return (FakeAITool) MCAgentsToolAdapter.adapt(FakeAITool.class, tool);
+    private static String run(AgentTool tool, String type, String uuid) {
+        return tool.execute(Map.of(), new ToolCaller(type, uuid)).join();
     }
 
     @Test
-    @DisplayName("The adapter forwards every AITool method to the plugin tool")
-    void adapterMapsCalls() {
-        GetMyRunesTool tool = new GetMyRunesTool(new FakePort());
-        FakeAITool proxy = adapt(tool);
-
-        assertEquals("get_my_runes", proxy.getName());
-        assertEquals(tool.getDescription(), proxy.getDescription());
-        assertEquals(tool.getParametersJsonSchema(), proxy.getParametersJsonSchema());
-        assertEquals(tool.getCategories(), proxy.getCategories());
-        // Proxy identity: equal to itself, never to another proxy of the same tool.
-        Object self = proxy;
-        Object other = adapt(tool);
-        assertTrue(proxy.equals(self));
-        assertFalse(proxy.equals(other));
-        assertEquals(System.identityHashCode(proxy), proxy.hashCode());
-        assertTrue(proxy.toString().contains("get_my_runes"));
-
-        String result = proxy.execute(Map.of(), new FakeAccount("player", PLAYER.toString())).join();
+    @DisplayName("The equipped runes are listed by slot with their display names")
+    void listsEquippedRunes() {
+        String result = run(new GetMyRunesTool(new FakePort()), "player", PLAYER.toString());
         assertTrue(result.contains("2 of 10 slots filled"), result);
         assertTrue(result.contains("Slot 1: Fire Rune (fire)"), result);
         assertTrue(result.contains("Slot 10 (ultimate): Storm Rune (storm)"), result);
     }
 
     @Test
-    @DisplayName("The account fields are read reflectively into a caller")
-    void callerFromAccount() {
-        ToolCaller caller = MCAgentsToolAdapter.toCaller(new FakeAccount("player", PLAYER.toString()));
-        assertTrue(caller.isPlayer());
-        assertEquals(Optional.of(PLAYER), caller.playerUuid());
-
-        ToolCaller none = MCAgentsToolAdapter.toCaller(null);
-        assertFalse(none.isPlayer());
-        assertTrue(none.playerUuid().isEmpty());
-    }
-
-    @Test
     @DisplayName("Tools refuse anyone who is not an online player")
     void rejectsNonPlayer() {
         FakePort port = new FakePort();
-        for (PluginTool tool : List.of(new GetMyRunesTool(port), new ListRuneTypesTool(port))) {
-            FakeAITool proxy = adapt(tool);
+        for (AgentTool tool : List.of(new GetMyRunesTool(port), new ListRuneTypesTool(port))) {
             String expected = "Error: " + tool.getName() + " is only available to an in-game player.";
-            assertEquals(expected, proxy.execute(Map.of(), new FakeAccount("server", PLAYER.toString())).join());
-            assertEquals(expected, proxy.execute(Map.of(), new FakeAccount("player", "not-a-uuid")).join());
-            assertEquals(expected, proxy.execute(Map.of(),
-                    new FakeAccount("player", UUID.randomUUID().toString())).join());
-            assertEquals(expected, proxy.execute(null, null).join());
+            assertEquals(expected, run(tool, "server", PLAYER.toString()));
+            assertEquals(expected, run(tool, "player", "not-a-uuid"));
+            assertEquals(expected, run(tool, "player", UUID.randomUUID().toString()));
+            assertEquals(expected, run(tool, null, null));
         }
         assertNull(port.lastPlayerRead, "no data may be read for a refused caller");
     }
@@ -171,6 +128,19 @@ class RuneToolsTest {
     }
 
     @Test
+    @DisplayName("A server that is not running answers with an error")
+    void stoppedServerIsAnError() {
+        FakePort port = new FakePort() {
+            @Override
+            public CompletableFuture<Collection<Rune>> runeTypes() {
+                throw new IllegalStateException("not running");
+            }
+        };
+        assertEquals(PlayerRuneTool.READ_FAILED,
+                run(new ListRuneTypesTool(port), "player", PLAYER.toString()));
+    }
+
+    @Test
     @DisplayName("The rune catalogue is listed sorted by code")
     void listsRuneTypes() {
         String result = new ListRuneTypesTool(new FakePort())
@@ -182,7 +152,7 @@ class RuneToolsTest {
     @DisplayName("Every tool has a snake_case name and an object JSON schema")
     void schemaIsValid() {
         FakePort port = new FakePort();
-        for (PluginTool tool : List.of(new GetMyRunesTool(port), new ListRuneTypesTool(port))) {
+        for (AgentTool tool : List.of(new GetMyRunesTool(port), new ListRuneTypesTool(port))) {
             assertTrue(tool.getName().matches("[a-z]+(_[a-z]+)*"), tool.getName());
             assertFalse(tool.getDescription().isBlank());
             assertFalse(tool.getCategories().isEmpty());

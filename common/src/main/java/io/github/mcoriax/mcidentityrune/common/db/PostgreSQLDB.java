@@ -51,26 +51,11 @@ public class PostgreSQLDB extends AbstractSqlRuneDB {
         return DriverManager.getConnection(url, username, password);
     }
 
-    /**
-     * PostgreSQL raises a duplicate-object error when a concurrent start has
-     * already created a table; re-running the schema is meant to be harmless, so
-     * that specific state is ignored.
-     * @param e The schema failure.
-     * @return True when the failure only means the object already exists.
-     */
-    @Override
-    protected boolean isIgnorableSchemaError(SQLException e) {
-        return "42P07".equals(e.getSQLState()) || "42710".equals(e.getSQLState());
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String[] schemaStatements() {
         return new String[] {
             "CREATE TABLE IF NOT EXISTS identity_runes (id SERIAL PRIMARY KEY, system_code VARCHAR(255) UNIQUE NOT NULL, display_name VARCHAR(255) NOT NULL, item TEXT)",
-            // IF NOT EXISTS makes this a no-op on a current table, so no
-            // error code needs ignoring here.
-            "ALTER TABLE identity_runes ADD COLUMN IF NOT EXISTS item TEXT",
             "CREATE TABLE IF NOT EXISTS identity_equipped_runes (player_uuid VARCHAR(36) NOT NULL, rune_id INT NOT NULL, slot_number INT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (player_uuid, slot_number), FOREIGN KEY (rune_id) REFERENCES identity_runes(id))"
         };
     }

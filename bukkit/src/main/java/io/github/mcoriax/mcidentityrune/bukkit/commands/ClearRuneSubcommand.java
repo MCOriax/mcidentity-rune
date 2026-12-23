@@ -1,9 +1,10 @@
 package io.github.mcoriax.mcidentityrune.bukkit.commands;
 
 import io.github.mcoriax.mcidentityrune.bukkit.permission.Permissions;
-import io.github.mcoriax.mcidentityrune.bukkit.util.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+
+import static io.github.mcoriax.mcidentityrune.bukkit.util.Chat.CHAT;
 
 /**
  * {@code /rune clear <slot>}: empties a slot of the player the sender is
@@ -30,11 +31,11 @@ final class ClearRuneSubcommand implements RuneSubcommand {
     @Override
     public void execute(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            Messages.error(sender, "Only a player can clear a rune slot.");
+            CHAT.error(sender, "Only a player can clear a rune slot.");
             return;
         }
         if (args.length < 2) {
-            Messages.error(player, "Usage: /rune clear <slot>");
+            CHAT.error(player, "Usage: /rune clear <slot>");
             return;
         }
         int slot = slotChange.parseSlot(player, args[1]);

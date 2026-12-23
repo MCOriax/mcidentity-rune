@@ -1,4 +1,4 @@
-package io.github.mcoriax.mcidentityrune.engine;
+package io.github.mcoriax.mcidentityrune.bukkit;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -9,32 +9,37 @@ import java.io.InputStream;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Tests that the universal entry point can be loaded on a core plugin that lacks
- * the shared scheduler types.
+ * Tests that the plugin class loads beside an MCIdentity that is too old.
  *
- * <p>The enable-time check can only refuse an old core with a clear message if the
- * plugin class gets as far as {@code onEnable}. A class that names the core's
- * scheduler interface in a way the JVM has to resolve while verifying it fails
- * earlier, with a bare class-loading error. This test loads the entry point in
- * a loader that hides every core class and asserts it links.</p>
+ * <p>The check in {@code onEnable} can only refuse an old core with a clear
+ * message when the plugin class links. A class that names a core type in a way
+ * the JVM has to resolve while verifying it fails earlier, with a bare
+ * class-loading error.</p>
  */
-class EnginePluginLinkingTest {
+class MCIdentityRunePluginTest {
 
     private static final String CORE_PREFIX = "io.github.mcoriax.mcidentity.";
     private static final String ADDON_PREFIX = "io.github.mcoriax.mcidentityrune.";
 
     @Test
-    @DisplayName("The entry point links when the core has no shared scheduler")
-    void testEntryPointLinksWithoutTheCoreScheduler() {
+    @DisplayName("The plugin class links without a new enough core and reports it")
+    void testLinksWithoutTheCore() {
         ClassLoader loader = new CoreHidingLoader(getClass().getClassLoader());
 
-        assertThrows(ClassNotFoundException.class, () -> Class.forName(
-                CORE_PREFIX + "bukkit.scheduler.PlatformScheduler", false, loader),
-                "the loader must really hide the core");
-
         Class<?> plugin = assertDoesNotThrow(() -> Class.forName(
-                ADDON_PREFIX + "engine.MCIdentityRuneEnginePlugin", true, loader));
+                ADDON_PREFIX + "bukkit.MCIdentityRunePlugin", true, loader));
+
         assertSame(loader, plugin.getClassLoader());
+        // The server reads the constructor and the methods when it starts the plugin.
+        assertDoesNotThrow(() -> plugin.getDeclaredConstructor());
+        assertDoesNotThrow(plugin::getDeclaredMethods);
+        assertFalse(MCIdentityRunePlugin.isCoreSupported(loader));
+    }
+
+    @Test
+    @DisplayName("The core this plugin is built against is supported")
+    void testCurrentCoreIsSupported() {
+        assertTrue(MCIdentityRunePlugin.isCoreSupported(getClass().getClassLoader()));
     }
 
     /**

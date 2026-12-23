@@ -2,14 +2,13 @@ package io.github.mcoriax.mcidentityrune.common.central;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import io.github.mcoriax.mcidentity.common.central.CentralHttpClient;
+import io.github.mcoriax.mcidentity.common.central.CentralStorageClient;
 import io.github.mcoriax.mcidentityrune.api.db.IMCIdentityRuneDB;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
 import io.github.mcoriax.mcidentityrune.common.db.StoredRune;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +20,7 @@ import java.util.concurrent.CompletableFuture;
  *
  * <p>Instead of opening a database connection, every operation is a JSON call to
  * the MCIdentity central REST server, which owns rune data for the whole
- * network. A single pooled {@link CentralHttpClient} with keep-alive connections is
+ * network. A single pooled {@link CentralStorageClient} with keep-alive connections is
  * reused for all requests, and every call stays fully asynchronous, so the game
  * thread is never blocked.</p>
  *
@@ -32,18 +31,19 @@ import java.util.concurrent.CompletableFuture;
 public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
 
     /**
-     * Transport shared with the core plugin and the other add-ons.
+     * The client shared with the core plugin and the other add-ons.
      */
-    private final CentralHttpClient http;
+    private final CentralStorageClient http;
 
     /**
      * Creates a client for the given central server.
      * @param baseUrl The base URL of the central server, e.g. {@code https://server.com}.
      * @param token The bearer token matching the server's read-write credential.
      * @param timeoutSeconds The connect and request timeout in seconds.
+     * @throws IllegalArgumentException When the URL does not start with http:// or https://.
      */
     public MCIdentityRuneCentralServer(String baseUrl, String token, int timeoutSeconds) {
-        this.http = new CentralHttpClient(baseUrl, token, timeoutSeconds);
+        this.http = new CentralStorageClient(baseUrl, token, timeoutSeconds);
     }
 
     /** {@inheritDoc} */
@@ -65,7 +65,7 @@ public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Collection<Rune>> getRunes() {
-        return http.read("/v1/runes", Collections.emptyList(), json -> {
+        return http.read("/v1/runes", List.of(), json -> {
             List<Rune> runes = new ArrayList<>();
             for (JsonElement element : json.getAsJsonArray()) {
                 JsonObject o = element.getAsJsonObject();
@@ -82,7 +82,7 @@ public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID playerUuid) {
-        return http.read("/v1/identities/" + playerUuid + "/runes", Collections.emptyMap(), json -> {
+        return http.read("/v1/identities/" + playerUuid + "/runes", Map.of(), json -> {
             Map<Integer, String> slots = new HashMap<>();
             for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject().entrySet()) {
                 slots.put(Integer.valueOf(entry.getKey()), entry.getValue().getAsString());
@@ -102,6 +102,7 @@ public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public void shutdown() {
-        // The pooled HttpClient owns only daemon threads and needs no explicit close.
+        // Waits for the requests still running, so the last writes arrive.
+        http.close();
     }
 }

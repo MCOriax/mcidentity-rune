@@ -8,7 +8,7 @@ related:
   - "[[gradle-multi-project-rules]]"
 source-paths:
   - platforms/engine/
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Engine Jar Export
@@ -21,6 +21,6 @@ attaches the same jar to the GitHub release.
 ## Checks before shipping
 
 * The jar holds one `plugin.yml` and one `config.yml`, both from `platforms/engine`.
-* No Bukkit, Folia, MCIdentity or database driver class is inside it.
-* `depend` still names MCIdentity, and `libraries` still lists the drivers
+* No Bukkit, Folia, MCLibs, MCIdentity or database driver class is inside it.
+* `depend` still names MCLibs and MCIdentity, and `libraries` still lists the drivers
   downloaded at runtime.

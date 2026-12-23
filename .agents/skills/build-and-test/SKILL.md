@@ -4,7 +4,7 @@ description: Build every module, run the tests and build the universal jar with 
 metadata:
   tags: agents/skill area/build
   related: "gradle-multi-project-rules engine-jar-export ci-pipeline"
-  updated: "2026-12-22"
+  updated: "2026-12-23"
 ---
 
 # Build and Test MCIdentityRune
@@ -19,7 +19,7 @@ Compiles all five modules, runs the JUnit 5 suites and produces the engine jar.
 ## Prerequisites
 
 - The committed wrapper `./gradlew`; never a system `gradle`.
-- `GITHUB_ACTOR` and `GITHUB_TOKEN` exported, because the build resolves the core plugin's artifacts from GitHub Packages ([[gradle-multi-project-rules]]).
+- `GITHUB_ACTOR` and `GITHUB_TOKEN` exported, because the build resolves the MCIdentity and MCLibs artifacts from GitHub Packages ([[gradle-multi-project-rules]]).
 
 ## Steps
 

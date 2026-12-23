@@ -1,5 +1,8 @@
 package io.github.mcoriax.mcidentityrune.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -14,13 +17,15 @@ import java.util.concurrent.CompletableFuture;
  * closed: a caller that is not an online, in-game player gets an error and no
  * data at all.</p>
  */
-abstract class PlayerRuneTool implements PluginTool {
+abstract class PlayerRuneTool implements AgentTool {
 
     /**
      * The text sent back when a read fails, so a briefly unreachable database
      * reads as "try again", never as "you have no runes".
      */
     static final String READ_FAILED = "Error: Rune data could not be read right now. Please try again later.";
+
+    private static final String PERMISSION_PREFIX = "mcoriax.mcidentity.rune.tool.";
 
     /**
      * The server the tool reads from.
@@ -35,8 +40,18 @@ abstract class PlayerRuneTool implements PluginTool {
     }
 
     @Override
+    public final String getPermission() {
+        return PERMISSION_PREFIX + getName();
+    }
+
+    @Override
+    public final String getParametersJsonSchema() {
+        return "{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}";
+    }
+
+    @Override
     public final CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
-        Optional<UUID> player = caller == null ? Optional.empty() : caller.playerUuid();
+        Optional<UUID> player = caller.playerUuid();
         try {
             if (player.isEmpty() || !port.isOnlinePlayer(player.get())) {
                 return CompletableFuture.completedFuture(

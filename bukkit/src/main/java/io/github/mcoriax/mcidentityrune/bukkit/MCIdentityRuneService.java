@@ -1,17 +1,17 @@
 package io.github.mcoriax.mcidentityrune.bukkit;
 
-import io.github.mcoriax.mcidentityrune.api.ProfessionSource;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.api.RuneProvider;
 import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
 import io.github.mcoriax.mcidentityrune.bukkit.event.MCIdentityRuneSetEvent;
-import io.github.mcoriax.mcidentityrune.bukkit.scheduler.Schedulers;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
 
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 
 /**
  * The runtime facade every listener and command goes through.
@@ -22,24 +22,23 @@ import java.util.concurrent.CompletableFuture;
  */
 public final class MCIdentityRuneService {
 
-    private final Plugin plugin;
+    private final PlatformScheduler scheduler;
     private final RuneProvider provider;
-    private final ProfessionSource professionSource;
+    private final Function<UUID, Optional<String>> wornProfession;
 
     /**
-     * @param plugin         The owning plugin, used to fire events.
+     * @param scheduler      The plugin's scheduler.
      * @param provider       The storage facade.
-     * @param professionSource Resolves which identity a player is wearing.
+     * @param wornProfession Reads, from RAM, the profession code an online player wears.
      */
-    public MCIdentityRuneService(Plugin plugin, RuneProvider provider, ProfessionSource professionSource) {
-        this.plugin = Objects.requireNonNull(plugin, "plugin");
+    public MCIdentityRuneService(PlatformScheduler scheduler, RuneProvider provider,
+                                 Function<UUID, Optional<String>> wornProfession) {
+        this.scheduler = Objects.requireNonNull(scheduler, "scheduler");
         this.provider = Objects.requireNonNull(provider, "provider");
-        this.professionSource = Objects.requireNonNull(professionSource, "professionSource");
+        this.wornProfession = Objects.requireNonNull(wornProfession, "wornProfession");
     }
 
-    /**
-     * @return The storage facade.
-     */
+    /** {@return the storage facade} */
     public RuneProvider provider() {
         return provider;
     }
@@ -50,16 +49,11 @@ public final class MCIdentityRuneService {
      * <p>Empty means "show nothing": no rune is read or written while the worn
      * profession is unknown.</p>
      *
-     * @param player The player.
+     * @param playerUuid The UUID of the player.
      * @return The worn profession, or empty when there is none.
      */
-    public Optional<ActiveProfession> activeProfession(Player player) {
-        if (player == null) {
-            return Optional.empty();
-        }
-        UUID playerUuid = player.getUniqueId();
-        return professionSource.activeProfession(playerUuid)
-                .map(code -> new ActiveProfession(playerUuid, code));
+    public Optional<ActiveProfession> activeProfession(UUID playerUuid) {
+        return wornProfession.apply(playerUuid).map(code -> new ActiveProfession(playerUuid, code));
     }
 
     /**
@@ -85,7 +79,7 @@ public final class MCIdentityRuneService {
      * @return A future completing with the outcome.
      */
     public CompletableFuture<RuneSetResult> setRune(Player player, int slot, String runeCode) {
-        ActiveProfession worn = activeProfession(player).orElse(null);
+        ActiveProfession worn = activeProfession(player.getUniqueId()).orElse(null);
         if (worn == null) {
             return CompletableFuture.completedFuture(RuneSetResult.NO_PROFESSION);
         }
@@ -116,7 +110,7 @@ public final class MCIdentityRuneService {
      * storage thread. It is also fired only once the change is going to happen,
      * so a listener is never told about a write that a rule already refused.</p>
      *
-     * <p>A player whose thread has retired counts as a cancel: there is nobody
+     * <p>A player who has left counts as a cancel: there is nobody
      * left to have asked for the change.</p>
      *
      * @param player       The player performing the change.
@@ -130,10 +124,10 @@ public final class MCIdentityRuneService {
                                                               int slot, String runeCode,
                                                               RuneSetResult success) {
         CompletableFuture<Boolean> allowed = new CompletableFuture<>();
-        Schedulers.runForEntity(player, () -> {
+        scheduler.runForEntity(player, () -> {
             MCIdentityRuneSetEvent event =
                     new MCIdentityRuneSetEvent(player, playerUuid, slot, runeCode);
-            plugin.getServer().getPluginManager().callEvent(event);
+            Bukkit.getPluginManager().callEvent(event);
             allowed.complete(!event.isCancelled());
         }, () -> allowed.complete(false));
 
@@ -160,7 +154,7 @@ public final class MCIdentityRuneService {
         DUPLICATE_RUNE,
         /** The player is not wearing a profession to change runes on. */
         NO_PROFESSION,
-        /** The worn profession wears the base profession, which uses no runes. */
+        /** The player wears the base profession, which uses no runes. */
         BASE_PROFESSION,
         /** A listener cancelled the change. */
         CANCELLED

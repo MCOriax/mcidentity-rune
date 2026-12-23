@@ -9,7 +9,7 @@ related:
   - "[[storage-ownership]]"
 source-paths:
   - common/
-updated: 2026-12-05
+updated: 2026-12-23
 ---
 
 # Schema Migrations
@@ -24,6 +24,9 @@ updated: 2026-12-05
 * Adding a column means adding it to **every** backend in the same change —
   SQLite, MySQL, PostgreSQL, and the MongoDB document shape — plus the central
   server contract.
+* `CREATE TABLE IF NOT EXISTS` leaves an existing table alone, so a new column also
+  needs an idempotent `ALTER TABLE` for the servers that already run the plugin.
+  None is needed today: every released version created the current columns.
 * Never drop or rename a column that an older release wrote. Add a new one and
   leave the old in place unless the user explicitly asks for the destructive
   change.

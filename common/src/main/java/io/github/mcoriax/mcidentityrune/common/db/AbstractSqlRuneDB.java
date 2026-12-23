@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentityrune.common.db;
 
+import io.github.mcoriax.mcidentity.common.db.DatabaseWorker;
 import io.github.mcoriax.mcidentityrune.api.db.IMCIdentityRuneDB;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
 
@@ -9,7 +10,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +41,7 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
     /**
      * Runs every database operation off the game thread.
      */
-    private final AsyncDbWorker worker;
+    private final DatabaseWorker worker;
 
     /**
      * Creates the backend with its own asynchronous executor.
@@ -50,7 +50,7 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
      * @param poolName The base name given to the worker threads.
      */
     protected AbstractSqlRuneDB(int poolSize, String poolName) {
-        this.worker = new AsyncDbWorker(poolSize, poolName, LOGGER, SQLException.class);
+        this.worker = new DatabaseWorker(poolSize, poolName, LOGGER, SQLException.class);
     }
 
     /**
@@ -84,16 +84,6 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
     protected abstract String[] schemaStatements();
 
     /**
-     * Decides whether a schema statement failure may be ignored, e.g. a
-     * "type already exists" error on re-run.
-     * @param e The schema failure.
-     * @return True when initialization should continue past the failure.
-     */
-    protected boolean isIgnorableSchemaError(SQLException e) {
-        return false;
-    }
-
-    /**
      * Supplies the insert-if-absent statement for runes with
      * (system_code, display_name, item) parameters.
      * @return The dialect-specific SQL.
@@ -112,23 +102,19 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> initializeSchema() {
-        return runAsyncOrThrow(conn -> {
+        return worker.writeOrThrow(() -> withConnection(conn -> {
             for (String sql : schemaStatements()) {
                 try (PreparedStatement ps = conn.prepareStatement(sql)) {
                     ps.executeUpdate();
-                } catch (SQLException e) {
-                    if (!isIgnorableSchemaError(e)) {
-                        throw e;
-                    }
                 }
             }
-        }, "Failed to initialize the rune database schema");
+        }), "Failed to initialize the rune database schema");
     }
 
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> createRune(String systemCode, String displayName, String item) {
-        return runAsync(conn -> {
+        return write(conn -> {
             try (PreparedStatement ps = conn.prepareStatement(insertRuneIgnoreSql())) {
                 ps.setString(1, systemCode);
                 ps.setString(2, displayName);
@@ -141,7 +127,7 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Collection<Rune>> getRunes() {
-        return supplyAsync(Collections.emptyList(), conn -> {
+        return read(List.of(), conn -> {
             List<Rune> runes = new ArrayList<>();
             String sql = "SELECT system_code, display_name, item FROM identity_runes";
             try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
@@ -159,7 +145,7 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID playerUuid) {
-        return supplyAsync(Collections.emptyMap(), conn -> {
+        return read(Map.of(), conn -> {
             String sql = "SELECT r.system_code, ir.slot_number FROM identity_equipped_runes ir "
                        + "JOIN identity_runes r ON ir.rune_id = r.id WHERE ir.player_uuid = ?";
             Map<Integer, String> slots = new HashMap<>();
@@ -178,7 +164,7 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> setEquippedRune(UUID playerUuid, int slot, String runeCode) {
-        return runAsync(conn -> {
+        return write(conn -> {
             if (runeCode == null) {
                 String sql = "DELETE FROM identity_equipped_runes WHERE player_uuid = ? AND slot_number = ?";
                 try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -205,81 +191,33 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
 
     // --- Internal helpers ---
 
-    /**
-     * Runs a connection-scoped write asynchronously, logging any SQL failure
-     * without failing the returned future.
-     * @param action The action to run with an open connection.
-     * @return A future that completes once the write finishes.
-     */
-    protected CompletableFuture<Void> runAsync(SqlConsumer action) {
+    private CompletableFuture<Void> write(SqlConsumer action) {
         return worker.write(() -> withConnection(action));
     }
 
-    /**
-     * Runs a connection-scoped write asynchronously, wrapping any SQL failure
-     * in an unchecked exception so the returned future completes exceptionally.
-     * @param action The action to run with an open connection.
-     * @param failureMessage The message for the wrapping exception.
-     * @return A future that completes once the write finishes.
-     */
-    protected CompletableFuture<Void> runAsyncOrThrow(SqlConsumer action, String failureMessage) {
-        return worker.writeOrThrow(() -> withConnection(action), failureMessage);
-    }
-
-    /**
-     * Supplies a connection-scoped read asynchronously, returning a fallback on
-     * failure so a briefly unreachable database shows an empty result rather
-     * than breaking the caller.
-     * @param fallback The value to return if the read fails.
-     * @param action The action that produces the result from an open connection.
-     * @param <T> The result type.
-     * @return A future that completes with the result, or the fallback on failure.
-     */
-    @SuppressWarnings("unchecked")
-    protected <T> CompletableFuture<T> supplyAsync(Object fallback, SqlFunction<T> action) {
-        return worker.read((T) fallback, () -> {
+    private <T> CompletableFuture<T> read(T fallback, SqlFunction<T> action) {
+        return worker.read(fallback, () -> {
             try (Connection conn = openConnection()) {
                 return action.apply(conn);
             }
         });
     }
 
-    /**
-     * Runs an action with a short-lived connection, closing it afterwards.
-     * @param action The action to run with an open connection.
-     * @throws SQLException If the connection or the action fails.
-     */
     private void withConnection(SqlConsumer action) throws SQLException {
         try (Connection conn = openConnection()) {
             action.accept(conn);
         }
     }
 
-    /**
-     * A connection-scoped action that may throw a SQL failure.
-     */
+    /** A statement that returns nothing. */
     @FunctionalInterface
-    protected interface SqlConsumer {
-        /**
-         * Runs the action.
-         * @param connection The open connection.
-         * @throws SQLException If the statement fails.
-         */
+    private interface SqlConsumer {
         void accept(Connection connection) throws SQLException;
     }
 
-    /**
-     * A connection-scoped action producing a result, which may throw a SQL failure.
-     * @param <T> The result type.
-     */
+    /** A statement that returns a result. */
     @FunctionalInterface
-    protected interface SqlFunction<T> {
-        /**
-         * Produces the result.
-         * @param connection The open connection.
-         * @return The result.
-         * @throws SQLException If the statement fails.
-         */
+    private interface SqlFunction<T> {
         T apply(Connection connection) throws SQLException;
     }
 }

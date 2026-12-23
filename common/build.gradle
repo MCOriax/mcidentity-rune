@@ -1,9 +1,10 @@
-// Pure Java. MCIdentity provides the central server client, the server Gson and
-// the SQLite and MySQL drivers, and plugin.yml's libraries the other drivers, so
-// nothing is shaded.
+// Pure Java. MCIdentity provides the storage helpers, MCLibs the HTTP client below
+// them, the server Gson and the SQLite and MySQL drivers, and plugin.yml's
+// libraries the other drivers, so nothing is shaded.
 dependencies {
     api project(':api')
     compileOnly "io.github.mcoriax:mcidentity-common:${project.property('mcidentity-core-version')}"
+    compileOnly 'io.github.mcengine:plugin-libs-common:0.1.0'
     compileOnly 'com.google.code.gson:gson:2.14.0'
     compileOnly 'org.mongodb:mongodb-driver-sync:5.9.1'
 

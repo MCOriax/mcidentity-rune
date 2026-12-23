@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * In-memory state and the storage backend factory.
+ * The storage backend factory.
  *
  * <p>Pure Java: it takes the connection settings as a plain map so the bukkit
  * layer can read them from {@code config.yml} without this module ever seeing a
@@ -38,7 +38,8 @@ public final class MCIdentityRuneManager {
      * @param type The configured backend type.
      * @param options The connection settings for that backend.
      * @return The backend.
-     * @throws IllegalArgumentException If the type is not one this plugin supports.
+     * @throws IllegalArgumentException If the type is not one this plugin supports, or the central
+     *                                  server URL is not an HTTP URL.
      */
     public static IMCIdentityRuneDB createDatabase(String type, Map<String, Object> options) {
         String normalized = type == null ? "" : type.trim().toLowerCase(Locale.ROOT);
@@ -59,29 +60,13 @@ public final class MCIdentityRuneManager {
             case "mongodb", "mongo" -> new MongoDB(
                     string(options, "uri", "mongodb://localhost:27017"),
                     string(options, DATABASE_KEY, DEFAULT_DATABASE));
-            case "central", "central_server" -> createCentral(options);
-            default -> throw new IllegalArgumentException("Unknown database type: " + type);
-        };
-    }
-
-    /**
-     * Builds the central server backend. Its HTTP transport is provided by the
-     * core plugin, so a core older than 4.7.0 does not have the class and the
-     * link failure is reported as a configuration problem instead of a crash.
-     * @param options The settings map.
-     * @return The central server backend.
-     * @throws IllegalArgumentException If the installed core plugin is too old to provide the transport.
-     */
-    private static IMCIdentityRuneDB createCentral(Map<String, Object> options) {
-        try {
-            return new MCIdentityRuneCentralServer(
+            case "central", "central_server" -> new MCIdentityRuneCentralServer(
                     string(options, "url", ""),
                     string(options, "token", ""),
                     integer(options, "timeout_seconds", 10));
-        } catch (LinkageError e) {
-            throw new IllegalArgumentException(
-                    "Database type central needs MCIdentity 4.7.0 or newer", e);
-        }
+            default -> throw new IllegalArgumentException("Unknown database type: " + type
+                    + " (supported: sqlite, mysql, postgresql, mongodb, central)");
+        };
     }
 
     /**

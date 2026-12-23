@@ -26,7 +26,7 @@ public class MCIdentityRuneProvider implements RuneProvider {
     /**
      * The singleton instance, published for integrating plugins.
      */
-    public static MCIdentityRuneProvider instance;
+    public static volatile MCIdentityRuneProvider instance;
 
     /**
      * The configured storage backend.
@@ -40,21 +40,6 @@ public class MCIdentityRuneProvider implements RuneProvider {
     public MCIdentityRuneProvider(IMCIdentityRuneDB database) {
         this.database = Objects.requireNonNull(database, "database");
         instance = this;
-    }
-
-    /**
-     * Whether a provider with a backend has been created.
-     * @return True once the plugin has wired its storage.
-     */
-    public static boolean hasDatabase() {
-        return instance != null && instance.database != null;
-    }
-
-    /**
-     * @return The configured storage backend.
-     */
-    public IMCIdentityRuneDB getDatabase() {
-        return database;
     }
 
     /** {@inheritDoc} */

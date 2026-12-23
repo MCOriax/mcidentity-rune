@@ -8,8 +8,7 @@ related:
   - "[[async-first-policy]]"
 source-paths:
   - bukkit/
-  - platforms/
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Folia Threading Model
@@ -21,7 +20,7 @@ own thread. There is no single "main thread".
 
 * Persistence is asynchronous and returns on an executor thread. Anything that
   then touches a player, an inventory, or the world must hop back with
-  `Schedulers.runForEntity(player, ...)`.
+  `PlatformScheduler.runForEntity(player, ...)`.
 * Opening a GUI or updating an item is
   entity-bound work. Doing it straight from a database callback is a bug that
   only shows up on Folia.
@@ -32,11 +31,7 @@ own thread. There is no single "main thread".
 
 * `bukkit` targets the plain spigot-api and cannot reference Folia types, so it
   schedules through `PlatformScheduler`.
-* `PlatformScheduler`, `PlatformTask` and `BukkitPlatformScheduler` come from the
-  core plugin's `bukkit` module (`compileOnly`, core 5.0.0 or newer).
-  `platforms:engine` supplies `FoliaPlatformScheduler`, which implements the
-  core's interface; Spigot and Paper share the core's `BukkitPlatformScheduler`.
-  The universal engine jar detects the server at enable time and installs the
-  right one.
-* This registry is owned by this plugin and bound to its own `Plugin` instance.
-  Never schedule through the core plugin's registry.
+* `PlatformScheduler` comes from MCLibs. `PlatformSchedulers.create(plugin)`
+  returns the Folia or the Bukkit one, bound to this plugin's own instance.
+* `MCIdentityRunePlugin` creates it once at enable and hands it to the classes
+  that need it. There is no static registry.

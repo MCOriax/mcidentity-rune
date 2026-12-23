@@ -43,11 +43,6 @@ public final class ListRuneTypesTool extends PlayerRuneTool {
     }
 
     @Override
-    public String getParametersJsonSchema() {
-        return "{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}";
-    }
-
-    @Override
     public List<String> getCategories() {
         return List.of("rune", "server_info");
     }

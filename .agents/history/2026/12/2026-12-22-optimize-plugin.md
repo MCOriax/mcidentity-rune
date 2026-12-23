@@ -33,3 +33,13 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - `common` now exposes `api` to its consumers instead of hiding it.
 - `exportJar` and `ENGINE_PLUGIN_JAR_PATH` are gone, and with them the known issue about the old jar; the GitHub release ships the jar.
 - `./gradlew build` passes, and the engine jar holds the same resources and classes as before apart from the removed entry points.
+
+### Task 2: refactor/single-responsibility
+
+- The scheduler, the `agents` block, the tool contract and registration, messages and error text come from MCLibs. The database worker, the central client, the connection settings and the schema retry come from MCIdentity 6.0.0: [[0005-shared-code-from-mclibs]]. The local copies and their tests are gone.
+- `MCIdentityRunePlugin` in `bukkit` is the only plugin class; `platforms/engine` holds resources only. Classes get the scheduler from it instead of a static registry.
+- The worn profession is a direct call to the core instead of reflection, so `ProfessionSource` is gone.
+- The `ALTER TABLE` that added the `item` column on every start is gone; every released version created the column.
+- `ItemStackSerializer.deserialize`, `RuneGuiLayout.asMap` and `MCIdentityRuneProvider.getDatabase` had no caller and are gone.
+- Stopping the plugin waits for queued writes. `SQLiteRuneRoundTripTest` proves it and failed on the old worker.
+- New tests cover the plugin class beside an older core, and `plugin.yml` and `config.yml` against the code they name.

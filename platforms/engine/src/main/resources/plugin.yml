@@ -1,6 +1,6 @@
 name: ${name}
 version: ${version}
-main: io.github.mcoriax.mcidentityrune.engine.MCIdentityRuneEnginePlugin
+main: io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRunePlugin
 commands:
   rune:
     description: Manage your permanent rune slots
@@ -10,10 +10,11 @@ folia-supported: true
 author: MCOriax
 description: A universal rune add-on plugin for SpigotMC, PaperMC, and Folia
 
-# MCIdentity is a hard dependency: it owns the worn profession and the shared
-# scheduler. MCIdentity 5.0.0 or newer is required: it is the first release with
-# profession wearing. An older core makes it disable itself.
+# MCLibs holds the code this plugin shares with other MCEngine family plugins.
+# MCIdentity owns the worn profession; an MCIdentity older than 6.0.0 makes this
+# plugin disable itself.
 depend:
+  - MCLibs
   - MCIdentity
 
 # MCAgents is optional: when installed, the rune AI tools are registered with it.
@@ -26,7 +27,6 @@ softdepend:
   - MCRealm
 
 libraries:
-  - com.google.code.gson:gson:2.13.2
   - org.postgresql:postgresql:42.7.11
   - org.mongodb:mongodb-driver-sync:5.7.0
 

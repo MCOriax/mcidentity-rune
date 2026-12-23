@@ -10,7 +10,7 @@ source-paths:
   - build.gradle
   - settings.gradle
   - gradle.properties
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Gradle Multi-Project Rules
@@ -19,7 +19,7 @@ The root `build.gradle` applies the `io.github.mcengine.build-logic` convention
 plugin from the Gradle Plugin Portal. With `pluginName` set it supplies the group,
 version, Java toolchain, server APIs, JUnit, the dependencies between `bukkit`,
 `engine` and the other modules, publishing, `plugin.yml` expansion and the shaded
-jar. A module `build.gradle` holds only what differs, and `api` needs none.
+jar. A module `build.gradle` holds only what differs, and `api` and `platforms/engine` need none.
 
 ## Scoping
 
@@ -29,10 +29,11 @@ jar. A module `build.gradle` holds only what differs, and `api` needs none.
   second, conflicting copy beside the server's own.
 * `common` exposes `api`, and `bukkit` exposes both. `tools` is `compileOnly` in
   `bukkit`, so the published `bukkit` does not drag it in.
-* The core's `mcidentity-common` and `mcidentity-bukkit` are `compileOnly`, at
-  `mcidentity-core-version` from `gradle.properties`, and never shaded (see
+* The core's `mcidentity-common` and `mcidentity-bukkit`, at
+  `mcidentity-core-version` from `gradle.properties`, and the MCLibs
+  `plugin-libs-*` libraries are `compileOnly` and never shaded (see
   [[hard-dependencies|Hard Dependencies]]). They come from the GitHub Packages
-  registry named in `packageRepositories`.
+  registries named in `packageRepositories`.
 
 ## Shading
 

@@ -22,9 +22,9 @@ The full build, including the shaded universal jar, runs with:
 
 | Module | Coverage |
 |---|---|
-| `common` | The provider facade, the backend factory, the SQLite backend against a real database file, and the MySQL, PostgreSQL, and MongoDB dialects over mocked drivers. |
+| `common` | The provider facade, the backend factory, the SQLite backend against a real database file, and the central server backend against a stub HTTP server. |
 | `bukkit` | Logic that does not need a live server, with Bukkit value types mocked: the menu slot layout, and the rules refusing a filled slot and a rune the player already holds, and the `agents` block — `global` and blank values deferring to MCAgents, explicit values used as written (`AgentsSettingsTest`). `/rune` permission gating — each subcommand refused without its own node, `set` allowed with its node alone, and tab completion hiding refused subcommands (`MCIdentityRuneCommandPermissionTest`). |
-| `platforms:*` | Structural contract of each entry point: a concrete public `JavaPlugin` with lifecycle hooks. |
+| `platforms:engine` | The entry point loads on a core plugin that lacks the shared scheduler types. |
 
 ## Why no server is booted
 
@@ -38,4 +38,3 @@ starting a server.
   not just the default SQLite one.
 * A new column needs three tests: the round trip, the absent-value fallback, and
   a malformed value.
-* A new platform needs the entry point structure test.

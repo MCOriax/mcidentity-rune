@@ -9,7 +9,7 @@ related:
 source-paths:
   - bukkit/
   - platforms/
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Folia Threading Model
@@ -34,7 +34,7 @@ own thread. There is no single "main thread".
   schedules through `PlatformScheduler`.
 * `PlatformScheduler`, `PlatformTask` and `BukkitPlatformScheduler` come from the
   core plugin's `bukkit` module (`compileOnly`, core 5.0.0 or newer).
-  `platforms:foliamc` supplies `FoliaPlatformScheduler`, which implements the
+  `platforms:engine` supplies `FoliaPlatformScheduler`, which implements the
   core's interface; Spigot and Paper share the core's `BukkitPlatformScheduler`.
   The universal engine jar detects the server at enable time and installs the
   right one.

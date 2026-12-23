@@ -1,4 +1,4 @@
-package io.github.mcoriax.mcidentityrune.foliamc.scheduler;
+package io.github.mcoriax.mcidentityrune.engine;
 
 import io.github.mcoriax.mcidentity.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentity.bukkit.scheduler.PlatformTask;

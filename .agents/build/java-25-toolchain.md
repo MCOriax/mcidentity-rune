@@ -9,12 +9,12 @@ related:
 source-paths:
   - settings.gradle
   - build.gradle
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Java 25 Toolchain
 
-* Every module declares `JavaLanguageVersion.of(25)`. The Foojay resolver plugin
+* The convention plugin sets the Java 25 toolchain on every module. The Foojay resolver plugin
   in `settings.gradle` downloads a matching JDK, so contributors need no local
   Java 25 install.
 * Write modern Java: records for immutable model types, sealed hierarchies where

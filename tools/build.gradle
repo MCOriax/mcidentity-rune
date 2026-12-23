@@ -1,24 +1,4 @@
-plugins {
-    id 'java-library'
-}
-
-// Pure Java: the MCAgents AI tools and the reflective adapter that exposes them.
-// No Bukkit, Paper, Spigot, or Folia type may appear here, and there is no
-// compile dependency on MCAgents either — the adapter binds its AITool interface
-// by reflection at enable time, so MCAgents stays an optional soft dependency.
+// Pure Java: no server type may appear here.
 dependencies {
     compileOnly project(':api')
-
-    testImplementation project(':api')
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.2'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.2'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
-
-test {
-    useJUnitPlatform()
-}
-
-base {
-    archivesName = "${rootProject.name}-tools"
 }

@@ -16,7 +16,7 @@ updated: 2026-12-05
 ## Tech Stack
 
 - Java 25 toolchain, Gradle multi-project with the committed wrapper (`gradlew`, `settings.gradle`)
-- Shared build logic from `io.github.mcengine.build-logic` and Shadow 9.6.1 (`build.gradle`)
+- Shared build logic from the `io.github.mcengine.build-logic` 0.3.0 plugin (`build.gradle`), which also builds the shaded jar
 - Storage: SQLite (default), MySQL, PostgreSQL, MongoDB and the central server
 - Version 0.7.1 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
 
@@ -28,8 +28,7 @@ updated: 2026-12-05
 | `common/` | Storage backends and `MCIdentityRuneManager`. Published. |
 | `bukkit/` | Runtime service, commands, rune menu, scheduler registry, MCAgents bridge. Published. |
 | `tools/` | MCAgents AI tools. Bundled, not published. |
-| `platforms/spigotmc/`, `platforms/papermc/`, `platforms/foliamc/` | Thin entry points. |
-| `platforms/engine/` | Universal entry point and the only distributed jar. |
+| `platforms/engine/` | Entry point, `plugin.yml`, `config.yml` and the only distributed jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/` | Human documentation and release logs. |
 

@@ -4,12 +4,12 @@ description: Build every module, run the tests and build the universal jar with 
 metadata:
   tags: agents/skill area/build
   related: "gradle-multi-project-rules engine-jar-export ci-pipeline"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Build and Test MCIdentityRune
 
-Compiles all eight modules, runs the JUnit 5 suites and produces the engine jar.
+Compiles all five modules, runs the JUnit 5 suites and produces the engine jar.
 
 ## When to Use
 
@@ -19,11 +19,11 @@ Compiles all eight modules, runs the JUnit 5 suites and produces the engine jar.
 ## Prerequisites
 
 - The committed wrapper `./gradlew`; never a system `gradle`.
-- `GITHUB_ACTOR` and `GITHUB_TOKEN` exported, because the build resolves the convention plugin and the `mcidentity-common` and `mcidentity-bukkit` artifacts from GitHub Packages ([[gradle-multi-project-rules]]).
+- `GITHUB_ACTOR` and `GITHUB_TOKEN` exported, because the build resolves the core plugin's artifacts from GitHub Packages ([[gradle-multi-project-rules]]).
 
 ## Steps
 
-1. Build and test everything. The engine `shadowJar` runs as part of `build`, and `exportJar` runs after it.
+1. Build and test everything. The engine `shadowJar` runs as part of `build`.
    ```bash
    ./gradlew build
    ```

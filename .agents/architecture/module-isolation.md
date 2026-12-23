@@ -10,7 +10,7 @@ source-paths:
   - api/
   - common/
   - bukkit/
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Module Isolation
@@ -22,7 +22,7 @@ Strict architectural constraint on module boundaries.
 * The `api` and `common` modules are **pure Java**. They must NEVER import a
   Bukkit, Paper, Spigot, or Folia type.
 * All Minecraft-specific logic — the GUI, listeners, and commands — is confined
-  to the `bukkit` module and the `platforms:*` entry points.
+  to the `bukkit` and `platforms:engine` modules.
 
 ## Why
 

@@ -26,8 +26,7 @@ the MCLibs plugin and MCIdentity 6.0.0, and both are required.
 - The `ALTER TABLE` that added the `item` column on every start. Every released version
   creates the column.
 - From `mcidentity-rune-api`: `ProfessionSource`.
-- From `mcidentity-rune-common`: `AsyncDbWorker`, and
-  `MCIdentityRuneProvider#hasDatabase` and `#getDatabase`.
+- From `mcidentity-rune-common`: `MCIdentityRuneProvider#hasDatabase` and `#getDatabase`.
 - From `mcidentity-rune-bukkit`: `AbstractMCIdentityRunePlugin` (now `MCIdentityRunePlugin`),
   the `config`, `identity`, `scheduler` and `storage` packages, `Messages`,
   `MCAgentsToolRegistrar`, `ItemStackSerializer#deserialize`, `RuneGuiLayout#asMap` and

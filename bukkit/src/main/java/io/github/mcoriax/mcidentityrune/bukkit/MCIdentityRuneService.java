@@ -9,9 +9,12 @@ import org.bukkit.entity.Player;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * The runtime facade every listener and command goes through.
@@ -25,6 +28,9 @@ public final class MCIdentityRuneService {
     private final PlatformScheduler scheduler;
     private final RuneProvider provider;
     private final Function<UUID, Optional<String>> wornProfession;
+
+    /** Players with a slot change that is not finished, so two changes never check the same slots. */
+    private final Set<UUID> changing = ConcurrentHashMap.newKeySet();
 
     /**
      * @param scheduler      The plugin's scheduler.
@@ -73,6 +79,9 @@ public final class MCIdentityRuneService {
      *       same rune code in two slots.</li>
      * </ul>
      *
+     * <p>A player has one change at a time: a second one is refused until the
+     * first is stored, because both would check the same slots.</p>
+     *
      * @param player   The player performing the change.
      * @param slot     The rune slot number.
      * @param runeCode The rune code to equip, or null to clear the slot.
@@ -88,18 +97,52 @@ public final class MCIdentityRuneService {
         }
 
         UUID playerUuid = worn.playerUuid();
-        String code = RuneSlotRules.normalise(runeCode);
+        if (!changing.add(playerUuid)) {
+            return CompletableFuture.completedFuture(RuneSetResult.CHANGE_PENDING);
+        }
+        return change(player, playerUuid, slot, RuneSlotRules.normalise(runeCode))
+                .whenComplete((result, error) -> changing.remove(playerUuid));
+    }
+
+    /**
+     * Checks the rules, announces the change and writes it.
+     *
+     * @param player     The player performing the change.
+     * @param playerUuid The player the change applies to.
+     * @param slot       The rune slot number.
+     * @param code       The normalised rune code, or null to clear.
+     * @return A future completing with the outcome.
+     */
+    private CompletableFuture<RuneSetResult> change(Player player, UUID playerUuid, int slot, String code) {
 
         // Clearing skips both rules deliberately. It is the administrative way
         // to correct a bad row, and the only way a slot is ever emptied.
         if (code == null) {
-            return announceAndWrite(player, playerUuid, slot, null, RuneSetResult.CLEARED);
+            return announceAndWrite(player, playerUuid, slot, null,
+                    () -> provider.setEquippedRune(playerUuid, slot, null).thenApply(done -> RuneSetResult.CLEARED));
         }
 
         return provider.getEquippedRunes(playerUuid).thenCompose(equipped ->
                 RuneSlotRules.refusal(equipped, slot, code)
                         .map(CompletableFuture::completedFuture)
-                        .orElseGet(() -> announceAndWrite(player, playerUuid, slot, code, RuneSetResult.SET)));
+                        .orElseGet(() -> announceAndWrite(player, playerUuid, slot, code,
+                                () -> equip(playerUuid, slot, code))));
+    }
+
+    /**
+     * Fills an empty slot. When storage did not, reads the slots again for the reason,
+     * because another server may have filled one since the first check.
+     *
+     * @param playerUuid The player.
+     * @param slot       The rune slot number.
+     * @param code       The normalised rune code.
+     * @return A future completing with the outcome.
+     */
+    private CompletableFuture<RuneSetResult> equip(UUID playerUuid, int slot, String code) {
+        return provider.equipRune(playerUuid, slot, code).thenCompose(stored -> stored
+                ? CompletableFuture.completedFuture(RuneSetResult.SET)
+                : provider.getEquippedRunes(playerUuid).thenApply(equipped ->
+                        RuneSlotRules.refusal(equipped, slot, code).orElse(RuneSetResult.NOT_STORED)));
     }
 
     /**
@@ -117,12 +160,12 @@ public final class MCIdentityRuneService {
      * @param playerUuid   The player the change applies to.
      * @param slot         The rune slot number.
      * @param runeCode     The normalised rune code, or null to clear.
-     * @param success      The outcome to report once written.
+     * @param write        Writes the change and answers its outcome.
      * @return A future completing with the outcome.
      */
     private CompletableFuture<RuneSetResult> announceAndWrite(Player player, UUID playerUuid,
                                                               int slot, String runeCode,
-                                                              RuneSetResult success) {
+                                                              Supplier<CompletableFuture<RuneSetResult>> write) {
         CompletableFuture<Boolean> allowed = new CompletableFuture<>();
         scheduler.runForEntity(player, () -> {
             MCIdentityRuneSetEvent event =
@@ -131,13 +174,9 @@ public final class MCIdentityRuneService {
             allowed.complete(!event.isCancelled());
         }, () -> allowed.complete(false));
 
-        return allowed.thenCompose(ok -> {
-            if (!ok) {
-                return CompletableFuture.completedFuture(RuneSetResult.CANCELLED);
-            }
-            return provider.setEquippedRune(playerUuid, slot, runeCode)
-                    .thenApply(ignored -> success);
-        });
+        return allowed.thenCompose(ok -> ok
+                ? write.get()
+                : CompletableFuture.completedFuture(RuneSetResult.CANCELLED));
     }
 
     /**
@@ -157,6 +196,10 @@ public final class MCIdentityRuneService {
         /** The player wears the base profession, which uses no runes. */
         BASE_PROFESSION,
         /** A listener cancelled the change. */
-        CANCELLED
+        CANCELLED,
+        /** Another change of this player is not finished yet. */
+        CHANGE_PENDING,
+        /** The rune is not registered, or storage failed. */
+        NOT_STORED
     }
 }

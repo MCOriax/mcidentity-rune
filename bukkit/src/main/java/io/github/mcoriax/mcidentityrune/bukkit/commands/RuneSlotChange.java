@@ -97,6 +97,10 @@ final class RuneSlotChange {
             case BASE_PROFESSION -> CHAT.error(player,
                     "The base Player profession cannot use runes.");
             case CANCELLED -> CHAT.error(player, "That rune change was refused.");
+            case CHANGE_PENDING -> CHAT.error(player,
+                    "Your last rune change is still being saved. Try again in a moment.");
+            case NOT_STORED -> CHAT.error(player, Messages.plain(runeCode)
+                    + " was not equipped. Check that /rune list shows it, then try again.");
         }
     }
 }

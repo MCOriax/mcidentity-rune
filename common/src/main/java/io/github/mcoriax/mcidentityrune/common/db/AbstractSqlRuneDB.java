@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Logger;
 
 /**
@@ -37,6 +38,16 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
      * Logger for connection and statement failures.
      */
     private static final Logger LOGGER = Logger.getLogger(AbstractSqlRuneDB.class.getName());
+
+    /**
+     * Equips into an empty slot in one statement, so two servers cannot both
+     * fill it: the primary key refuses the second one.
+     */
+    private static final String EQUIP_SQL =
+            "INSERT INTO identity_equipped_runes (player_uuid, rune_id, slot_number) "
+            + "SELECT ?, r.id, ? FROM identity_runes r WHERE r.system_code = ? AND NOT EXISTS "
+            + "(SELECT 1 FROM identity_equipped_runes e WHERE e.player_uuid = ? "
+            + "AND (e.slot_number = ? OR e.rune_id = r.id))";
 
     /**
      * Runs every database operation off the game thread.
@@ -159,6 +170,22 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
             }
             return slots;
         });
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<Boolean> equipRune(UUID playerUuid, int slot, String runeCode) {
+        AtomicBoolean equipped = new AtomicBoolean();
+        return write(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(EQUIP_SQL)) {
+                ps.setString(1, playerUuid.toString());
+                ps.setInt(2, slot);
+                ps.setString(3, runeCode);
+                ps.setString(4, playerUuid.toString());
+                ps.setInt(5, slot);
+                equipped.set(ps.executeUpdate() == 1);
+            }
+        }).thenApply(done -> equipped.get());
     }
 
     /** {@inheritDoc} */

@@ -43,3 +43,10 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - `ItemStackSerializer.deserialize`, `RuneGuiLayout.asMap` and `MCIdentityRuneProvider.getDatabase` had no caller and are gone.
 - Stopping the plugin waits for queued writes. `SQLiteRuneRoundTripTest` proves it and failed on the old worker.
 - New tests cover the plugin class beside an older core, and `plugin.yml` and `config.yml` against the code they name.
+
+### Task 3: fix/rune-slot-race
+
+- Two `/rune set` run at once both read the slots before either wrote, so the second replaced a permanent rune. A player now has one change at a time, and storage fills a slot only when it is empty (`equipRune`).
+- The same write answers whether it stored the rune. Before, an unregistered code or a failed write was reported as equipped, and a failed read of the slots let the write replace a filled one.
+- The tests of the race and of the wrong answer failed before the fix.
+- Left open: [[known-issues#^cross-server-duplicate]].

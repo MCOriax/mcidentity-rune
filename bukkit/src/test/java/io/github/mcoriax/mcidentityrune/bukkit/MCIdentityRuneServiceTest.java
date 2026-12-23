@@ -2,21 +2,27 @@ package io.github.mcoriax.mcidentityrune.bukkit;
 
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.api.RuneProvider;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.PluginManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -82,6 +88,81 @@ class MCIdentityRuneServiceTest {
         return new MCIdentityRuneService(mock(PlatformScheduler.class), provider, wornProfession);
     }
 
+    /**
+     * Runs a slot change to its end: the scheduler runs at once and no listener cancels.
+     *
+     * @param change The change to make.
+     */
+    private static void onServer(Consumer<PlatformScheduler> change) {
+        PlatformScheduler scheduler = mock(PlatformScheduler.class);
+        doAnswer(call -> {
+            call.<Runnable>getArgument(1).run();
+            return null;
+        }).when(scheduler).runForEntity(any(), any(), any());
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(Bukkit::getPluginManager).thenReturn(mock(PluginManager.class));
+            change.accept(scheduler);
+        }
+    }
+
+    @Test
+    @DisplayName("Two changes at once never both write")
+    void testConcurrentChangesWriteOnce() {
+        CompletableFuture<Map<Integer, String>> slots = new CompletableFuture<>();
+        RuneProvider provider = mock(RuneProvider.class);
+        when(provider.getEquippedRunes(PLAYER)).thenReturn(slots);
+        when(provider.equipRune(any(), anyInt(), any())).thenReturn(CompletableFuture.completedFuture(true));
+
+        onServer(scheduler -> {
+            MCIdentityRuneService service = new MCIdentityRuneService(scheduler, provider, wearing("miner"));
+            var first = service.setRune(player(), 3, "ember");
+            var second = service.setRune(player(), 3, "frost");
+            slots.complete(Map.of());
+
+            assertEquals(MCIdentityRuneService.RuneSetResult.SET, first.join());
+            assertEquals(MCIdentityRuneService.RuneSetResult.CHANGE_PENDING, second.join());
+            assertEquals(MCIdentityRuneService.RuneSetResult.SET, service.setRune(player(), 4, "frost").join(),
+                    "the next change is taken once the first is stored");
+        });
+    }
+
+    @Test
+    @DisplayName("A rune that was not stored is not reported as equipped")
+    void testUnstoredRuneIsReported() {
+        RuneProvider provider = holding(Map.of());
+        when(provider.equipRune(any(), anyInt(), any())).thenReturn(CompletableFuture.completedFuture(false));
+
+        onServer(scheduler -> assertEquals(MCIdentityRuneService.RuneSetResult.NOT_STORED,
+                new MCIdentityRuneService(scheduler, provider, wearing("miner"))
+                        .setRune(player(), 3, "unregistered").join()));
+    }
+
+    @Test
+    @DisplayName("A slot another server filled first is reported as filled")
+    void testSlotFilledByAnotherServer() {
+        RuneProvider provider = mock(RuneProvider.class);
+        when(provider.getEquippedRunes(PLAYER)).thenReturn(CompletableFuture.completedFuture(Map.of()))
+                .thenReturn(CompletableFuture.completedFuture(Map.of(3, "ember")));
+        when(provider.equipRune(any(), anyInt(), any())).thenReturn(CompletableFuture.completedFuture(false));
+
+        onServer(scheduler -> assertEquals(MCIdentityRuneService.RuneSetResult.SLOT_OCCUPIED,
+                new MCIdentityRuneService(scheduler, provider, wearing("miner"))
+                        .setRune(player(), 3, "frost").join()));
+    }
+
+    @Test
+    @DisplayName("Clearing a slot skips the rules and ends the change")
+    void testClear() {
+        RuneProvider provider = holding(Map.of(3, "ember"));
+        when(provider.setEquippedRune(PLAYER, 3, null)).thenReturn(CompletableFuture.completedFuture(null));
+
+        onServer(scheduler -> {
+            MCIdentityRuneService service = new MCIdentityRuneService(scheduler, provider, wearing("miner"));
+            assertEquals(MCIdentityRuneService.RuneSetResult.CLEARED, service.setRune(player(), 3, null).join());
+            assertEquals(MCIdentityRuneService.RuneSetResult.CLEARED, service.setRune(player(), 3, null).join());
+        });
+    }
+
     @Test
     @DisplayName("A filled slot is never replaced, and storage is never written")
     void testOccupiedSlotRefused() {
@@ -92,7 +173,7 @@ class MCIdentityRuneServiceTest {
                 service.setRune(player(), 3, "frost").join();
 
         assertEquals(MCIdentityRuneService.RuneSetResult.SLOT_OCCUPIED, result);
-        verify(provider, never()).setEquippedRune(any(UUID.class), anyInt(), anyString());
+        verify(provider, never()).equipRune(any(UUID.class), anyInt(), anyString());
     }
 
     @Test
@@ -105,7 +186,7 @@ class MCIdentityRuneServiceTest {
                 service.setRune(player(), 5, "ember").join();
 
         assertEquals(MCIdentityRuneService.RuneSetResult.DUPLICATE_RUNE, result);
-        verify(provider, never()).setEquippedRune(any(UUID.class), anyInt(), anyString());
+        verify(provider, never()).equipRune(any(UUID.class), anyInt(), anyString());
     }
 
     @Test
@@ -120,7 +201,7 @@ class MCIdentityRuneServiceTest {
                 service.setRune(player(), 5, "  EMBER ").join();
 
         assertEquals(MCIdentityRuneService.RuneSetResult.DUPLICATE_RUNE, result);
-        verify(provider, never()).setEquippedRune(any(UUID.class), anyInt(), anyString());
+        verify(provider, never()).equipRune(any(UUID.class), anyInt(), anyString());
     }
 
     @Test

@@ -42,6 +42,14 @@ dependencies {
   Never block on one from a game thread.
 * **Optional over null.** Absent data is `Optional.empty()` or an empty map.
 
+## Equipping a rune
+
+Use `RuneProvider#equipRune(playerUuid, slot, runeCode)`. It fills an empty slot and its
+future says whether the slot now holds the rune. It is false when the slot was filled, the
+player holds the rune in another slot, the code is not registered, or the write failed.
+
+`setEquippedRune` replaces what the slot held, and clears the slot when the code is null.
+
 ## What the API does not offer
 
 * No profession check. Whether the worn profession may use runes is decided by

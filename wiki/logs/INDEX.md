@@ -17,6 +17,7 @@ new version directory requires user approval — see the shared versioning rule,
 
 | Version | Summary | Files |
 |---|---|---|
+| [`0/8/0`](0/8/0/CHANGELOG.md) | Shared code from MCLibs and MCIdentity 6.0.0, both required; permanent runes can no longer be replaced by two changes at once. | `CHANGELOG.md` |
 | [`0/7/1`](0/7/1/CHANGELOG.md) | Lists MCMultiverse and MCRealm under `softdepend` in every `plugin.yml`. | `CHANGELOG.md` |
 | [`0/7/0`](0/7/0/CHANGELOG.md) | Runes keyed by the player UUID for MCIdentity 5.0.0 profession wearing; `IdentitySource` and `ActiveIdentity` replaced. | `CHANGELOG.md` |
 | [`0/6/0`](0/6/0/CHANGELOG.md) | Every AI tool names a permission node for MCAgents 6.9.0 to filter by. | `CHANGELOG.md` |

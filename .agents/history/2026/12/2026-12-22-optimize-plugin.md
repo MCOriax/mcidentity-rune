@@ -9,7 +9,7 @@ date: 2026-12-22
 
 # Optimize Plugin
 
-**Status:** in progress
+**Status:** done, merged through release 0.8.0
 
 ## Goal
 
@@ -50,3 +50,8 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - The same write answers whether it stored the rune. Before, an unregistered code or a failed write was reported as equipped, and a failed read of the slots let the write replace a filled one.
 - The tests of the race and of the wrong answer failed before the fix.
 - Left open: [[known-issues#^cross-server-duplicate]].
+
+### Task 4: release/0.8.0
+
+- `project-version` is 0.8.0, with `wiki/logs/0/8/0/CHANGELOG.md`. Published library classes are gone, and MCLibs and MCIdentity 6.0.0 are required.
+- `./gradlew build` passes. Not run on a live server, and not against MySQL, PostgreSQL or MongoDB.

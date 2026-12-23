@@ -9,20 +9,21 @@ related:
 source-paths:
   - bukkit/
   - common/
-updated: 2026-12-05
+updated: 2026-12-23
 ---
 
 # Async-First Policy
 
 ## Rules
 
-* Every database call runs on this plugin's own executor. Never issue one from a
+* Every database call runs on this plugin's own `DatabaseWorker` threads. Never issue one from a
   listener, a command, or a GUI click handler directly.
 * Never `join()` or `get()` a future on a game or region thread. Chain a
   callback instead.
 * Results that touch a player, an inventory, or the world hop back with
-  `Schedulers.runForEntity(player, ...)` before doing so.
-* Long or repeating work uses `Schedulers.runAsyncAtFixedRate`.
+  `PlatformScheduler.runForEntity(player, ...)` before doing so.
+* `onDisable` waits for the writes already queued, up to ten seconds
+  (`DatabaseWorker.shutdown()`), so a stopping server loses none.
 
 ## Anti-patterns
 

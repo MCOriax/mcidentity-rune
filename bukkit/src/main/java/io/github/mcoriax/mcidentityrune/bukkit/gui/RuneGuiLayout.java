@@ -1,7 +1,5 @@
 package io.github.mcoriax.mcidentityrune.bukkit.gui;
 
-import java.util.Map;
-
 /**
  * The fixed layout of the rune menu: which inventory slot shows which rune slot.
  *
@@ -85,16 +83,5 @@ public final class RuneGuiLayout {
      */
     public static String label(int runeSlot) {
         return runeSlot == ULTIMATE_SLOT ? "Rune slot ultimate" : "Rune slot " + runeSlot;
-    }
-
-    /**
-     * Every rune slot number mapped to its inventory position.
-     * @return An unmodifiable view of the layout.
-     */
-    public static Map<Integer, Integer> asMap() {
-        return java.util.stream.IntStream.rangeClosed(1, SLOT_ORDER.length)
-                .boxed()
-                .collect(java.util.stream.Collectors.toUnmodifiableMap(
-                        slot -> slot, RuneGuiLayout::inventorySlot));
     }
 }

@@ -4,18 +4,18 @@
 
 * **Java 25** or newer.
 * A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3.x` API line.
-* **MCIdentity 5.0.0 or newer** installed and enabled, a hard dependency.
-  `5.0.0` is the first release with profession wearing, where runes belong to
-  the player's own UUID; it also exports the scheduler types and the central
-  HTTP transport this plugin shares with it. On an older core this plugin logs
-  an error and disables itself.
+* **MCLibs 0.1.0 or newer** installed and enabled, a hard dependency.
+* **MCIdentity 6.0.0 or newer** installed and enabled, a hard dependency. On an
+  older core this plugin logs an error and disables itself.
+* **MCAgents 7.0.0 or newer**, optional, for the
+  [AI tools](../reference/agent-tools.md).
 
 No external database is required by default — SQLite works out of the box.
 
 ## Installing
 
 1. Place `MCIdentityRune-<version>.jar` into the server's `plugins/` folder,
-   alongside MCIdentity.
+   alongside MCLibs and MCIdentity.
 2. Start the server once. The plugin writes
    `plugins/MCIdentityRune/config.yml` and then disables itself, because `enable`
    defaults to `false`.
@@ -26,10 +26,9 @@ No external database is required by default — SQLite works out of the box.
 The same universal jar runs on all three platforms; the server type is detected
 at enable time.
 
-## What happens if MCIdentity is missing
+## What happens if MCLibs or MCIdentity is missing
 
-The plugin logs a severe message and disables itself. It never runs with
-runes attached to nothing.
+The server refuses to load the plugin and names the missing one in its log.
 
 ## Building from source
 
@@ -40,7 +39,7 @@ runes attached to nothing.
 The Gradle toolchain downloads its own JDK 25, so no local Java 25 install is
 needed. The universal jar is `platforms/engine/build/libs/MCIdentityRune-<version>.jar`.
 
-The build compiles against the core plugin's published `common` module from GitHub
+The build compiles against the published MCIdentity and MCLibs libraries from GitHub
 Packages, which needs `GITHUB_ACTOR` and `GITHUB_TOKEN` in the environment (a token
 with `read:packages`). Offline, run `./gradlew publishToMavenLocal` in the
-MCIdentity checkout first and add `mavenLocal()` through a Gradle init script.
+MCIdentity and MCLibs (`plugin-libs`) checkouts first and add `mavenLocal()` through a Gradle init script.

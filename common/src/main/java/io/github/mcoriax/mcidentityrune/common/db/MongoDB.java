@@ -8,19 +8,18 @@ import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.IndexOptions;
 import com.mongodb.client.model.UpdateOptions;
 import com.mongodb.client.model.Updates;
+import io.github.mcoriax.mcidentity.common.db.DatabaseWorker;
 import io.github.mcoriax.mcidentityrune.api.db.IMCIdentityRuneDB;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
 import org.bson.Document;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 /**
@@ -77,7 +76,7 @@ public class MongoDB implements IMCIdentityRuneDB {
     /**
      * Runs every database operation off the game thread.
      */
-    private final AsyncDbWorker worker;
+    private final DatabaseWorker worker;
 
     /**
      * Creates a MongoDB backend for the given connection string.
@@ -104,22 +103,23 @@ public class MongoDB implements IMCIdentityRuneDB {
      * Builds the daemon worker pool shared by every operation.
      * @return The worker.
      */
-    private static AsyncDbWorker createWorker() {
-        return new AsyncDbWorker(4, "MCIdentityRune-MongoDB", LOGGER, RuntimeException.class);
+    private static DatabaseWorker createWorker() {
+        return new DatabaseWorker(4, "MCIdentityRune-MongoDB", LOGGER, RuntimeException.class);
     }
 
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> initializeSchema() {
-        return worker.runUnguarded(
+        return worker.writeOrThrow(
                 () -> database.getCollection(RUNES).createIndex(
-                        new Document(SYSTEM_CODE, 1), new IndexOptions().unique(true)));
+                        new Document(SYSTEM_CODE, 1), new IndexOptions().unique(true)),
+                "Failed to initialize the rune collections");
     }
 
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> createRune(String systemCode, String displayName, String item) {
-        return runAsync(() -> database.getCollection(RUNES).updateOne(
+        return worker.write(() -> database.getCollection(RUNES).updateOne(
                 Filters.eq(SYSTEM_CODE, systemCode),
                 Updates.combine(
                         Updates.setOnInsert(SYSTEM_CODE, systemCode),
@@ -131,7 +131,7 @@ public class MongoDB implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Collection<Rune>> getRunes() {
-        return supplyAsync(Collections.emptyList(), () -> {
+        return worker.read(List.of(), () -> {
             List<Rune> runes = new ArrayList<>();
             for (Document doc : database.getCollection(RUNES).find()) {
                 String code = doc.getString(SYSTEM_CODE);
@@ -146,7 +146,7 @@ public class MongoDB implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID playerUuid) {
-        return supplyAsync(Collections.emptyMap(), () -> {
+        return worker.read(Map.of(), () -> {
             Map<Integer, String> slots = new HashMap<>();
             Document doc = database.getCollection(EQUIPPED)
                     .find(Filters.eq("_id", playerUuid.toString())).first();
@@ -166,7 +166,7 @@ public class MongoDB implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> setEquippedRune(UUID playerUuid, int slot, String runeCode) {
-        return runAsync(() -> {
+        return worker.write(() -> {
             MongoCollection<Document> equipped = database.getCollection(EQUIPPED);
             String field = SLOTS_FIELD + "." + slot;
             if (runeCode == null) {
@@ -185,27 +185,5 @@ public class MongoDB implements IMCIdentityRuneDB {
         if (mongoClient != null) {
             mongoClient.close();
         }
-    }
-
-    // --- Internal helpers ---
-
-    /**
-     * Runs a write, logging any driver failure without failing the returned future.
-     * @param action The action to run.
-     * @return A future that completes once the write finishes.
-     */
-    private CompletableFuture<Void> runAsync(Runnable action) {
-        return worker.write(action::run);
-    }
-
-    /**
-     * Supplies a read, returning a fallback on failure.
-     * @param fallback The value to return if the read fails.
-     * @param action The action producing the result.
-     * @param <T> The result type.
-     * @return A future completing with the result, or the fallback on failure.
-     */
-    private <T> CompletableFuture<T> supplyAsync(T fallback, Supplier<T> action) {
-        return worker.read(fallback, action::get);
     }
 }

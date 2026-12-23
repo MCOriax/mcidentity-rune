@@ -1,8 +1,6 @@
 package io.github.mcoriax.mcidentityrune.bukkit.listeners;
 
-import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
 import io.github.mcoriax.mcidentityrune.bukkit.gui.RuneGuiLayout;
-import io.github.mcoriax.mcidentityrune.bukkit.util.Messages;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -10,7 +8,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 
-import java.util.Objects;
+import static io.github.mcoriax.mcidentityrune.bukkit.util.Chat.CHAT;
 
 /**
  * Handles clicks in the rune menu.
@@ -21,15 +19,6 @@ import java.util.Objects;
  * player could walk away with a stack of stained glass.</p>
  */
 public final class RuneGuiListener implements Listener {
-
-    private final MCIdentityRuneService service;
-
-    /**
-     * @param service The runtime facade.
-     */
-    public RuneGuiListener(MCIdentityRuneService service) {
-        this.service = Objects.requireNonNull(service, "service");
-    }
 
     /**
      * Cancels interaction with the rune menu and applies the close button.
@@ -56,7 +45,7 @@ public final class RuneGuiListener implements Listener {
         // admin action performed elsewhere; the menu itself only reports state.
         int runeSlot = RuneGuiLayout.runeSlot(slot);
         if (runeSlot > 0) {
-            Messages.info(player, "Rune slot " + runeSlot
+            CHAT.info(player, "Rune slot " + runeSlot
                     + ". Runes are assigned by a server administrator.");
         }
     }

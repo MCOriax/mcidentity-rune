@@ -1,9 +1,10 @@
 package io.github.mcoriax.mcidentityrune.bukkit.commands;
 
 import io.github.mcoriax.mcidentityrune.bukkit.permission.Permissions;
-import io.github.mcoriax.mcidentityrune.bukkit.util.Messages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+
+import static io.github.mcoriax.mcidentityrune.bukkit.util.Chat.CHAT;
 
 /**
  * {@code /rune set <slot> <code>}: equips a rune into an empty slot of the
@@ -30,11 +31,11 @@ final class SetRuneSubcommand implements RuneSubcommand {
     @Override
     public void execute(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            Messages.error(sender, "Only a player can equip a rune.");
+            CHAT.error(sender, "Only a player can equip a rune.");
             return;
         }
         if (args.length < 3) {
-            Messages.error(player, "Usage: /rune set <slot> <code>");
+            CHAT.error(player, "Usage: /rune set <slot> <code>");
             return;
         }
         int slot = slotChange.parseSlot(player, args[1]);

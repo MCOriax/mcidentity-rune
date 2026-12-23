@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The two rules that make a rune assignment stick, decided against an
+ * The two rules that make a rune assignment stick, decided against a
  * player's current slots.
  *
  * <ul>

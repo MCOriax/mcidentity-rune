@@ -1,6 +1,6 @@
 ---
 name: Hard Dependencies
-description: The MCIdentity hard dependency of MCIdentityRune, its minimum version, and what the add-on takes from the core.
+description: The MCLibs and MCIdentity hard dependencies of MCIdentityRune, their minimum versions, and what the add-on takes from each.
 tags:
   - agents/domain
   - area/integrations
@@ -9,32 +9,28 @@ related:
 source-paths:
   - platforms/engine/src/main/resources/plugin.yml
   - bukkit/
-updated: 2026-12-05
+updated: 2026-12-23
 ---
 
 # Hard Dependencies
 
-This plugin has exactly one hard dependency, MCIdentity, listed under `depend:`
-in every `plugin.yml`. MCAgents, MCMultiverse and MCRealm are `softdepend:` only.
+This plugin has two hard dependencies, MCLibs and MCIdentity, listed under `depend:`
+in `plugin.yml`. MCAgents, MCMultiverse and MCRealm are `softdepend:` only.
 
 | Plugin | Provides | Without it |
 |---|---|---|
-| `MCIdentity` | The worn profession, the shared scheduler types, and `CentralHttpClient` | Nothing to attach a rune to; the plugin disables itself |
+| `MCLibs` | The scheduler for Spigot, Paper and Folia, the agent contract and `agents` block, chat messages, error text | The server does not load the plugin |
+| `MCIdentity` | The worn profession, and the storage helpers `DatabaseWorker`, `CentralStorageClient`, `DatabaseOptions` and `StorageRetry` | The server does not load the plugin |
 
 ## Rules
 
-* The minimum core version is **5.0.0**, the first release with profession
-  wearing. It is `MINIMUM_CORE_VERSION` in `AbstractMCIdentityRunePlugin` and
-  `mcidentity-core-version` in `gradle.properties`. On an older or missing core
-  the plugin logs a severe message and disables itself at enable time.
-* `PlatformScheduler`, `PlatformTask` and `BukkitPlatformScheduler` come from the
-  core's published `mcidentity-bukkit` (`compileOnly`, `transitive = false`) and
-  are never shaded.
-* The `Schedulers` registry is not shared. It is owned by this plugin and bound
-  to its own `Plugin` instance (see [[0001-share-the-core-scheduler-types]]).
-  Never import the core's `Schedulers`.
-* The `central` database type uses `CentralHttpClient` from the core's
-  `mcidentity-common` (`compileOnly`). `MCIdentityRuneManager` refuses it with a
-  clear message when the core class is missing.
-* MCIdentity is never bundled or shaded. The server provides its jar.
-* A second hard dependency needs an explicit decision from the owner.
+* The minimum MCIdentity version is **6.0.0**, the first release with the storage
+  helpers. It is `MINIMUM_CORE_VERSION` in `MCIdentityRunePlugin` and
+  `mcidentity-core-version` in `gradle.properties`. On an older core the plugin
+  logs a severe message and disables itself. That check only runs when the
+  plugin class links, so no field, parameter or return type the JVM resolves
+  while loading it may come from the core; `MCIdentityRunePluginTest` proves it.
+* The minimum MCLibs version is 0.1.0, and MCAgents 7.0.0 for the AI tools.
+* Both are `compileOnly` and never bundled or shaded. The server provides their jars.
+* Never copy a class that MCLibs or MCIdentity publishes: see [[0005-shared-code-from-mclibs]].
+* Another hard dependency needs an explicit decision from the owner.

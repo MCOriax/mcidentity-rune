@@ -75,13 +75,4 @@ class RuneGuiLayoutTest {
         assertEquals("Rune slot ultimate", RuneGuiLayout.label(RuneGuiLayout.ULTIMATE_SLOT));
         assertEquals("Rune slot 1", RuneGuiLayout.label(1));
     }
-
-    @Test
-    @DisplayName("The map view agrees with the accessors")
-    void testMapView() {
-        var map = RuneGuiLayout.asMap();
-        assertEquals(RuneGuiLayout.slotCount(), map.size());
-        map.forEach((runeSlot, inventorySlot) ->
-                assertEquals(RuneGuiLayout.inventorySlot(runeSlot), inventorySlot));
-    }
 }

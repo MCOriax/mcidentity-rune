@@ -10,40 +10,31 @@ source-paths:
   - bukkit/
   - common/
   - gradle.properties
-updated: 2026-12-05
+updated: 2026-12-23
 ---
 
 # MCIdentity Integration
 
 MCIdentity is a **hard dependency**. It owns professions and stats. This add-on
-reads exactly one thing from it: which profession the player is currently
-wearing, through `getActiveProfession(UUID)` on the core's
-`io.github.mcoriax.mcidentity.common.MCIdentityProvider`.
+takes two things from it: which profession a player wears, and the storage
+helpers the MCIdentity family shares ([[hard-dependencies|Hard Dependencies]]).
 
 ## The contract
 
-* MCIdentity keeps the worn profession in RAM and exposes it through its
-  provider. That single lookup is the entire integration surface.
+* MCIdentity keeps the worn profession in RAM. `MCIdentityManager.getActiveProfession(UUID)`
+  reads it from any thread.
 * Never read MCIdentity's database, its config, or its item formats, and never
-  write to any of them. See
-  [[storage-ownership]].
+  write to any of them. See [[storage-ownership]].
 
 ## The binding
 
-* The lookup is behind the pure `api` interface `ProfessionSource`, so the rune
-  logic stays testable without the core plugin present. (`common` does compile
-  against the core's `CentralHttpClient` for the `central` backend; see
-  [[hard-dependencies|Hard Dependencies]].)
-* `bukkit/identity/MCIdentityProfessionSource` binds that interface at enable
-  time and resolves the provider reflectively through the MCIdentity plugin's own classloader.
-  This keeps the build free of a credentialed GitHub Packages dependency and
-  keeps a core version bump from breaking this jar at compile time.
-* Resolve once at enable, cache the handle, and treat any resolution failure as
-  "no worn profession", which shows and writes nothing.
+* `MCIdentityRunePlugin` passes that method to `MCIdentityRuneService` as a
+  function, so the rune logic is tested without the core.
+* `MCIdentityRuneService.activeProfession(UUID)` is the only place that asks.
+  Empty means "no worn profession", which shows and writes nothing.
 
 ## Keyed by the player
 
-Since MCIdentity 5.0.0 a player has one character and wears one profession at a
-time. Every row this plugin stores is keyed by the player's own UUID; the worn
-profession only decides whether runes can be used (the base `player` profession
-has no rune slots).
+A player has one character and wears one profession at a time. Every row this
+plugin stores is keyed by the player's own UUID; the worn profession only decides
+whether runes can be used (the base `player` profession has no rune slots).

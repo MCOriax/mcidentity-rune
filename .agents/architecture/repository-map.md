@@ -8,8 +8,9 @@ related:
   - "[Build and Test MCIdentityRune](../skills/build-and-test/SKILL.md)"
 source-paths:
   - settings.gradle
+  - bukkit/
   - platforms/
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Repository Map
@@ -25,7 +26,7 @@ Where each class lives. What the plugin does for players lives once in `wiki/`, 
 
 Build and test commands are in [Build and Test MCIdentityRune](../skills/build-and-test/SKILL.md). The Gradle wrapper is committed; the toolchain is Java 25 ([[java-25-toolchain]]).
 
-Tests live in every module: `api` (1 class), `common` (3), `bukkit` (5), `tools` (2) and `platforms/engine` (1).
+Tests: `api` (1 class), `common` (3), `bukkit` (5) and `tools` (2).
 
 ## Where each concern lives
 
@@ -33,21 +34,19 @@ Root package for every module: `io.github.mcoriax.mcidentityrune`.
 
 | Concern | Module and path | Detail for humans |
 |---|---|---|
-| Published contracts — `RuneProvider`, `ProfessionSource`, `IMCIdentityRuneDB`, `Rune`, `ActiveProfession` | `api/src/main/java/…/api/` | `wiki/reference/api.md` |
+| Published contracts — `RuneProvider`, `IMCIdentityRuneDB`, `Rune`, `ActiveProfession` | `api/src/main/java/…/api/` | `wiki/reference/api.md` |
 | Backend factory, keyed on `database.type` | `common/…/common/MCIdentityRuneManager.java` | `wiki/reference/database.md` |
 | Storage backends — SQLite, MySQL, PostgreSQL, MongoDB, and the central REST server | `common/…/common/db/`, `common/…/common/central/` | `wiki/reference/database.md` |
 | Shared SQL implementation every relational backend extends | `common/…/common/db/AbstractSqlRuneDB.java` | — |
-| The worker pool and read/write failure semantics every backend shares; the stored rune shape every backend returns | `common/…/common/db/AsyncDbWorker.java`, `common/…/common/db/StoredRune.java` | — |
-| Reading `database.*` connection settings, and creating the schema on enable with its retry ticker | `bukkit/…/bukkit/config/DatabaseOptions.java`, `bukkit/…/bukkit/storage/RuneStorageInitializer.java` | `wiki/reference/database.md` |
+| The stored rune shape every backend returns | `common/…/common/db/StoredRune.java` | — |
+| Plugin class: start and stop order, storage start-up, the core version check | `bukkit/…/bukkit/MCIdentityRunePlugin.java` | `wiki/information/architecture.md` |
 | The runtime facade (`MCIdentityRuneService`) and the two equip rules it applies (`RuneSlotRules`) | `bukkit/…/bukkit/` | `wiki/information/runes.md` |
 | Commands and tab completion — `MCIdentityRuneCommand` dispatches and checks the node; one `RuneSubcommand` class per subcommand | `bukkit/…/bukkit/commands/`, `bukkit/…/bukkit/tabcompleter/` | `wiki/reference/commands.md` |
 | Permission nodes | `bukkit/…/bukkit/permission/Permissions.java` | `wiki/reference/commands.md` |
 | Rune menu — layout, opening, click handling | `bukkit/…/bukkit/gui/`, `bukkit/…/bukkit/listeners/` | `wiki/information/runes.md` |
-| Reading the player's worn profession from the core plugin | `bukkit/…/bukkit/identity/MCIdentityProfessionSource.java` | `wiki/information/overview.md` |
-| MCAgents AI tools — the tools, the `PluginTool` contract, and the reflective `AITool` adapter | `tools/…/tools/` | `wiki/reference/agent-tools.md` |
-| Registering the tools with MCAgents, and the live port they read | `bukkit/…/bukkit/bridge/mcagents/` | `wiki/reference/agent-tools.md` |
-| Scheduler registry and Folia scheduler (the interface and Bukkit scheduler come from the core) | `bukkit/…/bukkit/scheduler/`, `platforms/engine/…/engine/` | `wiki/information/architecture.md` |
-| Entry point, `plugin.yml`, `config.yml` | `platforms/engine/src/main/` | `wiki/environments/env.md` |
+| MCAgents AI tools and the port they read through | `tools/…/tools/` | `wiki/reference/agent-tools.md` |
+| The live side of that port | `bukkit/…/bukkit/bridge/mcagents/` | `wiki/reference/agent-tools.md` |
+| `plugin.yml`, `config.yml` | `platforms/engine/src/main/resources/` | `wiki/environments/env.md` |
 
 `api` and `common` are pure Java and must never import a platform type. See
 [[module-isolation]].
@@ -55,7 +54,7 @@ Root package for every module: `io.github.mcoriax.mcidentityrune`.
 ## Facts that change how you work
 
 * **Two tables, and only two.** See [[storage-ownership|Storage Ownership]].
-* **MCIdentity is a hard dependency.** See [[hard-dependencies|Hard Dependencies]].
+* **Scheduling, the agent contract, the database worker, the central client and the storage start-up are not here.** They come from MCLibs and MCIdentity. See [[hard-dependencies|Hard Dependencies]].
 * **The plugin is off by default.** `enable: false` in `config.yml` means it
   registers nothing and creates no data files until an operator turns it on, so
   "nothing happened" is a valid, expected first run.

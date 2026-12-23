@@ -3,6 +3,7 @@ package io.github.mcoriax.mcidentityrune.common.db;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 /**
  * SQLite implementation of the rune persistence contract.
@@ -34,22 +35,10 @@ public class SQLiteDB extends AbstractSqlRuneDB {
     @Override
     protected Connection openConnection() throws SQLException {
         Connection connection = DriverManager.getConnection("jdbc:sqlite:" + file);
-        try (java.sql.Statement statement = connection.createStatement()) {
+        try (Statement statement = connection.createStatement()) {
             statement.execute("PRAGMA foreign_keys = ON");
         }
         return connection;
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>SQLite reports a duplicate column as a generic error, so the message is
-     * matched: it is the only signal the driver gives.</p>
-     */
-    @Override
-    protected boolean isIgnorableSchemaError(SQLException e) {
-        String message = e.getMessage();
-        return message != null && message.toLowerCase().contains("duplicate column");
     }
 
     /** {@inheritDoc} */
@@ -57,9 +46,6 @@ public class SQLiteDB extends AbstractSqlRuneDB {
     protected String[] schemaStatements() {
         return new String[] {
             "CREATE TABLE IF NOT EXISTS identity_runes (id INTEGER PRIMARY KEY AUTOINCREMENT, system_code VARCHAR(255) UNIQUE NOT NULL, display_name VARCHAR(255) NOT NULL, item TEXT)",
-            // Adds the column to a table created before it existed; the
-            // duplicate-column failure on a current table is ignorable.
-            "ALTER TABLE identity_runes ADD COLUMN item TEXT",
             "CREATE TABLE IF NOT EXISTS identity_equipped_runes (player_uuid VARCHAR(36) NOT NULL, rune_id INT NOT NULL, slot_number INT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (player_uuid, slot_number), FOREIGN KEY (rune_id) REFERENCES identity_runes(id))"
         };
     }

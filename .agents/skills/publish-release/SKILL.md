@@ -4,7 +4,7 @@ description: Publish the api, common and bukkit modules to GitHub Packages and c
 metadata:
   tags: agents/skill area/release
   related: "ci-pipeline engine-jar-export repository-rules"
-  updated: "2026-12-14"
+  updated: "2026-12-23"
 ---
 
 # Publish a Release
@@ -25,7 +25,7 @@ Publishes the library modules and tags the version when a `release/*` pull reque
 1. Branch from `master` as `release/{version}`.
 2. Set `project-version` in `gradle.properties`. Change no other version key.
 3. Add the release notes under `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md`, the layout used by existing versions.
-4. Commit as `chore(release): release {version}` and open a pull request into `master`.
+4. Commit as `release: {version}` and open a pull request into `master`.
 5. After the merge, `.github/workflows/publish.yml` calls the shared `MCEngine/actions` publish workflow, and `.github/workflows/release.yml` then creates the GitHub release.
 6. To publish manually, use the `workflow_dispatch` trigger of the Publish workflow, or run locally with `GITHUB_ACTOR` and a `GITHUB_TOKEN` that can write packages:
    ```bash

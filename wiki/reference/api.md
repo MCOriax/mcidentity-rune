@@ -11,7 +11,7 @@ Published to the GitHub Maven registry under the `io.github.mcoriax` group:
 |---|---|
 | `mcidentity-rune-api` | Pure Java contracts: the rune model and the persistence interface. |
 | `mcidentity-rune-common` | The provider facade and the storage backends. |
-| `mcidentity-rune-bukkit` | The Bukkit layer: GUI, listeners, and commands. |
+| `mcidentity-rune-bukkit` | The plugin: `MCIdentityRunePlugin`, the runtime service, the change event, GUI, listeners, and commands. |
 
 Declare them `compileOnly` and add `MCIdentityRune` to your `plugin.yml` `depend` or
 `softdepend` list; the server provides the classes at runtime.
@@ -36,8 +36,8 @@ dependencies {
 ## Design guarantees
 
 * **Pure Java boundary.** Nothing in `api` imports a Bukkit or Folia type.
-* **Player-keyed.** Every method takes the player's own UUID: since MCIdentity
-  5.0.0 a player has one character and their runes belong to it.
+* **Player-keyed.** Every method takes the player's own UUID: a player has one
+  character and their runes belong to it.
 * **Async by default.** Anything touching storage returns a `CompletableFuture`.
   Never block on one from a game thread.
 * **Optional over null.** Absent data is `Optional.empty()` or an empty map.

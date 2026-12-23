@@ -10,7 +10,7 @@ source-paths:
   - api/
   - common/
   - bukkit/
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Module Isolation
@@ -22,7 +22,7 @@ Strict architectural constraint on module boundaries.
 * The `api` and `common` modules are **pure Java**. They must NEVER import a
   Bukkit, Paper, Spigot, or Folia type.
 * All Minecraft-specific logic — the GUI, listeners, and commands — is confined
-  to the `bukkit` and `platforms:engine` modules.
+  to the `bukkit` module. `platforms:engine` holds only resources.
 
 ## Why
 
@@ -33,8 +33,7 @@ Strict architectural constraint on module boundaries.
 ## Enforcement
 
 * If core logic seems to need a Minecraft type, invert the dependency: expose a
-  pure abstraction from `api` and implement it in `bukkit`. `ProfessionSource`
-  (implemented by `bukkit/identity/MCIdentityProfessionSource`) is the reference
-  example.
+  pure interface and implement it in `bukkit`. `RuneToolPort` in `tools`,
+  implemented by `BukkitRuneToolPort`, is the reference example.
 * Threading concerns belong to the `PlatformScheduler` abstraction, not to
   `common`.

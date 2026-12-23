@@ -45,41 +45,33 @@ public final class GetMyRunesTool extends PlayerRuneTool {
     }
 
     @Override
-    public String getParametersJsonSchema() {
-        return "{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}";
-    }
-
-    @Override
     public List<String> getCategories() {
         return List.of("rune", "player_info");
     }
 
     @Override
     CompletableFuture<String> executeFor(UUID playerUuid) {
-        return port.activeProfession(playerUuid).thenCompose(worn -> {
-            if (worn.isEmpty()) {
-                return CompletableFuture.completedFuture(
-                        "You are not wearing a profession right now, so there are no runes to show."
-                                + " Choose a profession with MCIdentity first.");
-            }
-            ActiveProfession active = worn.get();
-            if (active.isBaseProfession()) {
-                return CompletableFuture.completedFuture(
-                        "You wear the base '" + ActiveProfession.BASE_PROFESSION
-                                + "' profession, which cannot equip runes. Wear another profession to use runes.");
-            }
-            CompletableFuture<Map<Integer, String>> equipped = port.equippedRunes(active.playerUuid());
-            // A missing catalogue only costs the display names, not the answer.
-            CompletableFuture<Collection<Rune>> types = port.runeTypes()
-                    .exceptionally(error -> List.of());
-            return equipped.thenCombine(types, (slots, runes) -> format(active, slots, runes));
-        });
+        ActiveProfession worn = port.activeProfession(playerUuid).orElse(null);
+        if (worn == null) {
+            return CompletableFuture.completedFuture(
+                    "You are not wearing a profession right now, so there are no runes to show."
+                            + " Choose a profession with MCIdentity first.");
+        }
+        if (worn.isBaseProfession()) {
+            return CompletableFuture.completedFuture(
+                    "You wear the base '" + ActiveProfession.BASE_PROFESSION
+                            + "' profession, which cannot equip runes. Wear another profession to use runes.");
+        }
+        CompletableFuture<Map<Integer, String>> equipped = port.equippedRunes(playerUuid);
+        // A missing catalogue only costs the display names, not the answer.
+        CompletableFuture<Collection<Rune>> types = port.runeTypes().exceptionally(error -> List.of());
+        return equipped.thenCombine(types, (slots, runes) -> format(worn, slots, runes));
     }
 
     /**
      * Formats the slot table for the AI.
      *
-     * @param worn The worn profession.
+     * @param worn     The worn profession.
      * @param equipped Slot number to rune code.
      * @param runes    The registered rune types, used for display names.
      * @return The text sent back to the AI.

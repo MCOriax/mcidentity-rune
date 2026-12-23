@@ -1,47 +1,36 @@
 package io.github.mcoriax.mcidentityrune.bukkit.commands;
 
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
-import io.github.mcoriax.mcidentityrune.bukkit.permission.Permissions;
-import io.github.mcoriax.mcidentityrune.bukkit.util.Messages;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
-import org.bukkit.plugin.Plugin;
 
 import java.util.Map;
-import java.util.Objects;
+
+import static io.github.mcoriax.mcidentityrune.bukkit.util.Chat.CHAT;
 
 /**
  * Executor for {@code /rune}.
  *
- * <p>With no arguments it opens the rune menu for the player. The administrative subcommands register rune types and assign them
- * to that player's slots. This class only dispatches: each subcommand is its
- * own {@link RuneSubcommand}, and its node is checked here before it runs.</p>
+ * <p>With no arguments it opens the rune menu for the player. The administrative
+ * subcommands register rune types and assign them to that player's slots. This
+ * class only dispatches: each subcommand is its own {@link RuneSubcommand}, and
+ * its node is checked here before it runs.</p>
  */
 public final class MCIdentityRuneCommand implements CommandExecutor {
-
-    /**
-     * The parent node granting every administrative subcommand.
-     *
-     * <p>Kept for callers of the published {@code bukkit} module. The command no
-     * longer checks it directly: each subcommand checks its own node, and this
-     * parent grants all of them through {@code plugin.yml}.</p>
-     */
-    public static final String ADMIN_PERMISSION = Permissions.ADMIN;
 
     private final RuneSubcommand open;
     private final Map<String, RuneSubcommand> subcommands;
 
     /**
-     * @param plugin  The owning plugin.
-     * @param service The runtime facade.
+     * @param service   The runtime facade.
+     * @param scheduler The plugin's scheduler.
      */
-    public MCIdentityRuneCommand(Plugin plugin, MCIdentityRuneService service) {
-        Objects.requireNonNull(plugin, "plugin");
-        Objects.requireNonNull(service, "service");
-        RuneSlotChange slotChange = new RuneSlotChange(service);
-        this.open = new OpenRuneSubcommand(plugin, service);
+    public MCIdentityRuneCommand(MCIdentityRuneService service, PlatformScheduler scheduler) {
+        RuneSlotChange slotChange = new RuneSlotChange(service, scheduler);
+        this.open = new OpenRuneSubcommand(service, scheduler);
         this.subcommands = Map.of(
                 "list", new ListRuneSubcommand(service),
                 "register", new RegisterRuneSubcommand(service),
@@ -58,7 +47,7 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
         }
         // A refused check ends the command: the handler is never reached without its node.
         if (!sender.hasPermission(subcommand.permission())) {
-            Messages.error(sender, "You do not have permission to do that.");
+            CHAT.error(sender, "You do not have permission to do that.");
             return true;
         }
         subcommand.execute(sender, args);
@@ -70,7 +59,7 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
      * @param sender The recipient.
      */
     private static void sendHelp(CommandSender sender) {
-        Messages.info(sender, "Runes belong to you, whichever profession you wear.");
+        CHAT.info(sender, "Runes belong to you, whichever profession you wear.");
         sender.sendMessage(ChatColor.GRAY + "  /rune"
                 + ChatColor.DARK_GRAY + " — open the rune menu");
         sender.sendMessage(ChatColor.GRAY + "  /rune list"

@@ -32,9 +32,9 @@ public interface RuneToolPort {
      * swaps, or MCIdentity could not be read.</p>
      *
      * @param playerUuid The player UUID.
-     * @return A future containing the worn profession, or empty when there is none.
+     * @return The worn profession, or empty when there is none.
      */
-    CompletableFuture<Optional<ActiveProfession>> activeProfession(UUID playerUuid);
+    Optional<ActiveProfession> activeProfession(UUID playerUuid);
 
     /**
      * Reads the runes a player holds.

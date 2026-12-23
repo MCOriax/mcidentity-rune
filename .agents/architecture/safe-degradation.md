@@ -10,7 +10,7 @@ related:
 source-paths:
   - common/
   - bukkit/
-updated: 2026-12-05
+updated: 2026-12-23
 ---
 
 # Safe Degradation
@@ -38,5 +38,6 @@ correct; another player's data is not.
 
 ## Startup
 
-A missing MCIdentity disables this plugin with a severe log message. Running
-without it would mean runes attached to nothing.
+The server does not load this plugin without MCLibs or MCIdentity. An MCIdentity
+older than 6.0.0, an unknown `database.type` and a `central_server.url` that is not
+http or https each disable it with a severe log message.

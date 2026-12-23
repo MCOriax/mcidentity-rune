@@ -10,7 +10,7 @@ related:
 source-paths:
   - api/
   - common/
-updated: 2026-12-05
+updated: 2026-12-23
 ---
 
 # Storage Abstraction
@@ -34,6 +34,8 @@ never changes a caller.
 * Reads resolve to a neutral fallback on failure — an empty map, an empty
   optional — and log. Writes complete after logging. Only schema initialization
   fails loudly, because a server with no schema cannot work.
+* `DatabaseWorker` and `CentralStorageClient` from the core own the threads, the
+  fallbacks and the wait on shutdown; a backend holds only its queries.
 * Never leak a JDBC or Mongo type out of the storage package.
 * Adding a column means updating every backend in the same change, including
   MongoDB's document shape.

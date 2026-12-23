@@ -35,4 +35,4 @@ updated: 2026-12-23
 
 ## Last Change
 
-- [[2026-12-23-skills-repository-name|Skills Repository Name]]
+- [[2026-12-23-package-info|Package Descriptions]]

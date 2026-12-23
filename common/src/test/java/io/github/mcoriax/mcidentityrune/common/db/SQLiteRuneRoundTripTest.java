@@ -83,6 +83,27 @@ class SQLiteRuneRoundTripTest {
     }
 
     @Test
+    @DisplayName("Equipping fills an empty slot once and replaces nothing")
+    void testEquipRuneFillsAnEmptySlotOnly() {
+        database.createRune("ember", "Ember", null).join();
+        database.createRune("frost", "Frost", null).join();
+
+        assertTrue(database.equipRune(PLAYER, 1, "ember").join());
+        assertFalse(database.equipRune(PLAYER, 1, "frost").join(), "the slot is filled");
+        assertFalse(database.equipRune(PLAYER, 2, "ember").join(), "the rune is held in slot 1");
+        assertTrue(database.equipRune(OTHER_PLAYER, 1, "ember").join());
+
+        assertEquals(Map.of(1, "ember"), database.getEquippedRunes(PLAYER).join());
+    }
+
+    @Test
+    @DisplayName("Equipping a rune nobody registered stores nothing and says so")
+    void testEquipRuneRefusesAnUnknownCode() {
+        assertFalse(database.equipRune(PLAYER, 1, "unknown").join());
+        assertTrue(database.getEquippedRunes(PLAYER).join().isEmpty());
+    }
+
+    @Test
     @DisplayName("Clearing a slot leaves the other slots untouched")
     void testClearSlotIsolated() {
         database.createRune("ember", "Ember", null).join();

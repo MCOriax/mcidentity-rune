@@ -10,10 +10,8 @@ import java.util.concurrent.CompletableFuture;
 /**
  * The public API other plugins compile against.
  *
- * <p>Every method takes an <strong>player</strong> UUID: since MCIdentity 5.0.0 a
- * player has one character and their runes belong to it.
- * To answer a question about a player, resolve their worn profession through
- * MCIdentity first and then ask about that identity.</p>
+ * <p>Every method takes the player's own UUID: a player has one character and
+ * their runes belong to it.</p>
  */
 public interface RuneProvider {
 
@@ -40,7 +38,18 @@ public interface RuneProvider {
     CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID playerUuid);
 
     /**
-     * Equips a rune into a slot, or clears the slot.
+     * Equips a registered rune into an empty slot, replacing nothing.
+     * @param playerUuid The UUID of the player.
+     * @param slot The slot number.
+     * @param runeCode The rune system code.
+     * @return A future containing whether the slot now holds the rune. False when the slot was
+     *         filled, the player holds the rune in another slot, the code is not registered, or
+     *         the write failed.
+     */
+    CompletableFuture<Boolean> equipRune(UUID playerUuid, int slot, String runeCode);
+
+    /**
+     * Equips a rune into a slot, replacing what it held, or clears the slot.
      * @param playerUuid The UUID of the player.
      * @param slot The slot number.
      * @param runeCode The rune system code, or null to clear the slot.

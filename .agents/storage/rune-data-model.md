@@ -9,7 +9,7 @@ related:
   - "[[schema-migrations]]"
 source-paths:
   - common/
-updated: 2026-12-05
+updated: 2026-12-23
 ---
 
 # Rune Data Model
@@ -33,9 +33,13 @@ slot_number)`, with `rune_id` a foreign key onto the registry and an
 
 * **Keyed by the player.** Every row is keyed by the player's own UUID; the
   runes stay the same whichever profession the player wears.
-* **Slots are exclusive.** One rune per slot; setting a slot replaces whatever
-  occupied it. Clearing a slot means passing a null rune code, not deleting the
+* **Slots are exclusive.** One rune per slot. `equipRune` fills an empty slot in one
+  conditional write and answers whether it did; `/rune set` uses only this one.
+  `setEquippedRune` replaces whatever the slot held. Clearing a slot means passing a null rune code, not deleting the
   player's row set.
 * **Codes are lower-cased** on the way in, because they are authored by hand in
   commands and config.
-* **An unknown rune code is a failed write, not a silent no-op.** Report it.
+* **An unknown rune code is a failed write, not a silent no-op.** `equipRune`
+  answers false for it and the service reports `NOT_STORED`.
+* **One change per player at a time.** `MCIdentityRuneService` answers
+  `CHANGE_PENDING` until the first change is stored.

@@ -41,13 +41,14 @@ All commands live under `/rune`.
 
 ## `/rune set` fills, it does not swap
 
-An assignment is permanent, so `/rune set` refuses two cases rather than writing
-over them:
+An assignment is permanent, so `/rune set` refuses rather than writing over a rune:
 
 | Case | Message |
 |---|---|
 | The slot already holds a rune | Rune slot N already holds a rune. An assignment is permanent, so clear the slot before setting it. |
 | You already hold that rune elsewhere | You already hold `<code>` in another slot. A rune is held in one slot or none. |
+| Your previous set or clear is not stored yet | Your last rune change is still being saved. Try again in a moment. |
+| The code is not registered, or the database did not answer | `<code>` was not equipped. Check that /rune list shows it, then try again. |
 
 Moving a rune is therefore deliberate: `/rune clear <slot>` first, then
 `/rune set`. See [runes.md](../information/runes.md) for the rules themselves.

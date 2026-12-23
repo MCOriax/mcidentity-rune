@@ -62,6 +62,12 @@ public class MCIdentityRuneProvider implements RuneProvider {
 
     /** {@inheritDoc} */
     @Override
+    public CompletableFuture<Boolean> equipRune(UUID playerUuid, int slot, String runeCode) {
+        return database.equipRune(playerUuid, slot, lower(runeCode));
+    }
+
+    /** {@inheritDoc} */
+    @Override
     public CompletableFuture<Void> setEquippedRune(UUID playerUuid, int slot, String runeCode) {
         return database.setEquippedRune(playerUuid, slot, lower(runeCode));
     }

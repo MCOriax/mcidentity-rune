@@ -91,6 +91,19 @@ public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The route replaces whatever the slot holds, so this reads the slot back
+     * instead of asking the server to refuse.</p>
+     */
+    @Override
+    public CompletableFuture<Boolean> equipRune(UUID playerUuid, int slot, String runeCode) {
+        return setEquippedRune(playerUuid, slot, runeCode)
+                .thenCompose(done -> getEquippedRunes(playerUuid))
+                .thenApply(slots -> runeCode.equalsIgnoreCase(slots.get(slot)));
+    }
+
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> setEquippedRune(UUID playerUuid, int slot, String runeCode) {

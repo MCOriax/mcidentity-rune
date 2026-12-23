@@ -21,14 +21,16 @@ type exists, so a player can later be assigned it.
   not silently replaced.
 * A player holds a given rune **once**. Equipping a rune they already hold in
   another slot is refused.
+* A player has one rune change at a time. A second one is refused until the first
+  is stored.
 * Clearing a slot removes just that assignment; the player's other slots are
   untouched. Clearing is the only way a slot is ever emptied, and it is
   administrative — it exists to correct a bad row, not to swap runes around.
 * Slot numbers are stable — a rune stays where it was put until an administrator
   clears it.
 
-Both refusals are decided in `MCIdentityRuneService`, before the change event is
-fired, so a listener is never told about a write that a rule already refused.
+The filled slot and the held rune are checked in `MCIdentityRuneService`, before
+the change event is fired, so a listener is never told about a write that a rule already refused.
 
 ### Codes are compared normalised
 

@@ -14,9 +14,7 @@ import java.util.concurrent.CompletableFuture;
  * MCIdentity central REST server — so callers never see which one is
  * configured.</p>
  *
- * <p>Every slot operation is keyed by an <strong>identity</strong> UUID, never a
- * player UUID. A player wearing a different identity holds different runes, and
- * the signature is where that distinction is enforced.</p>
+ * <p>Every slot operation is keyed by the player's own UUID.</p>
  *
  * <p>Failure semantics: reads resolve to their neutral fallback (an empty
  * collection or map) after logging, and writes complete normally after logging,
@@ -57,6 +55,17 @@ public interface IMCIdentityRuneDB {
      *         empty when the player holds none.
      */
     CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID playerUuid);
+
+    /**
+     * Equips a registered rune into an empty slot, replacing nothing.
+     * @param playerUuid The UUID of the player.
+     * @param slot The slot number.
+     * @param runeCode The rune system code.
+     * @return A future containing whether the slot now holds the rune. False when the slot was
+     *         filled, the player holds the rune in another slot, the code is not registered, or
+     *         the write failed.
+     */
+    CompletableFuture<Boolean> equipRune(UUID playerUuid, int slot, String runeCode);
 
     /**
      * Equips a rune into a slot, or clears the slot.

@@ -133,6 +133,20 @@ class MCIdentityRuneCentralServerTest {
     }
 
     /**
+     * Equipping reports what the server stored, read back after the write.
+     */
+    @Test
+    void equipRuneReportsWhatTheServerStored() {
+        UUID playerUuid = UUID.randomUUID();
+
+        // The stub always answers frost in slot 1.
+        assertEquals(true, client.equipRune(playerUuid, 1, "frost").join());
+        assertEquals(false, client.equipRune(playerUuid, 2, "ember").join());
+
+        assertEquals(2, requests.stream().filter(r -> r.method().equals("PUT")).count());
+    }
+
+    /**
      * The schema check is the health probe.
      * @throws Exception On a transport failure.
      */

@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Logger;
 
 /**
@@ -161,6 +162,23 @@ public class MongoDB implements IMCIdentityRuneDB {
             }
             return slots;
         });
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<Boolean> equipRune(UUID playerUuid, int slot, String runeCode) {
+        AtomicBoolean equipped = new AtomicBoolean();
+        return worker.write(() -> {
+            if (database.getCollection(RUNES).find(Filters.eq(SYSTEM_CODE, runeCode)).first() == null) {
+                return;
+            }
+            String field = SLOTS_FIELD + "." + slot;
+            // A filled slot does not match, and the upsert then fails on the player's existing _id.
+            database.getCollection(EQUIPPED).updateOne(
+                    Filters.and(Filters.eq("_id", playerUuid.toString()), Filters.exists(field, false)),
+                    Updates.set(field, runeCode), new UpdateOptions().upsert(true));
+            equipped.set(true);
+        }).thenApply(done -> equipped.get());
     }
 
     /** {@inheritDoc} */

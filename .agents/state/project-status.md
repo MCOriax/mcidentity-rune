@@ -35,4 +35,4 @@ updated: 2026-12-23
 
 ## Last Change
 
-- [[2026-12-22-optimize-plugin|Optimize Plugin]]
+- [[2026-12-23-skills-repository-name|Skills Repository Name]]

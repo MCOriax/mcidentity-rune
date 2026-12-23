@@ -32,7 +32,7 @@ stores its own data against the player's own UUID.
 
 ## Storage ownership
 
-Unlike the [skill add-on](https://github.com/MCOriax/mcidentity-skill), which
+Unlike the [skill add-on](https://github.com/MCOriax/mcidentity-skills), which
 stores everything on the item, runes are **equipped state on a player** and
 must survive a relog. This plugin therefore owns its own storage, selected with
 `database.type` in `config.yml`:

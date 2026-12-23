@@ -15,7 +15,8 @@ See [`environment.md`](../environments/env.md) for the settings each one takes.
 
 ## Schema
 
-Created automatically on first start, and re-run harmlessly on every start.
+Created automatically on first start, and re-run harmlessly on every start. When the
+database cannot be reached at start, the plugin tries again until it can.
 
 | Table | Contents |
 |---|---|
@@ -34,6 +35,11 @@ as an opaque key is what lets the two plugins upgrade independently.
 
 Uninstalling this plugin means dropping only its own tables; core profession data
 is untouched.
+
+## Stopping the server
+
+The plugin waits up to ten seconds for writes that are still queued, so the last
+changes before a stop are stored.
 
 ## Drivers
 
@@ -58,12 +64,3 @@ item later.
 
 The column is `TEXT` (`LONGTEXT` on MySQL) because a serialised `ItemStack` runs
 to kilobytes.
-
-### Upgrading
-
-The column is added by an `ALTER TABLE` that runs on every start.
-`CREATE TABLE IF NOT EXISTS` leaves an existing table alone, so a server that
-registered runes on an earlier build would otherwise keep a table with no `item`
-column and every read would fail. Running the ALTER unconditionally and ignoring
-the duplicate-column error is the idempotent way to add it without tracking a
-migration version. Existing rows get a null template.

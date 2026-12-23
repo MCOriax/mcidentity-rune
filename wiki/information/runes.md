@@ -1,7 +1,7 @@
 # Runes
 
-A **rune** is a permanent slot assignment on a player. It is not an item. Since
-MCIdentity 5.0.0 a player has one character, keyed by their own UUID, so their
+A **rune** is a permanent slot assignment on a player. It is not an item. A
+player has one character, keyed by their own UUID, so their
 runes stay the same whichever profession they wear.
 
 ## The two halves

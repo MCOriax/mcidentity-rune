@@ -40,19 +40,19 @@ or register anything; that stays with the `/rune` commands in
 ## How it is wired
 
 * The tools live in the pure Java `tools` module and are shaded into the
-  universal jar. They are bound to MCAgents by reflection through MCAgents' own
-  classloader, so this plugin does not compile against MCAgents.
+  universal jar. They implement the tool contract of the MCLibs plugin, which
+  MCAgents 7.0.0 or newer runs, so this plugin does not compile against MCAgents.
 * `MCAgents` is listed under `softdepend` in `plugin.yml`, so it enables first.
   Registration happens once, at the end of this plugin's enable.
-* If the installed MCAgents does not expose the expected API, the plugin logs a
-  single warning and carries on without the tools.
+* An MCAgents older than 7.0.0 does not offer that contract. The plugin then logs
+  the same line as without MCAgents and carries on without the tools.
 
 ## Permissions
 
-Every tool has a permission node. MCAgents 6.9.0 and later only offer a player the
+Every tool has a permission node. MCAgents only offers a player the
 tools they are OP for or hold the node of, so nobody spends tokens on a tool they cannot
-use, and they check the node again when the tool runs. The server caller is never
-restricted. Older MCAgents versions ignore the nodes.
+use, and checks the node again when the tool runs. The server caller is never
+restricted.
 
 | Tool | Node | Default |
 |---|---|---|

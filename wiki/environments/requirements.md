@@ -37,5 +37,5 @@ the core can focus purely on professions and stats.
 
 * Professions, stats, EXP, and the worn profession — all owned by the
   core MCIdentity plugin.
-* Skills — owned by the separate MCIdentitySkill add-on, which stores its data on
+* Skills — owned by the separate MCIdentitySkills add-on, which stores its data on
   the item rather than in a database.

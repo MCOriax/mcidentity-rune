@@ -3,16 +3,16 @@
 ## Module layout
 
 The build is a Gradle multi project. Pure Java modules never import a platform
-type; server code lives in `bukkit` and `platforms:engine`. All
+type; server code lives in `bukkit`. All
 packages sit under `io.github.mcoriax.mcidentityrune`.
 
 | Module | Role |
 |---|---|
 | `api` | Pure Java contracts: the rune model and the persistence interface. |
 | `common` | Pure Java logic and the storage backends. |
-| `bukkit` | Shared Bukkit core: the Rune GUI, listeners, commands, and the scheduler registry. |
-| `tools` | Pure Java MCAgents AI tools, bound to the optional MCAgents plugin by reflection. See [`agent-tools.md`](../reference/agent-tools.md). |
-| `platforms:engine` | Entry point, `plugin.yml` and `config.yml`; detects the server at enable time and holds the Folia scheduler. The only distributed jar. |
+| `bukkit` | The plugin on every server: `MCIdentityRunePlugin`, the Rune GUI, listeners, and commands. |
+| `tools` | Pure Java MCAgents AI tools, run by the optional MCAgents plugin. See [`agent-tools.md`](../reference/agent-tools.md). |
+| `platforms:engine` | `plugin.yml` and `config.yml`, no Java. The only distributed jar. |
 
 ## Storage architecture
 
@@ -38,7 +38,7 @@ across SQLite, MySQL, PostgreSQL, MongoDB, and the central REST server.
 
 ## Player scoping
 
-Every row is keyed by the player's own UUID. Since MCIdentity 5.0.0 a player has
+Every row is keyed by the player's own UUID. A player has
 one character and wears one profession at a time, so their runes stay the same
 whichever profession they wear. The worn profession only decides whether runes
 can be used: the base `player` profession has no rune slots.
@@ -51,16 +51,19 @@ can be used: the base `player` profession has no rune slots.
    stats                                                     the player UUID
 ```
 
-MCIdentity is a **hard dependency**, verified at enable time. From it this plugin
-reads exactly one thing: the player's worn profession, through
-`MCIdentityProvider#getActiveProfession(UUID)`. It never reads or writes a
-core table.
+MCIdentity is a **hard dependency**, verified at enable time. From its data this
+plugin reads exactly one thing: the player's worn profession. It never reads or
+writes a core table. It also uses the storage helpers MCIdentity publishes for its
+add-ons: the database worker, the central server client, and the start-up that
+retries until the database answers.
+
+MCLibs is the second **hard dependency**. It supplies the scheduler, the contract
+the AI tools implement, and chat messages.
 
 ## Threading
 
 `bukkit` targets the plain spigot-api and schedules through the
-`PlatformScheduler` abstraction, which the core plugin supplies. Spigot and Paper
-share the core's classic Bukkit scheduler; Folia uses a region-aware
-implementation from this plugin. Database work runs on the
-plugin's own executor and hops back onto the owning thread before touching a
+`PlatformScheduler` of MCLibs, which uses the region schedulers on Folia and the
+classic Bukkit scheduler elsewhere. Database work runs on the
+plugin's own threads and hops back onto the owning thread before touching a
 player.

@@ -3,8 +3,8 @@
 ## Build and release environment variables
 
 ```text
-# Credentials for the GitHub Maven registry. The build reads the core plugin's
-# libraries from it, and the publish task writes the api, common, and bukkit jars.
+# Credentials for the GitHub Maven registry. The build reads the MCIdentity
+# and MCLibs libraries from it, and the publish task writes the api, common, and bukkit jars.
 GITHUB_ACTOR=your_github_username
 GITHUB_TOKEN=your_github_token
 ```
@@ -76,26 +76,20 @@ agents:
 ```
 
 The nine modality keys (`text`, `image`, `video`, `speech`, `decisions`, `embeddings`,
-`rerank`, `transcription`, `audio`) ship as `global`. Each is read on its own:
-`global` resolves the same key from MCAgents (6.3.0 or later; an older MCAgents
-resolves only the text model), and any other value is an OpenRouter model id. An
-`agents.model` left over from an older `config.yml` is read as the text model.
+`rerank`, `transcription`, `audio`) and `token` ship as `global`. Each is read on its own:
 
-- **`global`** (the shipped value of both) means "whatever MCAgents is configured
-  with". The value is read at runtime from `agents.model` / `agents.token` in
-  `plugins/MCAgents/config.yml`, through the public `getAgentsModel()` and
-  `getAgentsToken()` getters MCAgents 6.2.0 added on its plugin class, so the whole
-  server shares one model and key and a change in MCAgents applies without touching
-  this file.
+- **`global`** means "whatever MCAgents is configured with", so the whole server shares
+  one model and key, and a change in MCAgents applies without touching this file. It
+  needs MCAgents 7.0.0 or newer; without it a `global` value is blank.
 - **Any other value** is used as written: an OpenRouter model id such as
-  `openrouter/free` for `model` (lower-cased on read), or an OpenRouter API key for
-  `token`. Use this to run MCIdentityRune on its own model or key while the rest of the
-  server shares MCAgents'.
-- **Fallback.** A missing or blank value counts as `global`. An MCAgents older than
-  6.2.0 is asked through its provider's `getDefaultModel()` / `getServerApiKey()`,
-  which hold the same values. Without MCAgents a `global` value resolves blank.
+  `openrouter/free`, or an OpenRouter API key for `token`. Use this to run
+  MCIdentityRune on its own model or key.
+- A missing or blank value counts as `global`.
 
-Other plugins read the resolved pair from `AbstractMCIdentityRunePlugin#getAgentsModel()` and
+`agents.model` in a `config.yml` from before 0.4.0 is not read. Move its value to
+`agents.text`.
+
+Other plugins read the resolved pair from `MCIdentityRunePlugin#getAgentsModel()` and
 `#getAgentsToken()`; `#getAgentsSettings()` returns the block as configured. On enable
 the plugin logs `AI agent model: global (MCAgents)` or the explicit model. The key is
 never logged.

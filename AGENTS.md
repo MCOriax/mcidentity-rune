@@ -30,6 +30,7 @@ updated: 2026-12-05
 | `tools/` | MCAgents AI tools. Bundled, not published. |
 | `platforms/engine/` | `plugin.yml`, `config.yml` and the only distributed jar. No Java. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
+| `skills/` | Published skills for developers of other plugins, one job per folder. |
 | `wiki/` | Human documentation and release logs. |
 
 ## Key Boundaries
@@ -84,6 +85,9 @@ updated: 2026-12-05
 
 ## Skills
 
+For changing this repository:
+
+- [Add a Provider Function](.agents/skills/add-provider-function/SKILL.md): add one function to the API
 - [Build and Test MCIdentityRune](.agents/skills/build-and-test/SKILL.md): build, test, jar
 - [Implement a Feature](.agents/skills/feature-implementation-steps/SKILL.md): layer by layer
 - [Add a Rune Field](.agents/skills/add-rune-field/SKILL.md): extend the tables
@@ -91,6 +95,15 @@ updated: 2026-12-05
 - [Check Folia Compatibility](.agents/skills/folia-compatibility-check/SKILL.md): review a diff
 - [Publish a Release](.agents/skills/publish-release/SKILL.md): release branch and publishing
 - [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
+
+For using the plugin from another one (published, public contract only):
+
+- [mcidentityrune-register-rune](skills/mcidentityrune-register-rune/SKILL.md): register rune types
+- [mcidentityrune-read-runes](skills/mcidentityrune-read-runes/SKILL.md): read the equipped runes
+- [mcidentityrune-equip-rune](skills/mcidentityrune-equip-rune/SKILL.md): fill an empty slot
+- [mcidentityrune-set-slot](skills/mcidentityrune-set-slot/SKILL.md): replace or clear a slot
+- [mcidentityrune-guard-rune-change](skills/mcidentityrune-guard-rune-change/SKILL.md): refuse a change made by command
+- [mcidentityrune-apply-rune-effects](skills/mcidentityrune-apply-rune-effects/SKILL.md): give runes an effect
 
 ## State and History
 

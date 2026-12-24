@@ -18,4 +18,7 @@ status: completed
 - Found, not changed: `equipRune` on MongoDB allows a rune in two slots, and on the central
   server replaces a filled slot. See [[known-issues]].
 
+- Added root `skills/` for other plugins and `add-provider-function`; repository skills now
+  stand alone.
+
 See [[0006-one-api-file]].

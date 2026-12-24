@@ -4,7 +4,7 @@ description: How the agent docs of mcidentity-rune are organized and how to keep
 metadata:
   tags: agents/skill area/agent-docs
   related: "project-status open-work history-index"
-  updated: "2026-12-14"
+  updated: "2026-12-24"
 ---
 
 # Maintain Agent Docs
@@ -18,6 +18,9 @@ Keeps `AGENTS.md` and `.agents/**` accurate whenever this repository changes.
 
 ## Prerequisites
 
+- `skills/{skill-id}/SKILL.md` at the root is for developers of other plugins and is published on the website: public contract only.
+- Every skill, in both places, stands alone: an agent follows it with only that file. Links are optional extras.
+- When a provider function or `MCIdentityRuneSetEvent` changes, the `skills/` file that shows it changes in the same commit.
 - Audience: `AGENTS.md` and everything under `.agents/` are written for AI agents. Human documentation stays in `README.md` and `wiki/`; the placement table is [[wiki-sync-rules]]. Do not copy it into `.agents/`.
 - Scope: these docs cover only `mcidentity-rune`. The MCIdentity core and MCAgents integrations are documented at contract level in [[mcidentity-integration]] and [[hard-dependencies]], with no links into another repository.
 

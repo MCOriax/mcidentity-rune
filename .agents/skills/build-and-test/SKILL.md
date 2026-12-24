@@ -3,50 +3,32 @@ name: build-and-test
 description: Build every module, run the tests and build the universal jar with the committed Gradle wrapper. Use before reporting any code change complete.
 metadata:
   tags: agents/skill area/build
-  related: "gradle-multi-project-rules engine-jar-export ci-pipeline"
-  updated: "2026-12-23"
+  related: "gradle-multi-project-rules engine-jar-export"
+  updated: "2026-12-24"
 ---
 
 # Build and Test MCIdentityRune
 
-Compiles all five modules, runs the JUnit 5 suites and produces the engine jar.
+Compiles the five modules (`api`, `common`, `tools`, `bukkit`, `platforms:engine`), runs the JUnit suites and produces the engine jar.
 
 ## When to Use
 
 - After any change under `api/`, `common/`, `tools/`, `bukkit/` or `platforms/`.
-- Before opening a pull request that changes code.
 
 ## Prerequisites
 
-- The committed wrapper `./gradlew`; never a system `gradle`.
-- `GITHUB_ACTOR` and `GITHUB_TOKEN` exported, because the build resolves the MCIdentity and MCLibs artifacts from GitHub Packages ([[gradle-multi-project-rules]]).
+- The committed wrapper `./gradlew`, never a system `gradle`.
+- `GITHUB_ACTOR` and `GITHUB_TOKEN` exported, with `read:packages`.
 
 ## Steps
 
-1. Build and test everything. The engine `shadowJar` runs as part of `build`.
+1. Build and test everything, including the engine `shadowJar`.
    ```bash
    ./gradlew build
    ```
-2. For data-layer tests only:
-   ```bash
-   ./gradlew :common:test
-   ```
-3. To build only the universal jar:
-   ```bash
-   ./gradlew :platforms:engine:shadowJar
-   ```
+2. No workflow builds a pull request, so this local run is the gate.
+3. The released jar is in `platforms/engine/build/libs/`. It holds one `plugin.yml` and no server, MCLibs, MCIdentity or database driver classes.
 
 ## Verification
 
-- `./gradlew build` ends with `BUILD SUCCESSFUL`.
-- The jar checks in [[engine-jar-export]] hold.
-- The suites that run are listed in [[repository-map]].
-
-## Troubleshooting
-
-> [!failure] Dependency resolution returns 401 or 403
-> `GITHUB_ACTOR` or `GITHUB_TOKEN` is missing, or the token lacks `read:packages`. Export both and rerun.
-
-## Related
-
-- [[ci-pipeline|Verification Gates]]
+- `BUILD SUCCESSFUL`. A 401 or 403 while resolving means the credentials are missing or too weak.

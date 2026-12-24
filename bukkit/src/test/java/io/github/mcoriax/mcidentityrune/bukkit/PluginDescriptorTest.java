@@ -10,7 +10,6 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /** Checks the plugin resources, which live in another module, against the code they name. */
 class PluginDescriptorTest {
@@ -44,10 +43,5 @@ class PluginDescriptorTest {
                         Permissions.ROOT + ".tool.get_my_runes",
                         Permissions.ROOT + ".tool.list_rune_types"),
                 plugin.getConfigurationSection("permissions").getKeys(false));
-    }
-
-    @Test
-    void thePluginShipsDisabled() {
-        assertFalse(resource("config.yml").getBoolean("enable", true));
     }
 }

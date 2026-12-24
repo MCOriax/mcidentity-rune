@@ -141,7 +141,7 @@ getServer().getPluginManager().registerEvents(new RuneEffects(this), this);
 
    - `CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID playerUuid)` on `MCIdentityRuneProvider`, loaded
      from Bukkit's services manager: slot number (1 to 10, 10 is the ultimate) to rune code in lower case. The provider
-     is `null` while MCIdentityRune is disabled (`enable: false` is its default).
+     is `null` while MCIdentityRune is disabled.
    - No runes, or storage failing, gives an empty map.
    - The future completes on a storage thread, so the example goes back through `runForEntity`.
    - Runes stay equipped whichever profession the player wears. MCIdentityRune's own commands refuse the base

@@ -11,7 +11,7 @@ updated: 2026-12-24
 > [!info] Audience
 > This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
-`mcidentity-rune` builds MCIdentityRune, an add-on to the MCIdentity core plugin that gives players permanent rune slots on SpigotMC, PaperMC and Folia from one universal jar. It owns two tables, `identity_runes` and `identity_equipped_runes`, and reads only the worn profession from the core. The plugin ships disabled (`enable: false` in `config.yml`).
+`mcidentity-rune` builds MCIdentityRune, an add-on to the MCIdentity core plugin that gives players permanent rune slots on SpigotMC, PaperMC and Folia from one universal jar. It owns two tables, `identity_runes` and `identity_equipped_runes`, and reads only the worn profession from the core.
 
 ## Tech Stack
 

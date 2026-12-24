@@ -5,21 +5,21 @@ tags:
   - agents/domain
   - area/build
 related:
-  - "[[engine-jar-export]]"
+  - "[[server-jar-export]]"
 source-paths:
   - build.gradle
   - settings.gradle
   - gradle.properties
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Gradle Multi-Project Rules
 
 The root `build.gradle` applies the `io.github.mcengine.build-logic` convention
 plugin from the Gradle Plugin Portal. With `pluginName` set it supplies the group,
-version, Java toolchain, server APIs, JUnit, the dependencies between `bukkit`,
-`engine` and the other modules, publishing, `plugin.yml` expansion and the shaded
-jar. A module `build.gradle` holds only what differs, and `api` and `platforms/engine` need none.
+version, Java toolchain, server APIs, JUnit, the dependencies between `bukkit`
+and the other modules, publishing, `plugin.yml` expansion and the shaded
+jar. A module `build.gradle` holds only what differs, and `api` needs none.
 
 ## Scoping
 
@@ -37,7 +37,7 @@ jar. A module `build.gradle` holds only what differs, and `api` and `platforms/e
 
 ## Shading
 
-* Only `platforms:engine` produces a distributable artifact ([[engine-jar-export]]).
+* Only `bukkit` produces a distributable artifact ([[server-jar-export]]).
 
 ## Versions
 

@@ -19,7 +19,7 @@ class PluginDescriptorTest {
         YamlConfiguration yaml = new YamlConfiguration();
         // A permission node contains dots, the default path separator.
         yaml.options().pathSeparator('/');
-        assertDoesNotThrow(() -> yaml.load(new File("../platforms/engine/src/main/resources", name)));
+        assertDoesNotThrow(() -> yaml.load(new File("src/main/resources", name)));
         return yaml;
     }
 

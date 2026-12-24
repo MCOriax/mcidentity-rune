@@ -24,7 +24,7 @@ whichever profession the player wears.
 
 ```bash
 ./gradlew build                            # compile every module and run tests
-./gradlew :platforms:engine:shadowJar      # build the universal shaded jar
+./gradlew :bukkit:shadowJar      # build the universal shaded jar
 ```
 
 Drop the resulting jar into `plugins/` alongside MCLibs and MCIdentity 7.0.0 or newer, set `enable: true` and restart. The

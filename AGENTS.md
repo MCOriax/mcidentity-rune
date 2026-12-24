@@ -3,7 +3,7 @@ name: Agent Entry File
 description: Entry point for AI agents working in mcidentity-rune. Summarizes the repository and links to detailed docs, skills, current state, and history.
 tags:
   - agents/entry
-updated: 2026-12-05
+updated: 2026-12-24
 ---
 
 # Agent Entry File
@@ -16,7 +16,7 @@ updated: 2026-12-05
 ## Tech Stack
 
 - Java 25 toolchain, Gradle multi-project with the committed wrapper (`gradlew`, `settings.gradle`)
-- Shared build logic from the `io.github.mcengine.build-logic` 0.4.1 plugin (`build.gradle`), which also builds the shaded jar
+- Shared build logic from the `io.github.mcengine.build-logic` 0.5.0 plugin (`build.gradle`), which also builds the shaded jar
 - Storage: SQLite (default), MySQL, PostgreSQL, MongoDB and the central server
 - Version 0.11.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
 
@@ -26,9 +26,8 @@ updated: 2026-12-05
 |------|---------|
 | `api/` | Pure Java contracts: `IMCIdentityRuneDB`, `Rune`. Published. |
 | `common/` | `MCIdentityRuneProvider` (the one API file), storage backends and `MCIdentityRuneManager`. Published. |
-| `bukkit/` | The plugin on every server: plugin class, runtime service, commands, rune menu, tool registration. Published. |
+| `bukkit/` | The plugin on every server: plugin class, runtime service, commands, rune menu, tool registration. Published. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
 | `tools/` | MCAgents AI tools. Bundled, not published. |
-| `platforms/engine/` | `plugin.yml`, `config.yml` and the only distributed jar. No Java. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `skills/` | Published skills for developers of other plugins, one job per folder. |
 | `wiki/` | Human documentation and release logs. |
@@ -78,7 +77,7 @@ updated: 2026-12-05
 
 - [Gradle Multi-Project Rules](.agents/build/gradle-multi-project-rules.md): scoping and shading
 - [Java 25 Toolchain](.agents/build/java-25-toolchain.md): language level
-- [Engine Jar Export](.agents/build/engine-jar-export.md): the distributed jar
+- [Server Jar Export](.agents/build/server-jar-export.md): the distributed jar
 - [CI Pipeline](.agents/ci/ci-pipeline.md): workflows and local checks
 - [Secret Management](.agents/security/secret-management.md): credentials
 - [Wiki Sync Rules](.agents/wiki/wiki-sync-rules.md): which wiki page to update

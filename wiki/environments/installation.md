@@ -37,7 +37,7 @@ The server refuses to load the plugin and names the missing one in its log.
 ```
 
 The Gradle toolchain downloads its own JDK 25, so no local Java 25 install is
-needed. The universal jar is `platforms/engine/build/libs/MCIdentityRune-<version>.jar`.
+needed. The universal jar is `build/libs/MCIdentityRune-<version>.jar`.
 
 The build compiles against the published MCIdentity and MCLibs libraries from GitHub
 Packages, which needs `GITHUB_ACTOR` and `GITHUB_TOKEN` in the environment (a token

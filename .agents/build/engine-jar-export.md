@@ -22,5 +22,5 @@ attaches the same jar to the GitHub release.
 
 * The jar holds one `plugin.yml` and one `config.yml`, both from `platforms/engine`.
 * No Bukkit, Folia, MCLibs, MCIdentity or database driver class is inside it.
-* `depend` still names MCLibs and MCIdentity, and `libraries` still lists the drivers
-  downloaded at runtime.
+* `depend` still names MCLibs and MCIdentity, and there is no `libraries` block: MCLibs
+  provides the drivers.

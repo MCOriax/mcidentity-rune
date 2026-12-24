@@ -82,7 +82,12 @@ public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID playerUuid) {
-        return http.read("/v1/identities/" + playerUuid + "/runes", Map.of(), json -> {
+        return readSlots(playerUuid, Map.of());
+    }
+
+    /** Reads the slots, or answers the fallback when the server did not. */
+    private CompletableFuture<Map<Integer, String>> readSlots(UUID playerUuid, Map<Integer, String> fallback) {
+        return http.read("/v1/identities/" + playerUuid + "/runes", fallback, json -> {
             Map<Integer, String> slots = new HashMap<>();
             for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject().entrySet()) {
                 slots.put(Integer.valueOf(entry.getKey()), entry.getValue().getAsString());
@@ -94,14 +99,21 @@ public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
     /**
      * {@inheritDoc}
      *
-     * <p>The route replaces whatever the slot holds, so this reads the slot back
-     * instead of asking the server to refuse.</p>
+     * <p>The route replaces whatever the slot holds, so the slots are read first. Two
+     * game servers equipping the same player at the same moment are not told apart.</p>
      */
     @Override
     public CompletableFuture<Boolean> equipRune(UUID playerUuid, int slot, String runeCode) {
-        return setEquippedRune(playerUuid, slot, runeCode)
-                .thenCompose(done -> getEquippedRunes(playerUuid))
-                .thenApply(slots -> runeCode.equalsIgnoreCase(slots.get(slot)));
+        return readSlots(playerUuid, null).thenCompose(held -> {
+            // Null: the slots could not be read, so writing could replace a rune.
+            if (held == null || held.containsKey(slot) || held.containsValue(runeCode)) {
+                return CompletableFuture.completedFuture(false);
+            }
+            // A failed write is only logged, so the slot is read back.
+            return setEquippedRune(playerUuid, slot, runeCode)
+                    .thenCompose(done -> getEquippedRunes(playerUuid))
+                    .thenApply(slots -> runeCode.equalsIgnoreCase(slots.get(slot)));
+        });
     }
 
     /** {@inheritDoc} */

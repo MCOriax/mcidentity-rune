@@ -69,9 +69,8 @@ public class MCIdentityRuneProvider {
     }
 
     /**
-     * Puts a registered rune into an empty slot. SQLite, MySQL and PostgreSQL refuse a filled slot
-     * and a rune the player holds in another slot. MongoDB refuses only a filled slot. The central
-     * server replaces what the slot holds.
+     * Puts a registered rune into an empty slot. A filled slot is refused, and so is a rune the
+     * player holds in another slot.
      * @param playerUuid The player's UUID, not null.
      * @param slot The slot number.
      * @param runeCode The rune code, not null.

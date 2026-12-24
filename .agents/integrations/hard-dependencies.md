@@ -30,7 +30,7 @@ in `plugin.yml`. MCAgents, MCMultiverse and MCRealm are `softdepend:` only.
   logs a severe message and disables itself. That check only runs when the
   plugin class links, so no field, parameter or return type the JVM resolves
   while loading it may come from the core; `MCIdentityRunePluginTest` proves it.
-* The minimum MCLibs version is 0.1.0, and MCAgents 7.0.0 for the AI tools.
+* The minimum MCLibs version is 0.4.0, and MCAgents 7.0.0 for the AI tools.
 * Both are `compileOnly` and never bundled or shaded. The server provides their jars.
 * Never copy a class that MCLibs or MCIdentity publishes: see [[0005-shared-code-from-mclibs]].
 * Another hard dependency needs an explicit decision from the owner.

@@ -11,7 +11,7 @@ Published to the GitHub Maven registry under the `io.github.mcoriax` group:
 |---|---|
 | `mcidentity-rune-api` | Pure Java contracts: the rune model and the persistence interface. |
 | `mcidentity-rune-common` | `MCIdentityRuneProvider`, the whole API, and the storage backends. |
-| `mcidentity-rune-bukkit` | The plugin: `MCIdentityRunePlugin`, the runtime service, the change event, GUI, listeners, and commands. |
+| `mcidentity-rune-bukkit` | The plugin: `MCIdentityRuneLifecycle`, the runtime service, the change event, GUI, listeners, and commands. |
 
 Declare them `compileOnly` and add `MCIdentityRune` to your `plugin.yml` `depend` or
 `softdepend` list; the server provides the classes at runtime.

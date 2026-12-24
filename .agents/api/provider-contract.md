@@ -16,8 +16,8 @@ updated: 2026-12-24
 # Provider Contract
 
 `common/.../MCIdentityRuneProvider` is the whole API. Other plugins load it from Bukkit's
-services manager; `MCIdentityRunePlugin` registers it in `onEnable` and unregisters it in
-`onDisable` before storage shuts down. The `api` module holds the models and the storage
+services manager; `MCIdentityRuneLifecycle` registers it in `start` and unregisters it in
+`stop` before storage shuts down. The `api` module holds the models and the storage
 contract.
 
 ## The API file

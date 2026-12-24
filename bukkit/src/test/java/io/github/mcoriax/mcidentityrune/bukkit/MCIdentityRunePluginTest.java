@@ -28,18 +28,19 @@ class MCIdentityRunePluginTest {
 
         Class<?> plugin = assertDoesNotThrow(() -> Class.forName(
                 ADDON_PREFIX + "bukkit.MCIdentityRunePlugin", true, loader));
+        assertDoesNotThrow(() -> Class.forName(ADDON_PREFIX + "bukkit.MCIdentityRuneLifecycle", true, loader));
 
         assertSame(loader, plugin.getClassLoader());
         // The server reads the constructor and the methods when it starts the plugin.
         assertDoesNotThrow(() -> plugin.getDeclaredConstructor());
         assertDoesNotThrow(plugin::getDeclaredMethods);
-        assertFalse(MCIdentityRunePlugin.isCoreSupported(loader));
+        assertFalse(MCIdentityRuneLifecycle.isCoreSupported(loader));
     }
 
     @Test
     @DisplayName("The core this plugin is built against is supported")
     void testCurrentCoreIsSupported() {
-        assertTrue(MCIdentityRunePlugin.isCoreSupported(getClass().getClassLoader()));
+        assertTrue(MCIdentityRuneLifecycle.isCoreSupported(getClass().getClassLoader()));
     }
 
     /**

@@ -25,7 +25,7 @@ Not for something only one internal class uses.
    |---|---|
    | reads or writes stored data | a method of `api/db/IMCIdentityRuneDB`, implemented in `common/db/AbstractSqlRuneDB`, `common/db/MongoDB` and `common/central/MCIdentityRuneCentralServer` |
    | needs a rule or a conversion | a class in `common`, such as `RuneCodes` |
-   | needs a player or a menu | a small interface in `common`, implemented in `bukkit` and passed to the provider constructor in `MCIdentityRunePlugin` |
+   | needs a player or a menu | a small interface in `common`, implemented in `bukkit` and passed to the provider constructor in `MCIdentityRuneLifecycle` |
 
 2. **Add the function** to `common/src/main/java/io/github/mcoriax/mcidentityrune/common/MCIdentityRuneProvider.java`: it checks its arguments, then makes one call. No loop, stream, cache, lock, log, request or scheduling. Example:
    ```java

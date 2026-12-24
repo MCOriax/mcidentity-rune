@@ -1,0 +1,152 @@
+package io.github.mcoriax.mcidentityrune.bukkit;
+
+import io.github.mcengine.mclibs.api.agent.AgentAccess;
+import io.github.mcengine.mclibs.api.agent.Modality;
+import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
+import io.github.mcoriax.mcidentity.bukkit.config.DatabaseOptions;
+import io.github.mcoriax.mcidentity.bukkit.storage.StorageRetry;
+import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
+import io.github.mcoriax.mcidentityrune.api.db.IMCIdentityRuneDB;
+import io.github.mcoriax.mcidentityrune.bukkit.bridge.mcagents.BukkitRuneToolPort;
+import io.github.mcoriax.mcidentityrune.bukkit.commands.MCIdentityRuneCommand;
+import io.github.mcoriax.mcidentityrune.bukkit.listeners.RuneGuiListener;
+import io.github.mcoriax.mcidentityrune.bukkit.tabcompleter.MCIdentityRuneTabCompleter;
+import io.github.mcoriax.mcidentityrune.common.MCIdentityRuneManager;
+import io.github.mcoriax.mcidentityrune.common.MCIdentityRuneProvider;
+import io.github.mcoriax.mcidentityrune.tools.GetMyRunesTool;
+import io.github.mcoriax.mcidentityrune.tools.ListRuneTypesTool;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.ServicePriority;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.List;
+
+/**
+ * The plugin on every server: it owns the start and stop order.
+ *
+ * <p>Runes are permanent slot assignments on a player. They are stored in this
+ * plugin's own database rather than on an item, because an equipped rune has to
+ * survive a relog and follow the player, not the item that granted it.</p>
+ *
+ * <p>This class has to load on every MCIdentity version, or the check in
+ * {@link #start()} never runs: no field, parameter or return type that the
+ * JVM resolves while loading it may come from MCIdentity.</p>
+ */
+final class MCIdentityRuneLifecycle {
+
+    /** The lowest MCIdentity version this add-on runs on. */
+    private static final String MINIMUM_CORE_VERSION = "7.0.0";
+
+    /** A class that exists only in {@value #MINIMUM_CORE_VERSION} and later, as text so that naming it never loads it. */
+    private static final String CORE_CLASS = "io.github.mcoriax.mcidentity.common.IdentityServer";
+
+    private final JavaPlugin plugin;
+
+    private StorageRetry storage;
+    private IMCIdentityRuneDB database;
+    private MCIdentityRuneProvider provider;
+    private volatile MCIdentityRuneService service;
+
+    /**
+     * @param plugin The plugin this starts and stops.
+     */
+    MCIdentityRuneLifecycle(JavaPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    /** Starts the plugin. */
+    void start() {
+        if (!isCoreSupported(plugin.getClass().getClassLoader())) {
+            plugin.getLogger().severe("MCIdentity " + MINIMUM_CORE_VERSION + " or newer is required. Disabling...");
+            plugin.getServer().getPluginManager().disablePlugin(plugin);
+            return;
+        }
+
+        // A disabled plugin writes config.yml, which holds the switch, and nothing else.
+        plugin.saveDefaultConfig();
+        if (!plugin.getConfig().getBoolean("enable", false)) {
+            plugin.getLogger().warning("Plugin is disabled in config.yml. No data files were generated. Disabling...");
+            plugin.getServer().getPluginManager().disablePlugin(plugin);
+            return;
+        }
+
+        AgentAccess agents = AgentsConfig.access(plugin);
+        plugin.getLogger().info("AI agent model: " + (agents.settings().globalModel(Modality.TEXT)
+                ? "global (MCAgents)" : agents.settings().model(Modality.TEXT)));
+
+        MCIdentityProvider identity = plugin.getServer().getServicesManager().load(MCIdentityProvider.class);
+        if (identity == null) {
+            plugin.getLogger().severe("MCIdentity is not enabled. Disabling...");
+            plugin.getServer().getPluginManager().disablePlugin(plugin);
+            return;
+        }
+        PlatformScheduler scheduler = PlatformSchedulers.create(plugin);
+        if (!startStorage(scheduler, agents)) {
+            plugin.getServer().getPluginManager().disablePlugin(plugin);
+            return;
+        }
+        service = new MCIdentityRuneService(scheduler, provider, identity::getActiveProfession);
+
+        PluginCommand command = plugin.getCommand("rune");
+        command.setExecutor(new MCIdentityRuneCommand(service, scheduler));
+        command.setTabCompleter(new MCIdentityRuneTabCompleter());
+        plugin.getServer().getPluginManager().registerEvents(new RuneGuiListener(), plugin);
+        BukkitRuneToolPort port = new BukkitRuneToolPort(plugin.getServer(), () -> service);
+        AgentServices.register(plugin, List.of(new GetMyRunesTool(port), new ListRuneTypesTool(port)));
+
+        plugin.getServer().getServicesManager().register(
+                MCIdentityRuneProvider.class, provider, plugin, ServicePriority.Normal);
+        plugin.getLogger().info("MCIdentityRunePlugin has been enabled!");
+    }
+
+    /** Stops the plugin, also after a refused or failed start. */
+    void stop() {
+        service = null;
+        plugin.getServer().getServicesManager().unregisterAll(plugin);
+        if (storage != null) {
+            storage.stop();
+        }
+        if (database != null) {
+            database.shutdown();
+        }
+        plugin.getLogger().info("MCIdentityRunePlugin has been disabled!");
+    }
+
+    /**
+     * Starts the backend named by {@code database.type}.
+     * @param scheduler The plugin's scheduler.
+     * @param agents    What the agent work of this plugin runs on.
+     * @return False when the backend cannot be created from the configuration.
+     */
+    private boolean startStorage(PlatformScheduler scheduler, AgentAccess agents) {
+        String type = plugin.getConfig().getString("database.type", "sqlite");
+        try {
+            database = MCIdentityRuneManager.createDatabase(type,
+                    DatabaseOptions.read(plugin.getConfig(), plugin.getDataFolder(), type, "mcidentityrune.db"));
+        } catch (IllegalArgumentException e) {
+            plugin.getLogger().severe(e.getMessage() + ". Disabling...");
+            return false;
+        }
+        provider = new MCIdentityRuneProvider(database, agents);
+        storage = new StorageRetry(scheduler, plugin.getLogger(), type, "created the rune schema", database::initializeSchema);
+        storage.start();
+        return true;
+    }
+
+    /**
+     * Whether the MCIdentity a class loader sees is new enough.
+     * @param loader The class loader, normally this plugin's own.
+     * @return False on a version older than {@value #MINIMUM_CORE_VERSION}.
+     */
+    static boolean isCoreSupported(ClassLoader loader) {
+        try {
+            Class.forName(CORE_CLASS, false, loader);
+            return true;
+        } catch (ClassNotFoundException | LinkageError e) {
+            return false;
+        }
+    }
+}

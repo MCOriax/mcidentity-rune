@@ -28,7 +28,7 @@ helpers the MCIdentity family shares ([[hard-dependencies|Hard Dependencies]]).
 
 ## The binding
 
-* `MCIdentityRunePlugin` passes that method to `MCIdentityRuneService` as a
+* `MCIdentityRuneLifecycle` passes that method to `MCIdentityRuneService` as a
   function, so the rune logic is tested without the core.
 * `MCIdentityRuneService.activeProfession(UUID)` is the only place that asks.
   Empty means "no worn profession", which shows and writes nothing.

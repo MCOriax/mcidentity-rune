@@ -25,12 +25,12 @@ in `plugin.yml`. MCAgents, MCMultiverse and MCRealm are `softdepend:` only.
 ## Rules
 
 * The minimum MCIdentity version is **7.0.0**, the first release with
-  `MCIdentityProvider` in the services manager. It is `MINIMUM_CORE_VERSION` in `MCIdentityRunePlugin` and
+  `MCIdentityProvider` in the services manager. It is `MINIMUM_CORE_VERSION` in `MCIdentityRuneLifecycle` and
   `mcidentity-core-version` in `gradle.properties`. On an older core the plugin
   logs a severe message and disables itself. That check only runs when the
   plugin class links, so no field, parameter or return type the JVM resolves
   while loading it may come from the core; `MCIdentityRunePluginTest` proves it.
-* The minimum MCLibs version is 0.4.0, and MCAgents 7.0.0 for the AI tools.
+* The minimum MCLibs version is 0.5.0, and MCAgents 7.0.0 for the AI tools.
 * Both are `compileOnly` and never bundled or shaded. The server provides their jars.
 * Never copy a class that MCLibs or MCIdentity publishes: see [[0005-shared-code-from-mclibs]].
 * Another hard dependency needs an explicit decision from the owner.

@@ -1,5 +1,8 @@
 package io.github.mcoriax.mcidentityrune.common;
 
+import io.github.mcengine.mclibs.api.agent.AgentAccess;
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcoriax.mcidentityrune.api.db.IMCIdentityRuneDB;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
 
@@ -30,13 +33,16 @@ import java.util.concurrent.CompletableFuture;
 public class MCIdentityRuneProvider {
 
     private final IMCIdentityRuneDB database;
+    private final AgentAccess agents;
 
     /**
      * Creates the provider over a storage backend. Only MCIdentityRune does this.
      * @param database The storage backend.
+     * @param agents The {@code agents} block of config.yml.
      */
-    public MCIdentityRuneProvider(IMCIdentityRuneDB database) {
+    public MCIdentityRuneProvider(IMCIdentityRuneDB database, AgentAccess agents) {
         this.database = Objects.requireNonNull(database, "database");
+        this.agents = Objects.requireNonNull(agents, "agents");
     }
 
     /**
@@ -95,5 +101,34 @@ public class MCIdentityRuneProvider {
     public CompletableFuture<Void> setEquippedRune(UUID playerUuid, int slot, String runeCode) {
         return database.setEquippedRune(Objects.requireNonNull(playerUuid, "playerUuid"), slot,
                 RuneCodes.lower(runeCode));
+    }
+
+    /**
+     * Gets the {@code agents} block of config.yml as it is written.
+     *
+     * @return The settings; {@code global} values are not resolved.
+     */
+    public AgentsSettings getAgentsSettings() {
+        return agents.settings();
+    }
+
+    /**
+     * Gets the model the agent work of this plugin runs on: {@code agents.text}, or the one of
+     * MCAgents when it is {@code global}.
+     *
+     * @return The model, blank when it is global and MCAgents has none.
+     */
+    public String getAgentsModel() {
+        return agents.model(Modality.TEXT);
+    }
+
+    /**
+     * Gets the OpenRouter API key the agent work of this plugin spends: {@code agents.token}, or the
+     * one of MCAgents when it is {@code global}. Never log or show it.
+     *
+     * @return The key, blank when it is global and MCAgents has none.
+     */
+    public String getAgentsToken() {
+        return agents.token();
     }
 }

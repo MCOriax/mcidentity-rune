@@ -20,6 +20,7 @@ updated: 2026-12-24
 - MCAgents AI tools with their own permission nodes: complete, see [[hard-dependencies]]
 - Self-contained skills: six under `skills/`, and the repository skills: complete
 - Publish and Release workflows: complete, see [Publish a Release](../skills/publish-release/SKILL.md)
+- `/rune version check` and one check after every server start, through `PluginVersions` of MCLibs.
 
 ## Build and Test Health
 

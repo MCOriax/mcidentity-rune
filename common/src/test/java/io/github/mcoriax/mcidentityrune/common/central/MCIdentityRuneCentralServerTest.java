@@ -46,6 +46,16 @@ class MCIdentityRuneCentralServerTest {
     private final ConcurrentLinkedQueue<CapturedRequest> requests = new ConcurrentLinkedQueue<>();
 
     /**
+     * The slots the stub answers.
+     */
+    private volatile String slots = "{\"1\":\"frost\"}";
+
+    /**
+     * Whether the stub refuses every request.
+     */
+    private volatile boolean readsFail;
+
+    /**
      * Client under test, pointed at the stub server.
      */
     private MCIdentityRuneCentralServer client;
@@ -63,8 +73,11 @@ class MCIdentityRuneCentralServerTest {
             requests.add(new CapturedRequest(exchange.getRequestMethod(), path, body));
             String response = path.equals("/v1/runes")
                     ? "[{\"systemCode\":\"frost\",\"displayName\":\"Frost\",\"item\":null}]"
-                    : path.endsWith("/runes") ? "{\"1\":\"frost\"}" : "";
-            int status = path.equals("/health") || !response.isEmpty() ? 200 : 204;
+                    : path.endsWith("/runes") ? slots : "";
+            if (exchange.getRequestMethod().equals("PUT") && path.endsWith("/2")) {
+                slots = "{\"1\":\"frost\",\"2\":" + JsonParser.parseString(body).getAsJsonObject().get("runeCode") + "}";
+            }
+            int status = readsFail ? 500 : path.equals("/health") || !response.isEmpty() ? 200 : 204;
             byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
             exchange.sendResponseHeaders(status, status == 204 ? -1 : bytes.length);
             if (status != 204) {
@@ -133,17 +146,40 @@ class MCIdentityRuneCentralServerTest {
     }
 
     /**
-     * Equipping reports what the server stored, read back after the write.
+     * Equipping fills an empty slot and reports what the server stored.
      */
     @Test
-    void equipRuneReportsWhatTheServerStored() {
-        UUID playerUuid = UUID.randomUUID();
+    void equipRuneFillsAnEmptySlot() {
+        assertEquals(true, client.equipRune(UUID.randomUUID(), 2, "ember").join());
+        assertEquals(1, puts());
 
-        // The stub always answers frost in slot 1.
-        assertEquals(true, client.equipRune(playerUuid, 1, "frost").join());
-        assertEquals(false, client.equipRune(playerUuid, 2, "ember").join());
+        // The stub does not store slot 3, as a server that refused the write.
+        assertEquals(false, client.equipRune(UUID.randomUUID(), 3, "blaze").join());
+    }
 
-        assertEquals(2, requests.stream().filter(r -> r.method().equals("PUT")).count());
+    /**
+     * A filled slot and a rune held in another slot are refused without a write.
+     */
+    @Test
+    void equipRuneNeverReplacesOrDuplicatesARune() {
+        assertEquals(false, client.equipRune(UUID.randomUUID(), 1, "ember").join());
+        assertEquals(false, client.equipRune(UUID.randomUUID(), 2, "frost").join());
+        assertEquals(0, puts());
+    }
+
+    /**
+     * Slots that cannot be read are not taken for empty ones.
+     */
+    @Test
+    void equipRuneWritesNothingWhenTheSlotsCannotBeRead() {
+        readsFail = true;
+        assertEquals(false, client.equipRune(UUID.randomUUID(), 1, "ember").join());
+        assertEquals(0, puts());
+    }
+
+    /** {@return how many writes the stub received} */
+    private long puts() {
+        return requests.stream().filter(r -> r.method().equals("PUT")).count();
     }
 
     /**

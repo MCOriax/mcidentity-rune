@@ -12,6 +12,7 @@ import io.github.mcoriax.mcidentity.common.db.DatabaseWorker;
 import io.github.mcoriax.mcidentityrune.api.db.IMCIdentityRuneDB;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
 import org.bson.Document;
+import org.bson.conversions.Bson;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -172,13 +173,22 @@ public class MongoDB implements IMCIdentityRuneDB {
             if (database.getCollection(RUNES).find(Filters.eq(SYSTEM_CODE, runeCode)).first() == null) {
                 return;
             }
+            MongoCollection<Document> players = database.getCollection(EQUIPPED);
+            Bson player = Filters.eq("_id", playerUuid.toString());
             String field = SLOTS_FIELD + "." + slot;
-            // A filled slot does not match, and the upsert then fails on the player's existing _id.
-            database.getCollection(EQUIPPED).updateOne(
-                    Filters.and(Filters.eq("_id", playerUuid.toString()), Filters.exists(field, false)),
-                    Updates.set(field, runeCode), new UpdateOptions().upsert(true));
-            equipped.set(true);
+            // $expr is not allowed in an upsert, so the player's document is created first.
+            players.updateOne(player, Updates.setOnInsert(SLOTS_FIELD, new Document()), new UpdateOptions().upsert(true));
+            equipped.set(players.updateOne(
+                    Filters.and(player, Filters.exists(field, false), Filters.expr(holdsNo(runeCode))),
+                    Updates.set(field, runeCode)).getModifiedCount() == 1);
         }).thenApply(done -> equipped.get());
+    }
+
+    /** Builds the condition that no slot of the matched player holds the rune. */
+    private static Document holdsNo(String runeCode) {
+        Document slots = new Document("$objectToArray", "$" + SLOTS_FIELD);
+        Document codes = new Document("$map", new Document("input", slots).append("in", "$$this.v"));
+        return new Document("$not", List.of(new Document("$in", List.of(new Document("$literal", runeCode), codes))));
     }
 
     /** {@inheritDoc} */

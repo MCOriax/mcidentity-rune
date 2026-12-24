@@ -57,8 +57,7 @@ It offers `createRune`, `getRunes`, `getEquippedRunes`, `equipRune` and `setEqui
 None of them checks a permission or fires `MCIdentityRuneSetEvent`, which only `/rune` uses.
 
 `equipRune(playerUuid, slot, runeCode)` fills an empty slot and its future says whether the
-slot now holds the rune. SQLite, MySQL and PostgreSQL also refuse a rune held in another
-slot. MongoDB refuses only a filled slot, and the central server replaces what the slot holds.
+slot now holds the rune. It refuses a filled slot and a rune the player holds in another slot.
 `setEquippedRune` replaces what the slot held, and clears the slot when the code is null.
 
 A rune is only a stored code. This plugin gives it no effect.

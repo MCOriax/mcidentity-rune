@@ -7,8 +7,8 @@ import java.sql.SQLException;
 /**
  * PostgreSQL implementation of the rune persistence contract.
  *
- * <p>For networks that prefer PostgreSQL. The driver is downloaded at runtime
- * through the plugin.yml libraries section rather than shaded.</p>
+ * <p>For networks that prefer PostgreSQL. MCLibs provides
+ * the driver, so it is not shaded.</p>
  *
  * <p>Only the dialect-specific statements live here; every query is inherited
  * from {@link AbstractSqlRuneDB}.</p>

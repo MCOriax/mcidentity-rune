@@ -24,8 +24,8 @@ jar. A module `build.gradle` holds only what differs, and `api` and `platforms/e
 ## Scoping
 
 * The server APIs are `compileOnly`. The server provides them.
-* Database drivers are `compileOnly` and downloaded at runtime through the
-  `libraries` section of `plugin.yml`, never shaded. Shading a driver risks a
+* Database drivers are `compileOnly`. MCLibs provides them, so this `plugin.yml` has no
+  `libraries` block. They are never shaded. Shading a driver risks a
   second, conflicting copy beside the server's own.
 * `common` exposes `api`, and `bukkit` exposes both. `tools` is `compileOnly` in
   `bukkit`, so the published `bukkit` does not drag it in.
@@ -42,5 +42,4 @@ jar. A module `build.gradle` holds only what differs, and `api` and `platforms/e
 ## Versions
 
 * Keep every module on the same version of a shared dependency.
-* A driver's `compileOnly` version and its `libraries:` entry in `plugin.yml` are
-  separate strings. Change them together.
+* A driver's `compileOnly` version is the one the `plugin.yml` of MCLibs lists.

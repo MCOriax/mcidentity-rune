@@ -16,12 +16,9 @@ No external database is required by default — SQLite works out of the box.
 
 1. Place `MCIdentityRune-<version>.jar` into the server's `plugins/` folder,
    alongside MCLibs and MCIdentity.
-2. Start the server once. The plugin writes
-   `plugins/MCIdentityRune/config.yml` and then disables itself, because `enable`
-   defaults to `false`.
-3. Set `enable: true` in that file, and pick a `database.type` if you do not want
-   the default SQLite file.
-4. Restart the server.
+2. Restart the server. The plugin writes `plugins/MCIdentityRune/config.yml` and
+   uses a SQLite file.
+3. To use another storage, set `database.type` in that file and restart.
 
 The same universal jar runs on all three platforms; the server type is detected
 at enable time.

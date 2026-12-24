@@ -99,8 +99,7 @@ if (getServer().getPluginManager().isPluginEnabled("MCIdentityRune")) {
 
 ## Without MCIdentityRune
 
-The class is never created. `load` gives `null` while MCIdentityRune is not enabled. Its `config.yml` ships with `enable: false`, so that
-is the default.
+The class is never created. `load` gives `null` while MCIdentityRune is not enabled.
 
 ## Verification
 

@@ -27,7 +27,7 @@ whichever profession the player wears.
 ./gradlew :bukkit:shadowJar      # build the universal shaded jar
 ```
 
-Drop the resulting jar into `plugins/` alongside MCLibs and MCIdentity 7.0.0 or newer, set `enable: true` and restart. The
+Drop the resulting jar into `plugins/` alongside MCLibs and MCIdentity 7.0.0 or newer and restart. The
 default SQLite backend needs no configuration.
 
 ## Documentation

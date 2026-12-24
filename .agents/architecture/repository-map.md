@@ -54,9 +54,6 @@ Root package for every module: `io.github.mcoriax.mcidentityrune`.
 
 * **Two tables, and only two.** See [[storage-ownership|Storage Ownership]].
 * **Scheduling, the agent contract, the database worker, the central client and the storage start-up are not here.** They come from MCLibs and MCIdentity. See [[hard-dependencies|Hard Dependencies]].
-* **The plugin is off by default.** `enable: false` in `config.yml` means it
-  registers nothing and creates no data files until an operator turns it on, so
-  "nothing happened" is a valid, expected first run.
 * **Five backends, one contract.** A change to the persistence contract is a change to
   all five. The dialect-parity gate in
   [[ci-pipeline]] exists to catch

@@ -9,7 +9,6 @@ related:
 source-paths:
   - settings.gradle
   - bukkit/
-  - platforms/
 updated: 2026-12-24
 ---
 
@@ -19,8 +18,7 @@ Where each class lives. What the plugin does for players lives once in `wiki/`, 
 
 ## Modules
 
-`settings.gradle` includes `api`, `common`, `tools`, `bukkit` and
-`platforms:engine`. The root `build.gradle` applies the
+`settings.gradle` includes `api`, `common`, `tools` and `bukkit`. The root `build.gradle` applies the
 `io.github.mcengine.build-logic` convention plugin. `.github/workflows/` holds
 `publish.yml` and `release.yml` (see [[ci-pipeline|CI Pipeline]]).
 
@@ -47,7 +45,7 @@ Root package for every module: `io.github.mcoriax.mcidentityrune`.
 | Rune menu — layout, opening, click handling | `bukkit/…/bukkit/gui/`, `bukkit/…/bukkit/listeners/` | `wiki/information/runes.md` |
 | MCAgents AI tools and the port they read through | `tools/…/tools/` | `wiki/reference/agent-tools.md` |
 | The live side of that port | `bukkit/…/bukkit/bridge/mcagents/` | `wiki/reference/agent-tools.md` |
-| `plugin.yml`, `config.yml` | `platforms/engine/src/main/resources/` | `wiki/environments/env.md` |
+| `plugin.yml`, `config.yml` | `bukkit/src/main/resources/` | `wiki/environments/env.md` |
 
 `api` and `common` are pure Java and must never import a platform type. See
 [[module-isolation]].

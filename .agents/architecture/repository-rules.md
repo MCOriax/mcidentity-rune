@@ -8,7 +8,7 @@ related:
   - "[[repository-map]]"
 source-paths:
   - gradle.properties
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Repository Rules
@@ -47,6 +47,6 @@ Never change any of these without explicit approval from the owner.
 | `project-version` | `gradle.properties` |
 | Minimum core version | `mcidentity-core-version` in `gradle.properties`, `MINIMUM_CORE_VERSION` in `MCIdentityRuneLifecycle`, and the `plugin.yml` comments |
 | Gradle wrapper and plugin versions | `gradle/`, `build.gradle`, `settings.gradle` |
-| `plugin.yml` version | `platforms/engine/src/main/resources/plugin.yml`, resolved from `project-version` as `${version}` |
+| `plugin.yml` version | `bukkit/src/main/resources/plugin.yml`, resolved from `project-version` as `${version}` |
 | Log directories | `wiki/logs/{Major}/{Minor}/{Patch}/` |
 | Git tags `v{Major}.{Minor}.{Patch}` | Created by `.github/workflows/publish.yml` |

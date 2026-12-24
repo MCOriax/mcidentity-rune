@@ -14,3 +14,4 @@ updated: 2026-12-24
 - 0004: [[0004-key-runes-by-player-uuid|Key Runes by Player UUID]] (accepted)
 - 0005: [[0005-shared-code-from-mclibs|Shared Code from MCLibs and MCIdentity]] (accepted)
 - 0006: [[0006-one-api-file|One API File]] (accepted)
+- 0007: [[0007-server-jar-in-bukkit|Server Jar in bukkit]] (accepted)

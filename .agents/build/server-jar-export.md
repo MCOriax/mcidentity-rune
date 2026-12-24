@@ -1,5 +1,5 @@
 ---
-name: Engine Jar Export
+name: Server Jar Export
 description: How the universal MCIdentityRune jar is built, and what to check in it.
 tags:
   - agents/domain
@@ -7,20 +7,20 @@ tags:
 related:
   - "[[gradle-multi-project-rules]]"
 source-paths:
-  - platforms/engine/
-updated: 2026-12-23
+  - bukkit/
+updated: 2026-12-24
 ---
 
-# Engine Jar Export
+# Server Jar Export
 
-`./gradlew build` writes `platforms/engine/build/libs/MCIdentityRune-{version}.jar`,
+`./gradlew build` writes `build/libs/MCIdentityRune-{version}.jar`,
 the only artifact server owners install. The convention plugin sets up the shadow
 jar and fills in `${name}` and `${version}` in `plugin.yml`. The Release workflow
 attaches the same jar to the GitHub release.
 
 ## Checks before shipping
 
-* The jar holds one `plugin.yml` and one `config.yml`, both from `platforms/engine`.
+* The jar holds one `plugin.yml` and one `config.yml`, both from `bukkit`.
 * No Bukkit, Folia, MCLibs, MCIdentity or database driver class is inside it.
 * `depend` still names MCLibs and MCIdentity, and there is no `libraries` block: MCLibs
   provides the drivers.

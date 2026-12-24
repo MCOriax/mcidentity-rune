@@ -10,9 +10,8 @@ packages sit under `io.github.mcoriax.mcidentityrune`.
 |---|---|
 | `api` | Pure Java contracts: the rune model and the persistence interface. |
 | `common` | Pure Java logic and the storage backends. |
-| `bukkit` | The plugin on every server: `MCIdentityRuneLifecycle`, the Rune GUI, listeners, and commands. |
+| `bukkit` | The plugin on every server: `MCIdentityRuneLifecycle`, the Rune GUI, listeners, and commands. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
 | `tools` | Pure Java MCAgents AI tools, run by the optional MCAgents plugin. See [`agent-tools.md`](../reference/agent-tools.md). |
-| `platforms:engine` | `plugin.yml` and `config.yml`, no Java. The only distributed jar. |
 
 ## Storage architecture
 

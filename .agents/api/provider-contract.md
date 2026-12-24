@@ -1,6 +1,6 @@
 ---
 name: Provider Contract
-description: Design standards for the public contracts other plugins compile against.
+description: Design standards for MCIdentityRuneProvider, the one API file, and the published api module.
 tags:
   - agents/domain
   - area/api
@@ -9,17 +9,28 @@ related:
   - "[[rune-data-model]]"
 source-paths:
   - api/
-updated: 2026-12-23
+  - common/
+updated: 2026-12-24
 ---
 
 # Provider Contract
 
-The `api` module is what integrating plugins compile against. Treat it as a
-published surface.
+`common/.../MCIdentityRuneProvider` is the whole API. Other plugins load it from Bukkit's
+services manager; `MCIdentityRunePlugin` registers it in `onEnable` and unregisters it in
+`onDisable` before storage shuts down. The `api` module holds the models and the storage
+contract.
+
+## The API file
+
+* Each function checks at most its arguments, makes one call and returns. No loop, stream,
+  cache, log or file access. `MCIdentityRuneProviderTest` reads the source and enforces it.
+  Code lower-casing lives in `common/RuneCodes`.
+* The Javadoc there is the only description of a function.
+* Functions: `createRune`, `getRunes`, `getEquippedRunes`, `equipRune`, `setEquippedRune`.
 
 ## Standards
 
-* **Pure Java.** No Bukkit or Folia types cross this boundary.
+* **Pure Java.** No Bukkit or Folia types cross the `api` boundary.
 * **Async by default.** Anything that touches storage returns a
   `CompletableFuture`. A synchronous accessor is only acceptable for a RAM-only
   cache read, and must say so in its javadoc.

@@ -16,6 +16,8 @@ whichever profession the player wears.
 - Selectable storage: SQLite (default), MySQL, PostgreSQL, MongoDB, or the
   MCIdentity central REST server.
 - Fully asynchronous persistence.
+- One API class for other plugins, `MCIdentityRuneProvider` — see
+  [Developer API](wiki/reference/api.md).
 - Optional read-only MCAgents AI tools — see [`wiki/reference/agent-tools.md`](wiki/reference/agent-tools.md).
 
 ## Quick start
@@ -25,7 +27,7 @@ whichever profession the player wears.
 ./gradlew :platforms:engine:shadowJar      # build the universal shaded jar
 ```
 
-Drop the resulting jar into `plugins/` alongside MCIdentity and restart. The
+Drop the resulting jar into `plugins/` alongside MCLibs and MCIdentity 7.0.0 or newer, set `enable: true` and restart. The
 default SQLite backend needs no configuration.
 
 ## Documentation

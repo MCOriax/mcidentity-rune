@@ -1,7 +1,7 @@
 package io.github.mcoriax.mcidentityrune.bukkit;
 
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
-import io.github.mcoriax.mcidentityrune.api.RuneProvider;
+import io.github.mcoriax.mcidentityrune.common.MCIdentityRuneProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
@@ -69,8 +69,8 @@ class MCIdentityRuneServiceTest {
      * @param equipped Slot number to rune code.
      * @return The stubbed provider.
      */
-    private static RuneProvider holding(Map<Integer, String> equipped) {
-        RuneProvider provider = mock(RuneProvider.class);
+    private static MCIdentityRuneProvider holding(Map<Integer, String> equipped) {
+        MCIdentityRuneProvider provider = mock(MCIdentityRuneProvider.class);
         when(provider.getEquippedRunes(any(UUID.class)))
                 .thenReturn(CompletableFuture.completedFuture(equipped));
         return provider;
@@ -84,7 +84,7 @@ class MCIdentityRuneServiceTest {
      * @return The service.
      */
     private static MCIdentityRuneService service(Function<UUID, Optional<String>> wornProfession,
-                                                 RuneProvider provider) {
+                                                 MCIdentityRuneProvider provider) {
         return new MCIdentityRuneService(mock(PlatformScheduler.class), provider, wornProfession);
     }
 
@@ -109,7 +109,7 @@ class MCIdentityRuneServiceTest {
     @DisplayName("Two changes at once never both write")
     void testConcurrentChangesWriteOnce() {
         CompletableFuture<Map<Integer, String>> slots = new CompletableFuture<>();
-        RuneProvider provider = mock(RuneProvider.class);
+        MCIdentityRuneProvider provider = mock(MCIdentityRuneProvider.class);
         when(provider.getEquippedRunes(PLAYER)).thenReturn(slots);
         when(provider.equipRune(any(), anyInt(), any())).thenReturn(CompletableFuture.completedFuture(true));
 
@@ -129,7 +129,7 @@ class MCIdentityRuneServiceTest {
     @Test
     @DisplayName("A rune that was not stored is not reported as equipped")
     void testUnstoredRuneIsReported() {
-        RuneProvider provider = holding(Map.of());
+        MCIdentityRuneProvider provider = holding(Map.of());
         when(provider.equipRune(any(), anyInt(), any())).thenReturn(CompletableFuture.completedFuture(false));
 
         onServer(scheduler -> assertEquals(MCIdentityRuneService.RuneSetResult.NOT_STORED,
@@ -140,7 +140,7 @@ class MCIdentityRuneServiceTest {
     @Test
     @DisplayName("A slot another server filled first is reported as filled")
     void testSlotFilledByAnotherServer() {
-        RuneProvider provider = mock(RuneProvider.class);
+        MCIdentityRuneProvider provider = mock(MCIdentityRuneProvider.class);
         when(provider.getEquippedRunes(PLAYER)).thenReturn(CompletableFuture.completedFuture(Map.of()))
                 .thenReturn(CompletableFuture.completedFuture(Map.of(3, "ember")));
         when(provider.equipRune(any(), anyInt(), any())).thenReturn(CompletableFuture.completedFuture(false));
@@ -153,7 +153,7 @@ class MCIdentityRuneServiceTest {
     @Test
     @DisplayName("Clearing a slot skips the rules and ends the change")
     void testClear() {
-        RuneProvider provider = holding(Map.of(3, "ember"));
+        MCIdentityRuneProvider provider = holding(Map.of(3, "ember"));
         when(provider.setEquippedRune(PLAYER, 3, null)).thenReturn(CompletableFuture.completedFuture(null));
 
         onServer(scheduler -> {
@@ -166,7 +166,7 @@ class MCIdentityRuneServiceTest {
     @Test
     @DisplayName("A filled slot is never replaced, and storage is never written")
     void testOccupiedSlotRefused() {
-        RuneProvider provider = holding(Map.of(3, "ember"));
+        MCIdentityRuneProvider provider = holding(Map.of(3, "ember"));
         MCIdentityRuneService service = service(wearing("miner"), provider);
 
         MCIdentityRuneService.RuneSetResult result =
@@ -179,7 +179,7 @@ class MCIdentityRuneServiceTest {
     @Test
     @DisplayName("A rune already held in another slot is refused")
     void testDuplicateRuneRefused() {
-        RuneProvider provider = holding(Map.of(2, "ember"));
+        MCIdentityRuneProvider provider = holding(Map.of(2, "ember"));
         MCIdentityRuneService service = service(wearing("miner"), provider);
 
         MCIdentityRuneService.RuneSetResult result =
@@ -194,7 +194,7 @@ class MCIdentityRuneServiceTest {
     void testDuplicateRuneRefusedAcrossCasing() {
         // A row written before codes were normalised, or edited straight in the
         // database, keeps whatever casing it was given.
-        RuneProvider provider = holding(Map.of(2, "Ember"));
+        MCIdentityRuneProvider provider = holding(Map.of(2, "Ember"));
         MCIdentityRuneService service = service(wearing("miner"), provider);
 
         MCIdentityRuneService.RuneSetResult result =
@@ -207,7 +207,7 @@ class MCIdentityRuneServiceTest {
     @Test
     @DisplayName("A player wearing no profession is refused before storage is read")
     void testNoProfessionRefused() {
-        RuneProvider provider = mock(RuneProvider.class);
+        MCIdentityRuneProvider provider = mock(MCIdentityRuneProvider.class);
         MCIdentityRuneService service = service(uuid -> Optional.empty(), provider);
 
         MCIdentityRuneService.RuneSetResult result =
@@ -220,7 +220,7 @@ class MCIdentityRuneServiceTest {
     @Test
     @DisplayName("The base profession is refused whatever casing MCIdentity reports it in")
     void testBaseProfessionRefused() {
-        RuneProvider provider = mock(RuneProvider.class);
+        MCIdentityRuneProvider provider = mock(MCIdentityRuneProvider.class);
         MCIdentityRuneService service = service(wearing("  PLAYER "), provider);
 
         MCIdentityRuneService.RuneSetResult result =

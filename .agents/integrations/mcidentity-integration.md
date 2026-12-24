@@ -10,7 +10,7 @@ source-paths:
   - bukkit/
   - common/
   - gradle.properties
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # MCIdentity Integration
@@ -21,8 +21,8 @@ helpers the MCIdentity family shares ([[hard-dependencies|Hard Dependencies]]).
 
 ## The contract
 
-* MCIdentity keeps the worn profession in RAM. `MCIdentityManager.getActiveProfession(UUID)`
-  reads it from any thread.
+* MCIdentity keeps the worn profession in RAM. `MCIdentityProvider.getActiveProfession(UUID)`, loaded
+  from the services manager, reads it from any thread.
 * Never read MCIdentity's database, its config, or its item formats, and never
   write to any of them. See [[storage-ownership]].
 

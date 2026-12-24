@@ -24,8 +24,8 @@ updated: 2026-12-05
 
 | Path | Purpose |
 |------|---------|
-| `api/` | Pure Java contracts: `RuneProvider`, `IMCIdentityRuneDB`. Published. |
-| `common/` | Storage backends and `MCIdentityRuneManager`. Published. |
+| `api/` | Pure Java contracts: `IMCIdentityRuneDB`, `Rune`. Published. |
+| `common/` | `MCIdentityRuneProvider` (the one API file), storage backends and `MCIdentityRuneManager`. Published. |
 | `bukkit/` | The plugin on every server: plugin class, runtime service, commands, rune menu, tool registration. Published. |
 | `tools/` | MCAgents AI tools. Bundled, not published. |
 | `platforms/engine/` | `plugin.yml`, `config.yml` and the only distributed jar. No Java. |
@@ -34,6 +34,7 @@ updated: 2026-12-05
 
 ## Key Boundaries
 
+- `MCIdentityRuneProvider` is the whole API and only delegates; commands, menus and tools go through it. See [Decision 0006](.agents/decisions/0006-one-api-file.md).
 - Touch only `identity_runes` and `identity_equipped_runes`, keyed by the player UUID. See [Storage Ownership](.agents/storage/storage-ownership.md) and [Rune Data Model](.agents/storage/rune-data-model.md).
 - `api` and `common` never import a platform type. See [Module Isolation](.agents/architecture/module-isolation.md).
 - Nothing blocks a game or region thread. See [Folia Threading Model](.agents/threading/folia-threading-model.md).
@@ -41,7 +42,7 @@ updated: 2026-12-05
 
 ## External Integrations
 
-- MCIdentity core, hard dependency (6.0.0 or newer, never shaded): the worn profession and the storage helpers, see [MCIdentity Integration](.agents/integrations/mcidentity-integration.md).
+- MCIdentity core, hard dependency (7.0.0 or newer, never shaded): the worn profession and the storage helpers, see [MCIdentity Integration](.agents/integrations/mcidentity-integration.md).
 - MCLibs (`MCEngine/plugin-libs`), hard dependency: the scheduler, the agent contract and chat messages, never copied or shaded, see [Hard Dependencies](.agents/integrations/hard-dependencies.md).
 - MCAgents, MCMultiverse and MCRealm, soft dependencies: [Hard Dependencies](.agents/integrations/hard-dependencies.md).
 
@@ -53,7 +54,7 @@ updated: 2026-12-05
 - [Repository Rules](.agents/architecture/repository-rules.md): standing rules and version carriers
 - [Module Isolation](.agents/architecture/module-isolation.md): pure Java layers
 - [Safe Degradation](.agents/architecture/safe-degradation.md): failure handling
-- [Provider Contract](.agents/api/provider-contract.md): the published `api` surface
+- [Provider Contract](.agents/api/provider-contract.md): the API file and the published `api` module
 
 ### Storage
 

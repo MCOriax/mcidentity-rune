@@ -1,7 +1,7 @@
 package io.github.mcoriax.mcidentityrune.bukkit;
 
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
-import io.github.mcoriax.mcidentityrune.api.RuneProvider;
+import io.github.mcoriax.mcidentityrune.common.MCIdentityRuneProvider;
 import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
 import io.github.mcoriax.mcidentityrune.bukkit.event.MCIdentityRuneSetEvent;
 import org.bukkit.Bukkit;
@@ -26,7 +26,7 @@ import java.util.function.Supplier;
 public final class MCIdentityRuneService {
 
     private final PlatformScheduler scheduler;
-    private final RuneProvider provider;
+    private final MCIdentityRuneProvider provider;
     private final Function<UUID, Optional<String>> wornProfession;
 
     /** Players with a slot change that is not finished, so two changes never check the same slots. */
@@ -37,7 +37,7 @@ public final class MCIdentityRuneService {
      * @param provider       The storage facade.
      * @param wornProfession Reads, from RAM, the profession code an online player wears.
      */
-    public MCIdentityRuneService(PlatformScheduler scheduler, RuneProvider provider,
+    public MCIdentityRuneService(PlatformScheduler scheduler, MCIdentityRuneProvider provider,
                                  Function<UUID, Optional<String>> wornProfession) {
         this.scheduler = Objects.requireNonNull(scheduler, "scheduler");
         this.provider = Objects.requireNonNull(provider, "provider");
@@ -45,7 +45,7 @@ public final class MCIdentityRuneService {
     }
 
     /** {@return the storage facade} */
-    public RuneProvider provider() {
+    public MCIdentityRuneProvider provider() {
         return provider;
     }
 

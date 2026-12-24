@@ -3,7 +3,7 @@ name: Decisions Index
 description: Numbered index of the significant technical decisions recorded for mcidentity-rune, with their status.
 tags:
   - agents/decision
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Decisions Index
@@ -13,3 +13,4 @@ updated: 2026-12-23
 - 0003: [[0003-adopt-the-shared-gradle-convention-plugin|Adopt the Shared Gradle Convention Plugin]] (accepted)
 - 0004: [[0004-key-runes-by-player-uuid|Key Runes by Player UUID]] (accepted)
 - 0005: [[0005-shared-code-from-mclibs|Shared Code from MCLibs and MCIdentity]] (accepted)
+- 0006: [[0006-one-api-file|One API File]] (accepted)

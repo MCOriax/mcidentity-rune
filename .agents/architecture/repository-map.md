@@ -10,7 +10,7 @@ source-paths:
   - settings.gradle
   - bukkit/
   - platforms/
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Repository Map
@@ -26,7 +26,7 @@ Where each class lives. What the plugin does for players lives once in `wiki/`, 
 
 Build and test commands are in [Build and Test MCIdentityRune](../skills/build-and-test/SKILL.md). The Gradle wrapper is committed; the toolchain is Java 25 ([[java-25-toolchain]]).
 
-Tests: `api` (1 class), `common` (3), `bukkit` (5) and `tools` (2).
+Tests: `api` (1 class), `common` (4), `bukkit` (5) and `tools` (2).
 
 ## Where each concern lives
 
@@ -34,7 +34,8 @@ Root package for every module: `io.github.mcoriax.mcidentityrune`.
 
 | Concern | Module and path | Detail for humans |
 |---|---|---|
-| Published contracts — `RuneProvider`, `IMCIdentityRuneDB`, `Rune`, `ActiveProfession` | `api/src/main/java/…/api/` | `wiki/reference/api.md` |
+| Published contracts — `IMCIdentityRuneDB`, `Rune`, `ActiveProfession` | `api/src/main/java/…/api/` | `wiki/reference/api.md` |
+| The API (`MCIdentityRuneProvider`) | `common/…/common/MCIdentityRuneProvider.java` | `wiki/reference/api.md` |
 | Backend factory, keyed on `database.type` | `common/…/common/MCIdentityRuneManager.java` | `wiki/reference/database.md` |
 | Storage backends — SQLite, MySQL, PostgreSQL, MongoDB, and the central REST server | `common/…/common/db/`, `common/…/common/central/` | `wiki/reference/database.md` |
 | Shared SQL implementation every relational backend extends | `common/…/common/db/AbstractSqlRuneDB.java` | — |

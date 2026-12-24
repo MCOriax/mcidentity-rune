@@ -22,7 +22,7 @@ The full build, including the shaded universal jar, runs with:
 
 | Module | Coverage |
 |---|---|
-| `common` | The provider facade, the backend factory, the SQLite backend against a real database file, and the central server backend against a stub HTTP server. |
+| `common` | The provider, the backend factory, the SQLite backend against a real database file, and the central server backend against a stub HTTP server. |
 | `bukkit` | Logic that does not need a live server, with Bukkit value types mocked: the menu slot layout, the rules refusing a filled slot and a rune the player already holds. `/rune` permission gating — each subcommand refused without its own node, `set` allowed with its node alone, and tab completion hiding refused subcommands (`MCIdentityRuneCommandPermissionTest`). |
 | `bukkit` (plugin) | The plugin class loads beside an MCIdentity that is too old (`MCIdentityRunePluginTest`), and `plugin.yml` and `config.yml` match the code they name (`PluginDescriptorTest`). |
 | `tools` | The AI tools: who they answer, what they answer, and their permission nodes. |

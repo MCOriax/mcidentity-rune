@@ -10,7 +10,7 @@ Published to the GitHub Maven registry under the `io.github.mcoriax` group:
 | Artifact | Contents |
 |---|---|
 | `mcidentity-rune-api` | Pure Java contracts: the rune model and the persistence interface. |
-| `mcidentity-rune-common` | The provider facade and the storage backends. |
+| `mcidentity-rune-common` | `MCIdentityRuneProvider`, the whole API, and the storage backends. |
 | `mcidentity-rune-bukkit` | The plugin: `MCIdentityRunePlugin`, the runtime service, the change event, GUI, listeners, and commands. |
 
 Declare them `compileOnly` and add `MCIdentityRune` to your `plugin.yml` `depend` or
@@ -42,13 +42,26 @@ dependencies {
   Never block on one from a game thread.
 * **Optional over null.** Absent data is `Optional.empty()` or an empty map.
 
-## Equipping a rune
+## The provider
 
-Use `RuneProvider#equipRune(playerUuid, slot, runeCode)`. It fills an empty slot and its
-future says whether the slot now holds the rune. It is false when the slot was filled, the
-player holds the rune in another slot, the code is not registered, or the write failed.
+`MCIdentityRuneProvider` is the whole API. Get it from Bukkit's services manager once
+MCIdentityRune is enabled; `load` gives null otherwise:
 
+```java
+MCIdentityRuneProvider runes = getServer().getServicesManager().load(MCIdentityRuneProvider.class);
+runes.getEquippedRunes(playerUuid)
+        .thenAccept(slots -> /* slot number to rune code, off the game thread */);
+```
+
+It offers `createRune`, `getRunes`, `getEquippedRunes`, `equipRune` and `setEquippedRune`.
+None of them checks a permission or fires `MCIdentityRuneSetEvent`, which only `/rune` uses.
+
+`equipRune(playerUuid, slot, runeCode)` fills an empty slot and its future says whether the
+slot now holds the rune. SQLite, MySQL and PostgreSQL also refuse a rune held in another
+slot. MongoDB refuses only a filled slot, and the central server replaces what the slot holds.
 `setEquippedRune` replaces what the slot held, and clears the slot when the code is null.
+
+A rune is only a stored code. This plugin gives it no effect.
 
 ## What the API does not offer
 

@@ -11,7 +11,7 @@ author: MCOriax
 description: A universal rune add-on plugin for SpigotMC, PaperMC, and Folia
 
 # MCLibs holds the code this plugin shares with other MCEngine family plugins.
-# MCIdentity owns the worn profession; an MCIdentity older than 6.0.0 makes this
+# MCIdentity owns the worn profession; an MCIdentity older than 7.0.0 makes this
 # plugin disable itself.
 depend:
   - MCLibs

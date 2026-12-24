@@ -8,7 +8,7 @@ import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcoriax.mcidentity.bukkit.config.DatabaseOptions;
 import io.github.mcoriax.mcidentity.bukkit.storage.StorageRetry;
-import io.github.mcoriax.mcidentity.common.MCIdentityManager;
+import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 import io.github.mcoriax.mcidentityrune.api.db.IMCIdentityRuneDB;
 import io.github.mcoriax.mcidentityrune.bukkit.bridge.mcagents.BukkitRuneToolPort;
 import io.github.mcoriax.mcidentityrune.bukkit.commands.MCIdentityRuneCommand;
@@ -19,6 +19,7 @@ import io.github.mcoriax.mcidentityrune.common.MCIdentityRuneProvider;
 import io.github.mcoriax.mcidentityrune.tools.GetMyRunesTool;
 import io.github.mcoriax.mcidentityrune.tools.ListRuneTypesTool;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
@@ -37,12 +38,13 @@ import java.util.List;
 public class MCIdentityRunePlugin extends JavaPlugin {
 
     /** The lowest MCIdentity version this add-on runs on. */
-    private static final String MINIMUM_CORE_VERSION = "6.0.0";
+    private static final String MINIMUM_CORE_VERSION = "7.0.0";
 
     /** A class that exists only in {@value #MINIMUM_CORE_VERSION} and later, as text so that naming it never loads it. */
-    private static final String CORE_CLASS = "io.github.mcoriax.mcidentity.bukkit.storage.StorageRetry";
+    private static final String CORE_CLASS = "io.github.mcoriax.mcidentity.common.IdentityServer";
 
     private StorageRetry storage;
+    private IMCIdentityRuneDB database;
     private MCIdentityRuneProvider provider;
     private volatile MCIdentityRuneService service;
 
@@ -69,12 +71,18 @@ public class MCIdentityRunePlugin extends JavaPlugin {
         getLogger().info("AI agent model: " + (agentsSettings.globalModel(Modality.TEXT)
                 ? "global (MCAgents)" : agentsSettings.model(Modality.TEXT)));
 
+        MCIdentityProvider identity = getServer().getServicesManager().load(MCIdentityProvider.class);
+        if (identity == null) {
+            getLogger().severe("MCIdentity is not enabled. Disabling...");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         PlatformScheduler scheduler = PlatformSchedulers.create(this);
         if (!startStorage(scheduler)) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        service = new MCIdentityRuneService(scheduler, provider, MCIdentityManager::getActiveProfession);
+        service = new MCIdentityRuneService(scheduler, provider, identity::getActiveProfession);
 
         PluginCommand command = getCommand("rune");
         command.setExecutor(new MCIdentityRuneCommand(service, scheduler));
@@ -83,17 +91,20 @@ public class MCIdentityRunePlugin extends JavaPlugin {
         BukkitRuneToolPort port = new BukkitRuneToolPort(this);
         AgentServices.register(this, List.of(new GetMyRunesTool(port), new ListRuneTypesTool(port)));
 
+        getServer().getServicesManager().register(
+                MCIdentityRuneProvider.class, provider, this, ServicePriority.Normal);
         getLogger().info("MCIdentityRunePlugin has been enabled!");
     }
 
     @Override
     public void onDisable() {
         service = null;
+        getServer().getServicesManager().unregisterAll(this);
         if (storage != null) {
             storage.stop();
         }
-        if (provider != null) {
-            provider.shutdown();
+        if (database != null) {
+            database.shutdown();
         }
         getLogger().info("MCIdentityRunePlugin has been disabled!");
     }
@@ -105,7 +116,6 @@ public class MCIdentityRunePlugin extends JavaPlugin {
      */
     private boolean startStorage(PlatformScheduler scheduler) {
         String type = getConfig().getString("database.type", "sqlite");
-        IMCIdentityRuneDB database;
         try {
             database = MCIdentityRuneManager.createDatabase(type,
                     DatabaseOptions.read(getConfig(), getDataFolder(), type, "mcidentityrune.db"));

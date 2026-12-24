@@ -1,90 +1,100 @@
 package io.github.mcoriax.mcidentityrune.common;
 
-import io.github.mcoriax.mcidentityrune.api.RuneProvider;
 import io.github.mcoriax.mcidentityrune.api.db.IMCIdentityRuneDB;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
 
 import java.util.Collection;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * The facade every caller goes through, and the singleton integrating plugins
- * resolve.
+ * The whole API of MCIdentityRune. Get it from Bukkit's services manager under
+ * this class.
  *
- * <p>It normalises rune codes and delegates to whichever backend the server
- * configured, so nothing above it ever sees SQL, Mongo, or HTTP.</p>
+ * <p>A rune type has a code, a name and an optional item. A player holds runes
+ * in numbered slots, keyed by their player UUID, whichever profession they wear.
+ * The plugin's menu shows slots 1 to 10, and slot 10 is the ultimate. A rune is
+ * only a stored code: MCIdentityRune gives it no effect. Rune codes ignore letter
+ * case and are returned in lower case.</p>
  *
- * <p>Every method takes the player's own UUID: since MCIdentity 5.0.0 a player
- * has one character and their runes belong to it.</p>
+ * <p>Every function may be called on any thread and none blocks. A future
+ * completes on a storage thread, so go back to the player's thread before you use
+ * the server API. When storage fails, a warning is logged: a read then gives an
+ * empty result and a write still completes.</p>
+ *
+ * <p>These functions check no permission, no worn profession and no slot number,
+ * and fire no event. Only the {@code /rune} command does.</p>
  */
-public class MCIdentityRuneProvider implements RuneProvider {
+public class MCIdentityRuneProvider {
 
-    /**
-     * The singleton instance, published for integrating plugins.
-     */
-    public static volatile MCIdentityRuneProvider instance;
-
-    /**
-     * The configured storage backend.
-     */
     private final IMCIdentityRuneDB database;
 
     /**
-     * Creates the provider and publishes it as the singleton.
-     * @param database The configured storage backend.
+     * Creates the provider over a storage backend. Only MCIdentityRune does this.
+     * @param database The storage backend.
      */
     public MCIdentityRuneProvider(IMCIdentityRuneDB database) {
         this.database = Objects.requireNonNull(database, "database");
-        instance = this;
     }
 
-    /** {@inheritDoc} */
-    @Override
+    /**
+     * Registers a rune type. A code that already exists is kept as it is.
+     * @param systemCode The unique code, not null.
+     * @param displayName The name players see, not null.
+     * @param item The Base64 item of the type, or null when it has none.
+     * @return A future that completes once the write ran.
+     */
     public CompletableFuture<Void> createRune(String systemCode, String displayName, String item) {
-        return database.createRune(lower(systemCode), displayName, item);
+        return database.createRune(RuneCodes.lower(systemCode), displayName, item);
     }
 
-    /** {@inheritDoc} */
-    @Override
+    /**
+     * Reads every registered rune type from storage.
+     * @return A future with the types, in no fixed order.
+     */
     public CompletableFuture<Collection<Rune>> getRunes() {
         return database.getRunes();
     }
 
-    /** {@inheritDoc} */
-    @Override
+    /**
+     * Reads the runes a player holds from storage, online or not.
+     * @param playerUuid The player's UUID, not null.
+     * @return A future with slot number to rune code, empty when the player holds none.
+     * @throws NullPointerException When {@code playerUuid} is null.
+     */
     public CompletableFuture<Map<Integer, String>> getEquippedRunes(UUID playerUuid) {
-        return database.getEquippedRunes(playerUuid);
+        return database.getEquippedRunes(Objects.requireNonNull(playerUuid, "playerUuid"));
     }
 
-    /** {@inheritDoc} */
-    @Override
+    /**
+     * Puts a registered rune into an empty slot. SQLite, MySQL and PostgreSQL refuse a filled slot
+     * and a rune the player holds in another slot. MongoDB refuses only a filled slot. The central
+     * server replaces what the slot holds.
+     * @param playerUuid The player's UUID, not null.
+     * @param slot The slot number.
+     * @param runeCode The rune code, not null.
+     * @return A future with true when the slot now holds the rune, false when it was refused, the
+     *         code is not registered or the write failed.
+     * @throws NullPointerException When {@code playerUuid} or {@code runeCode} is null.
+     */
     public CompletableFuture<Boolean> equipRune(UUID playerUuid, int slot, String runeCode) {
-        return database.equipRune(playerUuid, slot, lower(runeCode));
+        return database.equipRune(Objects.requireNonNull(playerUuid, "playerUuid"), slot,
+                RuneCodes.lower(Objects.requireNonNull(runeCode, "runeCode")));
     }
 
-    /** {@inheritDoc} */
-    @Override
+    /**
+     * Overwrites a slot, or clears it. Give a registered code: what an unregistered one does
+     * depends on the storage.
+     * @param playerUuid The player's UUID, not null.
+     * @param slot The slot number.
+     * @param runeCode The rune code, or null to clear the slot.
+     * @return A future that completes once the write ran.
+     * @throws NullPointerException When {@code playerUuid} is null.
+     */
     public CompletableFuture<Void> setEquippedRune(UUID playerUuid, int slot, String runeCode) {
-        return database.setEquippedRune(playerUuid, slot, lower(runeCode));
-    }
-
-    /**
-     * Releases the backend's resources.
-     */
-    public void shutdown() {
-        database.shutdown();
-    }
-
-    /**
-     * Lower-cases a code, preserving null so a clear stays a clear.
-     * @param value The raw code.
-     * @return The lower-cased code, or null.
-     */
-    private static String lower(String value) {
-        return value == null ? null : value.toLowerCase(Locale.ROOT);
+        return database.setEquippedRune(Objects.requireNonNull(playerUuid, "playerUuid"), slot,
+                RuneCodes.lower(runeCode));
     }
 }

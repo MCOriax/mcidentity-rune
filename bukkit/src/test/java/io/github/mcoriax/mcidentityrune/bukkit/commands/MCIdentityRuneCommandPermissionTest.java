@@ -1,7 +1,7 @@
 package io.github.mcoriax.mcidentityrune.bukkit.commands;
 
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
-import io.github.mcoriax.mcidentityrune.api.RuneProvider;
+import io.github.mcoriax.mcidentityrune.common.MCIdentityRuneProvider;
 import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
 import io.github.mcoriax.mcidentityrune.bukkit.permission.Permissions;
 import io.github.mcoriax.mcidentityrune.bukkit.tabcompleter.MCIdentityRuneTabCompleter;
@@ -64,7 +64,7 @@ class MCIdentityRuneCommandPermissionTest {
     @DisplayName("/rune list without its node never reads the registry")
     void testListRefusedWithoutNode() {
         MCIdentityRuneService service = mock(MCIdentityRuneService.class);
-        RuneProvider provider = mock(RuneProvider.class);
+        MCIdentityRuneProvider provider = mock(MCIdentityRuneProvider.class);
         when(service.provider()).thenReturn(provider);
 
         assertTrue(run(service, holding(), "list"));
@@ -75,7 +75,7 @@ class MCIdentityRuneCommandPermissionTest {
     @DisplayName("/rune register without its node never writes the registry")
     void testRegisterRefusedWithoutNode() {
         MCIdentityRuneService service = mock(MCIdentityRuneService.class);
-        RuneProvider provider = mock(RuneProvider.class);
+        MCIdentityRuneProvider provider = mock(MCIdentityRuneProvider.class);
         when(service.provider()).thenReturn(provider);
 
         assertTrue(run(service, holding(Permissions.ADMIN), "register", "ember", "Ember"));

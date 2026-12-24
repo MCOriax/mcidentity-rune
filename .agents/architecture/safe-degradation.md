@@ -10,7 +10,7 @@ related:
 source-paths:
   - common/
   - bukkit/
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Safe Degradation
@@ -39,5 +39,5 @@ correct; another player's data is not.
 ## Startup
 
 The server does not load this plugin without MCLibs or MCIdentity. An MCIdentity
-older than 6.0.0, an unknown `database.type` and a `central_server.url` that is not
+older than 7.0.0, an unknown `database.type` and a `central_server.url` that is not
 http or https each disable it with a severe log message.

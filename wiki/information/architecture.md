@@ -30,7 +30,7 @@ across SQLite, MySQL, PostgreSQL, MongoDB, and the central REST server.
    bukkit (GUI, commands, listeners)
         │
         ▼
-   provider facade  ──▶  SQLite | MySQL | PostgreSQL | MongoDB | central server
+   MCIdentityRuneProvider  ──▶  SQLite | MySQL | PostgreSQL | MongoDB | central server
         │
         ▼
    identity_runes, identity_equipped_runes

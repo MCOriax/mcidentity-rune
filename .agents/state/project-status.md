@@ -9,7 +9,7 @@ updated: 2026-12-24
 # Project Status
 
 > [!abstract] Snapshot
-> `mcidentity-rune` is at version 0.11.1. It adds runes with per-player equip slots to the MCIdentity core plugin on SpigotMC, PaperMC and Folia from one universal jar. The plugin ships disabled: `enable: false` in `config.yml` until an operator turns it on. It needs the MCLibs and MCIdentity plugins. The build and tests pass; 0.11.0 has not been run on a live server.
+> `mcidentity-rune` is at version 0.11.1. It adds runes with per-player equip slots to the MCIdentity core plugin on SpigotMC, PaperMC and Folia from one universal jar. The plugin ships disabled: `enable: false` in `config.yml` until an operator turns it on. It needs the MCLibs and MCIdentity plugins. The build and tests pass; 0.11.1 has not been run on a live server.
 
 ## Implemented Capabilities
 

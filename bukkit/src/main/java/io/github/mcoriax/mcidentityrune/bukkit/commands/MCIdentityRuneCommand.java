@@ -70,5 +70,7 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
                 + ChatColor.DARK_GRAY + " — equip a rune");
         sender.sendMessage(ChatColor.GRAY + "  /rune clear <slot>"
                 + ChatColor.DARK_GRAY + " — clear a slot");
+        sender.sendMessage(ChatColor.GRAY + "  /rune version check"
+                + ChatColor.DARK_GRAY + " — check for a newer version");
     }
 }

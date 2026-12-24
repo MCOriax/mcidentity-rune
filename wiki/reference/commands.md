@@ -11,6 +11,7 @@ All commands live under `/rune`.
 | `/rune register <code> <display name>` | Register a rune type. Holding an item stores it as the type's template. | `mcoriax.mcidentity.rune.command.register` | `op` |
 | `/rune set <slot> <code>` | Equip a rune into one of your **empty** slots. | `mcoriax.mcidentity.rune.command.set` | `op` |
 | `/rune clear <slot>` | Empty a slot. The only way an assignment is ever removed. | `mcoriax.mcidentity.rune.command.clear` | `op` |
+| `/rune version check` | Checks for a newer version, see [Version check](#version-check). | `mcoriax.mcidentity.rune.command.version` | `op` |
 
 ## Permissions
 
@@ -21,14 +22,15 @@ All commands live under `/rune`.
 | `mcoriax.mcidentity.rune.command.register` | `op` | `/rune register` |
 | `mcoriax.mcidentity.rune.command.set` | `op` | `/rune set` |
 | `mcoriax.mcidentity.rune.command.clear` | `op` | `/rune clear` |
-| `mcoriax.mcidentity.rune.admin` | `op` | Every administrative command at once (`register`, `set`, `clear`) |
+| `mcoriax.mcidentity.rune.command.version` | `op` | `/rune version check` |
+| `mcoriax.mcidentity.rune.admin` | `op` | Every administrative command at once (`register`, `set`, `clear`, `version`) |
 | `mcoriax.mcidentity.rune.*` | `op` | Every command in this plugin |
 
 ## How the nodes are checked
 
 * Every subcommand checks **its own** node before it does anything. Holding
   `mcoriax.mcidentity.rune.command.set` is enough for `/rune set`; the `.admin`
-  parent is a convenience that grants all three administrative nodes, not an extra
+  parent is a convenience that grants all four administrative nodes, not an extra
   requirement.
 * A sender without the node is told so and nothing else happens — no storage read,
   no write.
@@ -57,3 +59,13 @@ Moving a rune is therefore deliberate: `/rune clear <slot>` first, then
 
 `/rune` acts on your own runes. With no worn profession the command reports that
 and does nothing, and the base `player` profession has no rune slots.
+
+## Version check
+
+`/rune version check` compares the running version with the newest `v{version}` tag of
+[MCOriax/mcidentity-rune](https://github.com/MCOriax/mcidentity-rune) and tells you the result. The plugin does the same
+once after every server start, and writes the result to the server log. A `/reload` does not
+repeat it. The command needs `mcoriax.mcidentity.rune.command.version`, which operators have by default.
+
+The repository is private, so the check needs a GitHub token that may read it. Put it in
+`version_check.token` of `config.yml`, or in the environment variable `GITHUB_TOKEN`.

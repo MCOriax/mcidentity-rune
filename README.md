@@ -44,6 +44,11 @@ Start here:
 
 The project website is <https://mcoriax.github.io/>.
 
+## Skills
+
+[`skills/`](skills/) holds one self-contained guide for each job another plugin has with this
+one: registering, reading and equipping runes, refusing a change and giving runes an effect.
+
 ## License
 
 See [`LICENSE`](LICENSE).

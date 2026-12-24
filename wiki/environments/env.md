@@ -89,7 +89,7 @@ The nine modality keys (`text`, `image`, `video`, `speech`, `decisions`, `embedd
 `agents.model` in a `config.yml` from before 0.4.0 is not read. Move its value to
 `agents.text`.
 
-Other plugins read the resolved pair from `MCIdentityRunePlugin#getAgentsModel()` and
+Other plugins read the resolved pair from `MCIdentityRuneProvider#getAgentsModel()` and
 `#getAgentsToken()`; `#getAgentsSettings()` returns the block as configured. On enable
 the plugin logs `AI agent model: global (MCAgents)` or the explicit model. The key is
 never logged.

@@ -36,6 +36,7 @@ updated: 2026-12-05
 ## Key Boundaries
 
 - `MCIdentityRuneProvider` is the whole API and only delegates; commands, menus and tools go through it. See [Decision 0006](.agents/decisions/0006-one-api-file.md).
+- `MCIdentityRunePlugin` holds only what the server calls and hands it to `MCIdentityRuneLifecycle`. Put API in `MCIdentityRuneProvider`, never in the plugin class.
 - Touch only `identity_runes` and `identity_equipped_runes`, keyed by the player UUID. See [Storage Ownership](.agents/storage/storage-ownership.md) and [Rune Data Model](.agents/storage/rune-data-model.md).
 - `api` and `common` never import a platform type. See [Module Isolation](.agents/architecture/module-isolation.md).
 - Nothing blocks a game or region thread. See [Folia Threading Model](.agents/threading/folia-threading-model.md).

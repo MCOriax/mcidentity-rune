@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentityrune.common;
 
+import io.github.mcengine.mclibs.api.agent.AgentAccess;
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcoriax.mcidentityrune.api.db.IMCIdentityRuneDB;
 
 import org.junit.jupiter.api.Test;
@@ -7,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -31,7 +34,8 @@ class MCIdentityRuneProviderTest {
     void codesReachStorageInLowerCase() {
         IMCIdentityRuneDB database = mock(IMCIdentityRuneDB.class);
         UUID player = UUID.randomUUID();
-        MCIdentityRuneProvider provider = new MCIdentityRuneProvider(database);
+        MCIdentityRuneProvider provider = new MCIdentityRuneProvider(database,
+                new AgentAccess(new AgentsSettings(null, null), Optional::empty));
 
         provider.equipRune(player, 1, "EmBer");
         provider.setEquippedRune(player, 1, null);

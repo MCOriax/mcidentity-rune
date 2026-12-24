@@ -33,5 +33,5 @@ own thread. There is no single "main thread".
   schedules through `PlatformScheduler`.
 * `PlatformScheduler` comes from MCLibs. `PlatformSchedulers.create(plugin)`
   returns the Folia or the Bukkit one, bound to this plugin's own instance.
-* `MCIdentityRunePlugin` creates it once at enable and hands it to the classes
+* `MCIdentityRuneLifecycle` creates it once at enable and hands it to the classes
   that need it. There is no static registry.

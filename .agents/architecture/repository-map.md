@@ -40,7 +40,7 @@ Root package for every module: `io.github.mcoriax.mcidentityrune`.
 | Storage backends — SQLite, MySQL, PostgreSQL, MongoDB, and the central REST server | `common/…/common/db/`, `common/…/common/central/` | `wiki/reference/database.md` |
 | Shared SQL implementation every relational backend extends | `common/…/common/db/AbstractSqlRuneDB.java` | — |
 | The stored rune shape every backend returns | `common/…/common/db/StoredRune.java` | — |
-| Plugin class: start and stop order, storage start-up, the core version check | `bukkit/…/bukkit/MCIdentityRunePlugin.java` | `wiki/information/architecture.md` |
+| Start and stop order, storage start-up, the core version check | `bukkit/…/bukkit/MCIdentityRuneLifecycle.java` | `wiki/information/architecture.md` |
 | The runtime facade (`MCIdentityRuneService`) and the two equip rules it applies (`RuneSlotRules`) | `bukkit/…/bukkit/` | `wiki/information/runes.md` |
 | Commands and tab completion — `MCIdentityRuneCommand` dispatches and checks the node; one `RuneSubcommand` class per subcommand | `bukkit/…/bukkit/commands/`, `bukkit/…/bukkit/tabcompleter/` | `wiki/reference/commands.md` |
 | Permission nodes | `bukkit/…/bukkit/permission/Permissions.java` | `wiki/reference/commands.md` |

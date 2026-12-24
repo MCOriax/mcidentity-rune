@@ -2,10 +2,10 @@ package io.github.mcoriax.mcidentityrune.bukkit.bridge.mcagents;
 
 import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
 import io.github.mcoriax.mcidentityrune.api.model.Rune;
-import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRunePlugin;
 import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
 import io.github.mcoriax.mcidentityrune.bukkit.gui.RuneGuiLayout;
 import io.github.mcoriax.mcidentityrune.tools.RuneToolPort;
+import org.bukkit.Server;
 
 import java.util.Collection;
 import java.util.Map;
@@ -13,6 +13,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 /**
  * The live server behind the MCAgents rune tools.
@@ -26,18 +27,21 @@ import java.util.concurrent.CompletableFuture;
  */
 public final class BukkitRuneToolPort implements RuneToolPort {
 
-    private final MCIdentityRunePlugin plugin;
+    private final Server server;
+    private final Supplier<MCIdentityRuneService> running;
 
     /**
-     * @param plugin This plugin.
+     * @param server  The running server.
+     * @param running The runtime facade, or null while the plugin is not running.
      */
-    public BukkitRuneToolPort(MCIdentityRunePlugin plugin) {
-        this.plugin = Objects.requireNonNull(plugin, "plugin");
+    public BukkitRuneToolPort(Server server, Supplier<MCIdentityRuneService> running) {
+        this.server = Objects.requireNonNull(server, "server");
+        this.running = Objects.requireNonNull(running, "running");
     }
 
     @Override
     public boolean isOnlinePlayer(UUID playerUuid) {
-        return plugin.getServer().getPlayer(playerUuid) != null;
+        return server.getPlayer(playerUuid) != null;
     }
 
     @Override
@@ -67,7 +71,7 @@ public final class BukkitRuneToolPort implements RuneToolPort {
 
     /** The tools turn the exception into their error answer. */
     private MCIdentityRuneService service() {
-        MCIdentityRuneService service = plugin.getRuneService();
+        MCIdentityRuneService service = running.get();
         if (service == null) {
             throw new IllegalStateException("MCIdentityRune is not running");
         }

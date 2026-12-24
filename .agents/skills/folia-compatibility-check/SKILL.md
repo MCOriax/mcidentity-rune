@@ -22,7 +22,7 @@ For each changed file, answer:
 1. Does it call the database? Is that on the `DatabaseWorker` (through the provider), not the calling thread?
 2. Does a future callback touch a `Player`, an `Inventory` or the world? Is it wrapped in `PlatformScheduler.runForEntity(player, ...)`?
 3. Does a listener, command or click handler call `join()`, `get()` or otherwise block?
-4. Does anything use `Bukkit.getScheduler()` directly instead of the MCLibs `PlatformScheduler` that `MCIdentityRunePlugin` creates?
+4. Does anything use `Bukkit.getScheduler()` directly instead of the MCLibs `PlatformScheduler` that `MCIdentityRuneLifecycle` creates?
 5. Is a lock held across a database call?
 
 Report each violation with the file, the line and the correct call.

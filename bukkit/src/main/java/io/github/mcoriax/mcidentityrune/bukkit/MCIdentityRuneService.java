@@ -15,6 +15,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * The runtime facade every listener and command goes through.
@@ -24,6 +26,8 @@ import java.util.function.Supplier;
  * reading or writing the runes keyed by their own UUID.</p>
  */
 public final class MCIdentityRuneService {
+
+    private static final Logger LOGGER = Logger.getLogger(MCIdentityRuneService.class.getName());
 
     private final PlatformScheduler scheduler;
     private final MCIdentityRuneProvider provider;
@@ -85,7 +89,7 @@ public final class MCIdentityRuneService {
      * @param player   The player performing the change.
      * @param slot     The rune slot number.
      * @param runeCode The rune code to equip, or null to clear the slot.
-     * @return A future completing with the outcome.
+     * @return A future completing with the outcome. It never fails.
      */
     public CompletableFuture<RuneSetResult> setRune(Player player, int slot, String runeCode) {
         ActiveProfession worn = activeProfession(player.getUniqueId()).orElse(null);
@@ -100,7 +104,12 @@ public final class MCIdentityRuneService {
         if (!changing.add(playerUuid)) {
             return CompletableFuture.completedFuture(RuneSetResult.CHANGE_PENDING);
         }
-        return change(player, playerUuid, slot, RuneSlotRules.normalise(runeCode))
+        return CompletableFuture.completedFuture(playerUuid)
+                .thenCompose(uuid -> change(player, uuid, slot, RuneSlotRules.normalise(runeCode)))
+                .exceptionally(error -> {
+                    LOGGER.log(Level.WARNING, "A rune slot could not be saved", error);
+                    return RuneSetResult.STORAGE_FAILED;
+                })
                 .whenComplete((result, error) -> changing.remove(playerUuid));
     }
 
@@ -199,7 +208,9 @@ public final class MCIdentityRuneService {
         CANCELLED,
         /** Another change of this player is not finished yet. */
         CHANGE_PENDING,
-        /** The rune is not registered, or storage failed. */
-        NOT_STORED
+        /** The rune is not registered. */
+        NOT_STORED,
+        /** Storage failed, so nothing is known to be changed. */
+        STORAGE_FAILED
     }
 }

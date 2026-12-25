@@ -24,8 +24,8 @@ import java.util.concurrent.CompletableFuture;
  *
  * <p>Every function may be called on any thread and none blocks. A future
  * completes on a storage thread, so go back to the player's thread before you use
- * the server API. When storage fails, a warning is logged: a read then gives an
- * empty result and a write still completes.</p>
+ * the server API. When storage fails, a read gives an empty result and logs a
+ * warning, and the future of a write fails.</p>
  *
  * <p>These functions check no permission, no worn profession and no slot number,
  * and fire no event. Only the {@code /rune} command does.</p>
@@ -50,9 +50,10 @@ public class MCIdentityRuneProvider {
      * @param systemCode The unique code, not null.
      * @param displayName The name players see, not null.
      * @param item The Base64 item of the type, or null when it has none.
-     * @return A future that completes once the write ran.
+     * @return A future with true when registered, and false when the code already exists. Fails
+     *         when storage fails.
      */
-    public CompletableFuture<Void> createRune(String systemCode, String displayName, String item) {
+    public CompletableFuture<Boolean> createRune(String systemCode, String displayName, String item) {
         return database.createRune(RuneCodes.lower(systemCode), displayName, item);
     }
 
@@ -80,8 +81,8 @@ public class MCIdentityRuneProvider {
      * @param playerUuid The player's UUID, not null.
      * @param slot The slot number.
      * @param runeCode The rune code, not null.
-     * @return A future with true when the slot now holds the rune, false when it was refused, the
-     *         code is not registered or the write failed.
+     * @return A future with true when the slot now holds the rune, false when it was refused or
+     *         the code is not registered. Fails when storage fails.
      * @throws NullPointerException When {@code playerUuid} or {@code runeCode} is null.
      */
     public CompletableFuture<Boolean> equipRune(UUID playerUuid, int slot, String runeCode) {
@@ -91,11 +92,12 @@ public class MCIdentityRuneProvider {
 
     /**
      * Overwrites a slot, or clears it. Give a registered code: what an unregistered one does
-     * depends on the storage.
+     * depends on the storage. Clear a rune from its other slot first: a SQL database refuses the
+     * same rune twice.
      * @param playerUuid The player's UUID, not null.
      * @param slot The slot number.
      * @param runeCode The rune code, or null to clear the slot.
-     * @return A future that completes once the write ran.
+     * @return A future that completes once the slot is stored. Fails when storage fails or refuses.
      * @throws NullPointerException When {@code playerUuid} is null.
      */
     public CompletableFuture<Void> setEquippedRune(UUID playerUuid, int slot, String runeCode) {

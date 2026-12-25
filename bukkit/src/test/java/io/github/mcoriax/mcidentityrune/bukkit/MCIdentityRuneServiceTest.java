@@ -138,6 +138,21 @@ class MCIdentityRuneServiceTest {
     }
 
     @Test
+    @DisplayName("A failed write is reported, and the next change is taken")
+    void testFailedWriteIsReported() {
+        MCIdentityRuneProvider provider = holding(Map.of(3, "ember"));
+        when(provider.setEquippedRune(PLAYER, 3, null))
+                .thenReturn(CompletableFuture.failedFuture(new IllegalStateException("down")))
+                .thenReturn(CompletableFuture.completedFuture(null));
+
+        onServer(scheduler -> {
+            MCIdentityRuneService service = new MCIdentityRuneService(scheduler, provider, wearing("miner"));
+            assertEquals(MCIdentityRuneService.RuneSetResult.STORAGE_FAILED, service.setRune(player(), 3, null).join());
+            assertEquals(MCIdentityRuneService.RuneSetResult.CLEARED, service.setRune(player(), 3, null).join());
+        });
+    }
+
+    @Test
     @DisplayName("A slot another server filled first is reported as filled")
     void testSlotFilledByAnotherServer() {
         MCIdentityRuneProvider provider = mock(MCIdentityRuneProvider.class);

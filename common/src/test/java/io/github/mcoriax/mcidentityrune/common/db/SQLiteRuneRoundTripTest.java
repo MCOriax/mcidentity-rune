@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -49,10 +50,10 @@ class SQLiteRuneRoundTripTest {
     @Test
     @DisplayName("Registering the same code twice is harmless")
     void testRegistryIdempotent() {
-        database.createRune("ember", "Ember", null).join();
-        database.createRune("ember", "Ember", null).join();
+        assertTrue(database.createRune("ember", "Ember", null).join());
+        assertFalse(database.createRune("ember", "New name", null).join());
 
-        assertEquals(1, database.getRunes().join().size());
+        assertEquals("Ember", database.getRunes().join().iterator().next().getDisplayName());
     }
 
     @Test
@@ -94,6 +95,30 @@ class SQLiteRuneRoundTripTest {
         assertTrue(database.equipRune(OTHER_PLAYER, 1, "ember").join());
 
         assertEquals(Map.of(1, "ember"), database.getEquippedRunes(PLAYER).join());
+    }
+
+    @Test
+    @DisplayName("A refused replacement keeps the old rune and fails")
+    void testRefusedReplacementChangesNothing() {
+        database.createRune("ember", "Ember", null).join();
+        database.createRune("frost", "Frost", null).join();
+        database.setEquippedRune(PLAYER, 1, "ember").join();
+        database.setEquippedRune(PLAYER, 2, "frost").join();
+
+        assertThrows(CompletionException.class, () -> database.setEquippedRune(PLAYER, 2, "ember").join());
+        assertThrows(CompletionException.class, () -> database.setEquippedRune(PLAYER, 2, "unknown").join());
+
+        assertEquals(Map.of(1, "ember", 2, "frost"), database.getEquippedRunes(PLAYER).join());
+    }
+
+    @Test
+    @DisplayName("A write that failed is not reported as done")
+    void testFailedWriteReachesTheCaller(@TempDir Path tempDir) {
+        SQLiteDB unreachable = new SQLiteDB(tempDir.resolve("missing/runes.db").toString());
+
+        assertThrows(CompletionException.class, () -> unreachable.createRune("ember", "Ember", null).join());
+        assertThrows(CompletionException.class, () -> unreachable.equipRune(PLAYER, 1, "ember").join());
+        assertThrows(CompletionException.class, () -> unreachable.setEquippedRune(PLAYER, 1, null).join());
     }
 
     @Test
@@ -172,7 +197,7 @@ class SQLiteRuneRoundTripTest {
     @Test
     @DisplayName("Shutdown waits for the writes already queued")
     void testShutdownWaitsForQueuedWrites() {
-        CompletableFuture<Void> last = null;
+        CompletableFuture<Boolean> last = null;
         for (int i = 0; i < 40; i++) {
             last = database.createRune("rune" + i, "Rune", null);
         }

@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentityrune.common.db;
 
+import com.mongodb.ConnectionString;
+import com.mongodb.MongoClientSettings;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
@@ -21,7 +23,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 /**
@@ -34,8 +38,7 @@ import java.util.logging.Logger;
  * time.</p>
  *
  * <p>Failure semantics mirror the SQL backends: reads resolve to their neutral
- * fallback and writes complete normally after logging, while
- * {@link #initializeSchema()} completes exceptionally.</p>
+ * fallback, and writes and {@link #initializeSchema()} complete exceptionally.</p>
  */
 public class MongoDB implements IMCIdentityRuneDB {
 
@@ -86,7 +89,10 @@ public class MongoDB implements IMCIdentityRuneDB {
      * @param dbName The database name.
      */
     public MongoDB(String uri, String dbName) {
-        this.mongoClient = MongoClients.create(uri);
+        // A connection that stopped answering must not hold a worker thread. The URI may set its own limit.
+        this.mongoClient = MongoClients.create(MongoClientSettings.builder()
+                .applyToSocketSettings(socket -> socket.readTimeout(30, TimeUnit.SECONDS))
+                .applyConnectionString(new ConnectionString(uri)).build());
         this.database = this.mongoClient.getDatabase(dbName);
         this.worker = createWorker();
     }
@@ -120,14 +126,13 @@ public class MongoDB implements IMCIdentityRuneDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> createRune(String systemCode, String displayName, String item) {
-        return worker.write(() -> database.getCollection(RUNES).updateOne(
+    public CompletableFuture<Boolean> createRune(String systemCode, String displayName, String item) {
+        return change(() -> database.getCollection(RUNES).updateOne(
                 Filters.eq(SYSTEM_CODE, systemCode),
                 Updates.combine(
-                        Updates.setOnInsert(SYSTEM_CODE, systemCode),
-                        Updates.set("display_name", displayName),
-                        Updates.set("item", item)),
-                new UpdateOptions().upsert(true)));
+                        Updates.setOnInsert("display_name", displayName),
+                        Updates.setOnInsert("item", item)),
+                new UpdateOptions().upsert(true)).getUpsertedId() != null);
     }
 
     /** {@inheritDoc} */
@@ -168,20 +173,19 @@ public class MongoDB implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Boolean> equipRune(UUID playerUuid, int slot, String runeCode) {
-        AtomicBoolean equipped = new AtomicBoolean();
-        return worker.write(() -> {
+        return change(() -> {
             if (database.getCollection(RUNES).find(Filters.eq(SYSTEM_CODE, runeCode)).first() == null) {
-                return;
+                return false;
             }
             MongoCollection<Document> players = database.getCollection(EQUIPPED);
             Bson player = Filters.eq("_id", playerUuid.toString());
             String field = SLOTS_FIELD + "." + slot;
             // $expr is not allowed in an upsert, so the player's document is created first.
             players.updateOne(player, Updates.setOnInsert(SLOTS_FIELD, new Document()), new UpdateOptions().upsert(true));
-            equipped.set(players.updateOne(
+            return players.updateOne(
                     Filters.and(player, Filters.exists(field, false), Filters.expr(holdsNo(runeCode))),
-                    Updates.set(field, runeCode)).getModifiedCount() == 1);
-        }).thenApply(done -> equipped.get());
+                    Updates.set(field, runeCode)).getModifiedCount() == 1;
+        });
     }
 
     /** Builds the condition that no slot of the matched player holds the rune. */
@@ -194,7 +198,7 @@ public class MongoDB implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> setEquippedRune(UUID playerUuid, int slot, String runeCode) {
-        return worker.write(() -> {
+        return change(() -> {
             MongoCollection<Document> equipped = database.getCollection(EQUIPPED);
             String field = SLOTS_FIELD + "." + slot;
             if (runeCode == null) {
@@ -203,7 +207,15 @@ public class MongoDB implements IMCIdentityRuneDB {
                 equipped.updateOne(Filters.eq("_id", playerUuid.toString()),
                         Updates.set(field, runeCode), new UpdateOptions().upsert(true));
             }
+            return null;
         });
+    }
+
+    /** Runs a write whose failure reaches the caller. */
+    private <T> CompletableFuture<T> change(Supplier<T> action) {
+        AtomicReference<T> result = new AtomicReference<>();
+        return worker.writeOrThrow(() -> result.set(action.get()), "The runes could not be saved")
+                .thenApply(done -> result.get());
     }
 
     /** {@inheritDoc} */

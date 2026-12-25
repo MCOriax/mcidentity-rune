@@ -1,5 +1,7 @@
 package io.github.mcoriax.mcidentityrune.common.db;
 
+import io.github.mcengine.mclibs.common.MCLibsProvider;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -36,10 +38,12 @@ public class PostgreSQLDB extends AbstractSqlRuneDB {
      * @param database The database name.
      * @param username The connection username.
      * @param password The connection password.
+     * @param verifyTls Whether to refuse a server without a valid certificate.
      */
-    public PostgreSQLDB(String host, int port, String database, String username, String password) {
+    public PostgreSQLDB(String host, int port, String database, String username, String password,
+                        boolean verifyTls) {
         super(4, "MCIdentityRune-PostgreSQL");
-        this.url = "jdbc:postgresql://" + host + ":" + port + "/" + database;
+        this.url = MCLibsProvider.postgresqlUrl(host, port, database, verifyTls);
         this.username = username;
         this.password = password;
         loadDriver("org.postgresql.Driver");
@@ -56,7 +60,7 @@ public class PostgreSQLDB extends AbstractSqlRuneDB {
     protected String[] schemaStatements() {
         return new String[] {
             "CREATE TABLE IF NOT EXISTS identity_runes (id SERIAL PRIMARY KEY, system_code VARCHAR(255) UNIQUE NOT NULL, display_name VARCHAR(255) NOT NULL, item TEXT)",
-            "CREATE TABLE IF NOT EXISTS identity_equipped_runes (player_uuid VARCHAR(36) NOT NULL, rune_id INT NOT NULL, slot_number INT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (player_uuid, slot_number), FOREIGN KEY (rune_id) REFERENCES identity_runes(id))"
+            "CREATE TABLE IF NOT EXISTS identity_equipped_runes (player_uuid VARCHAR(36) NOT NULL, rune_id INT NOT NULL, slot_number INT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (player_uuid, slot_number), UNIQUE (player_uuid, rune_id), FOREIGN KEY (rune_id) REFERENCES identity_runes(id))"
         };
     }
 
@@ -64,13 +68,5 @@ public class PostgreSQLDB extends AbstractSqlRuneDB {
     @Override
     protected String insertRuneIgnoreSql() {
         return "INSERT INTO identity_runes (system_code, display_name, item) VALUES (?, ?, ?) ON CONFLICT (system_code) DO NOTHING";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String upsertEquippedRuneSql() {
-        return "INSERT INTO identity_equipped_runes (player_uuid, rune_id, slot_number) "
-             + "VALUES (?, (SELECT id FROM identity_runes WHERE system_code = ?), ?) "
-             + "ON CONFLICT (player_uuid, slot_number) DO UPDATE SET rune_id = EXCLUDED.rune_id";
     }
 }

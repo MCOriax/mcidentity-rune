@@ -46,7 +46,7 @@ public class SQLiteDB extends AbstractSqlRuneDB {
     protected String[] schemaStatements() {
         return new String[] {
             "CREATE TABLE IF NOT EXISTS identity_runes (id INTEGER PRIMARY KEY AUTOINCREMENT, system_code VARCHAR(255) UNIQUE NOT NULL, display_name VARCHAR(255) NOT NULL, item TEXT)",
-            "CREATE TABLE IF NOT EXISTS identity_equipped_runes (player_uuid VARCHAR(36) NOT NULL, rune_id INT NOT NULL, slot_number INT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (player_uuid, slot_number), FOREIGN KEY (rune_id) REFERENCES identity_runes(id))"
+            "CREATE TABLE IF NOT EXISTS identity_equipped_runes (player_uuid VARCHAR(36) NOT NULL, rune_id INT NOT NULL, slot_number INT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (player_uuid, slot_number), UNIQUE (player_uuid, rune_id), FOREIGN KEY (rune_id) REFERENCES identity_runes(id))"
         };
     }
 
@@ -54,12 +54,5 @@ public class SQLiteDB extends AbstractSqlRuneDB {
     @Override
     protected String insertRuneIgnoreSql() {
         return "INSERT OR IGNORE INTO identity_runes (system_code, display_name, item) VALUES (?, ?, ?)";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String upsertEquippedRuneSql() {
-        return "INSERT OR REPLACE INTO identity_equipped_runes (player_uuid, rune_id, slot_number) "
-             + "VALUES (?, (SELECT id FROM identity_runes WHERE system_code = ?), ?)";
     }
 }

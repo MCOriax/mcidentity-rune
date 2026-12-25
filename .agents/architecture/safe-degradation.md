@@ -10,18 +10,19 @@ related:
 source-paths:
   - common/
   - bukkit/
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Safe Degradation
 
-## Reads and writes fail soft
+## Reads fail soft, writes report
 
 A database that is briefly unreachable must not break the game:
 
 * A failed read resolves to its neutral fallback — an empty map or an empty
   optional — and logs. The player sees an empty GUI, not an error screen.
-* A failed write logs and completes. It never throws into a listener.
+* A failed write fails its future. `MCIdentityRuneService` logs it and answers
+  `STORAGE_FAILED`, so the player is never told that a lost change was saved.
 * Never retry in a tight loop, and never block a region thread waiting.
 
 ## Schema setup fails loud
@@ -40,4 +41,4 @@ correct; another player's data is not.
 
 The server does not load this plugin without MCLibs or MCIdentity. An MCIdentity
 older than 7.0.0, an unknown `database.type` and a `central_server.url` that is not
-http or https each disable it with a severe log message.
+https (http is allowed only to this machine) each disable it with a severe log message.

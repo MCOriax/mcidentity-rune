@@ -39,7 +39,7 @@ public final class MCIdentityRuneManager {
      * @param options The connection settings for that backend.
      * @return The backend.
      * @throws IllegalArgumentException If the type is not one this plugin supports, or the central
-     *                                  server URL is not an HTTP URL.
+     *                                  server URL is not https.
      */
     public static IMCIdentityRuneDB createDatabase(String type, Map<String, Object> options) {
         String normalized = type == null ? "" : type.trim().toLowerCase(Locale.ROOT);
@@ -50,13 +50,15 @@ public final class MCIdentityRuneManager {
                     integer(options, "port", 3306),
                     string(options, DATABASE_KEY, DEFAULT_DATABASE),
                     string(options, "username", "root"),
-                    string(options, "password", ""));
+                    string(options, "password", ""),
+                    Boolean.parseBoolean(string(options, "ssl", "false")));
             case "postgresql", "postgres" -> new PostgreSQLDB(
                     string(options, "host", "localhost"),
                     integer(options, "port", 5432),
                     string(options, DATABASE_KEY, DEFAULT_DATABASE),
                     string(options, "username", "postgres"),
-                    string(options, "password", ""));
+                    string(options, "password", ""),
+                    Boolean.parseBoolean(string(options, "ssl", "false")));
             case "mongodb", "mongo" -> new MongoDB(
                     string(options, "uri", "mongodb://localhost:27017"),
                     string(options, DATABASE_KEY, DEFAULT_DATABASE));

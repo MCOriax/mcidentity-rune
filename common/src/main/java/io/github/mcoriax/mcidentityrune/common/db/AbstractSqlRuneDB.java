@@ -15,22 +15,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Logger;
 
 /**
  * Base class for JDBC-backed {@link IMCIdentityRuneDB} implementations.
  *
  * <p>All query logic shared by the SQLite, MySQL, and PostgreSQL backends lives
- * here; concrete subclasses supply only their connection and the handful of
- * statements whose syntax genuinely differs (schema DDL, insert-ignore, and the
- * upsert). Every operation runs asynchronously on a dedicated daemon executor
+ * here; concrete subclasses supply only their connection and the statements
+ * whose syntax genuinely differs (schema DDL and insert-ignore). Every operation runs asynchronously on a dedicated daemon executor
  * and opens a short-lived connection, so no external connection pool is
  * required and the game thread is never blocked.</p>
  *
- * <p>Failure semantics: reads resolve to their neutral fallback after logging
- * and writes complete normally after logging, while
- * {@link #initializeSchema()} completes exceptionally so callers can retry.</p>
+ * <p>Failure semantics: reads resolve to their neutral fallback after logging,
+ * and writes and {@link #initializeSchema()} complete exceptionally.</p>
  */
 public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
 
@@ -40,14 +38,17 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
     private static final Logger LOGGER = Logger.getLogger(AbstractSqlRuneDB.class.getName());
 
     /**
-     * Equips into an empty slot in one statement, so two servers cannot both
-     * fill it: the primary key refuses the second one.
+     * Equips into an empty slot in one statement. When two servers do it at the
+     * same moment, the keys on the slot and on the rune refuse the second one.
      */
     private static final String EQUIP_SQL =
             "INSERT INTO identity_equipped_runes (player_uuid, rune_id, slot_number) "
             + "SELECT ?, r.id, ? FROM identity_runes r WHERE r.system_code = ? AND NOT EXISTS "
             + "(SELECT 1 FROM identity_equipped_runes e WHERE e.player_uuid = ? "
             + "AND (e.slot_number = ? OR e.rune_id = r.id))";
+
+    /** The class of SQL states a key or a foreign key answers with. */
+    private static final String CONSTRAINT_VIOLATION = "23";
 
     /**
      * Runs every database operation off the game thread.
@@ -101,13 +102,6 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
      */
     protected abstract String insertRuneIgnoreSql();
 
-    /**
-     * Supplies the equipped-rune upsert with (player_uuid, rune system_code,
-     * slot_number) parameters.
-     * @return The dialect-specific SQL.
-     */
-    protected abstract String upsertEquippedRuneSql();
-
     // --- IMCIdentityRuneDB ---
 
     /** {@inheritDoc} */
@@ -124,13 +118,13 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Void> createRune(String systemCode, String displayName, String item) {
-        return write(conn -> {
+    public CompletableFuture<Boolean> createRune(String systemCode, String displayName, String item) {
+        return change(conn -> {
             try (PreparedStatement ps = conn.prepareStatement(insertRuneIgnoreSql())) {
                 ps.setString(1, systemCode);
                 ps.setString(2, displayName);
                 ps.setString(3, item);
-                ps.executeUpdate();
+                return ps.executeUpdate() == 1;
             }
         });
     }
@@ -175,39 +169,61 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Boolean> equipRune(UUID playerUuid, int slot, String runeCode) {
-        AtomicBoolean equipped = new AtomicBoolean();
-        return write(conn -> {
+        return change(conn -> {
             try (PreparedStatement ps = conn.prepareStatement(EQUIP_SQL)) {
                 ps.setString(1, playerUuid.toString());
                 ps.setInt(2, slot);
                 ps.setString(3, runeCode);
                 ps.setString(4, playerUuid.toString());
                 ps.setInt(5, slot);
-                equipped.set(ps.executeUpdate() == 1);
+                return ps.executeUpdate() == 1;
+            } catch (SQLException e) {
+                if (e.getSQLState() != null && e.getSQLState().startsWith(CONSTRAINT_VIOLATION)) {
+                    return false;
+                }
+                throw e;
             }
-        }).thenApply(done -> equipped.get());
+        });
     }
 
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Void> setEquippedRune(UUID playerUuid, int slot, String runeCode) {
-        return write(conn -> {
-            if (runeCode == null) {
-                String sql = "DELETE FROM identity_equipped_runes WHERE player_uuid = ? AND slot_number = ?";
-                try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                    ps.setString(1, playerUuid.toString());
-                    ps.setInt(2, slot);
-                    ps.executeUpdate();
+        return change(conn -> {
+            conn.setAutoCommit(false);
+            try {
+                clearSlot(conn, playerUuid, slot);
+                if (runeCode != null) {
+                    fillSlot(conn, playerUuid, slot, runeCode);
                 }
-            } else {
-                try (PreparedStatement ps = conn.prepareStatement(upsertEquippedRuneSql())) {
-                    ps.setString(1, playerUuid.toString());
-                    ps.setString(2, runeCode);
-                    ps.setInt(3, slot);
-                    ps.executeUpdate();
-                }
+                conn.commit();
+                return null;
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
             }
         });
+    }
+
+    private static void clearSlot(Connection conn, UUID playerUuid, int slot) throws SQLException {
+        String sql = "DELETE FROM identity_equipped_runes WHERE player_uuid = ? AND slot_number = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, playerUuid.toString());
+            ps.setInt(2, slot);
+            ps.executeUpdate();
+        }
+    }
+
+    /** An unregistered code has no id, which the table refuses. */
+    private static void fillSlot(Connection conn, UUID playerUuid, int slot, String runeCode) throws SQLException {
+        String sql = "INSERT INTO identity_equipped_runes (player_uuid, rune_id, slot_number) "
+                   + "VALUES (?, (SELECT id FROM identity_runes WHERE system_code = ?), ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, playerUuid.toString());
+            ps.setString(2, runeCode);
+            ps.setInt(3, slot);
+            ps.executeUpdate();
+        }
     }
 
     /** {@inheritDoc} */
@@ -218,8 +234,11 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
 
     // --- Internal helpers ---
 
-    private CompletableFuture<Void> write(SqlConsumer action) {
-        return worker.write(() -> withConnection(action));
+    /** Runs a write whose failure reaches the caller. */
+    private <T> CompletableFuture<T> change(SqlFunction<T> action) {
+        AtomicReference<T> result = new AtomicReference<>();
+        return worker.writeOrThrow(() -> withConnection(conn -> result.set(action.apply(conn))),
+                "The runes could not be saved").thenApply(done -> result.get());
     }
 
     private <T> CompletableFuture<T> read(T fallback, SqlFunction<T> action) {

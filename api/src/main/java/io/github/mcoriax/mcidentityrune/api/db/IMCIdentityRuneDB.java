@@ -17,10 +17,8 @@ import java.util.concurrent.CompletableFuture;
  * <p>Every slot operation is keyed by the player's own UUID.</p>
  *
  * <p>Failure semantics: reads resolve to their neutral fallback (an empty
- * collection or map) after logging, and writes complete normally after logging,
- * so a briefly unreachable database never breaks the game. Only
- * {@link #initializeSchema()} completes exceptionally, because a server with no
- * schema cannot store anything.</p>
+ * collection or map) after logging. A write that failed completes exceptionally,
+ * so nobody is told that something was saved when it was not.</p>
  */
 public interface IMCIdentityRuneDB {
 
@@ -38,9 +36,10 @@ public interface IMCIdentityRuneDB {
      * @param systemCode The unique rune code, lower-cased by the caller.
      * @param displayName The human facing name.
      * @param item The Base64 item template, or null when the type has none.
-     * @return A future that completes when registered.
+     * @return A future containing true when registered, and false when the code already
+     *         exists and was kept as it is.
      */
-    CompletableFuture<Void> createRune(String systemCode, String displayName, String item);
+    CompletableFuture<Boolean> createRune(String systemCode, String displayName, String item);
 
     /**
      * Retrieves every registered rune type.
@@ -62,8 +61,7 @@ public interface IMCIdentityRuneDB {
      * @param slot The slot number.
      * @param runeCode The rune system code.
      * @return A future containing whether the slot now holds the rune. False when the slot was
-     *         filled, the player holds the rune in another slot, the code is not registered, or
-     *         the write failed.
+     *         filled, the player holds the rune in another slot, or the code is not registered.
      */
     CompletableFuture<Boolean> equipRune(UUID playerUuid, int slot, String runeCode);
 
@@ -71,7 +69,8 @@ public interface IMCIdentityRuneDB {
      * Equips a rune into a slot, or clears the slot.
      *
      * <p>Equipping into an occupied slot replaces whatever was there. Other
-     * slots are never touched.</p>
+     * slots are never touched. A SQL database refuses a rune the player holds in
+     * another slot, and the future then fails.</p>
      * @param playerUuid The UUID of the player.
      * @param slot The slot number.
      * @param runeCode The rune system code, or null to clear the slot.

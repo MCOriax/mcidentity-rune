@@ -101,6 +101,8 @@ final class RuneSlotChange {
                     "Your last rune change is still being saved. Try again in a moment.");
             case NOT_STORED -> CHAT.error(player, Messages.plain(runeCode)
                     + " was not equipped. Check that /rune list shows it, then try again.");
+            case STORAGE_FAILED -> CHAT.error(player,
+                    "Rune slot " + slot + " could not be saved. Look at /rune, then try again later.");
         }
     }
 }

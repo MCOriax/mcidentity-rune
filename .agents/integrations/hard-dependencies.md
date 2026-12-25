@@ -9,7 +9,7 @@ related:
 source-paths:
   - bukkit/src/main/resources/plugin.yml
   - bukkit/
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Hard Dependencies
@@ -30,7 +30,7 @@ in `plugin.yml`. MCAgents, MCMultiverse and MCRealm are `softdepend:` only.
   logs a severe message and disables itself. That check only runs when the
   plugin class links, so no field, parameter or return type the JVM resolves
   while loading it may come from the core; `MCIdentityRunePluginTest` proves it.
-* The minimum MCLibs version is 0.5.0, and MCAgents 7.0.0 for the AI tools.
+* The minimum MCLibs version is 0.8.0, and MCAgents 7.0.0 for the AI tools.
 * Both are `compileOnly` and never bundled or shaded. The server provides their jars.
 * Never copy a class that MCLibs or MCIdentity publishes: see [[0005-shared-code-from-mclibs]].
 * Another hard dependency needs an explicit decision from the owner.

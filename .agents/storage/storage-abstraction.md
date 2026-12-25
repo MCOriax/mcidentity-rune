@@ -10,7 +10,7 @@ related:
 source-paths:
   - api/
   - common/
-updated: 2026-12-23
+updated: 2026-12-25
 ---
 
 # Storage Abstraction
@@ -29,13 +29,14 @@ never changes a caller.
 ## Rules
 
 * The three SQL dialects share their query logic in one abstract base; a
-  subclass supplies only its connection and the handful of statements whose
-  syntax genuinely differs (schema DDL, insert-ignore, upserts).
+  subclass supplies only its connection and the statements whose syntax genuinely
+  differs (schema DDL, insert-ignore).
 * Reads resolve to a neutral fallback on failure — an empty map, an empty
-  optional — and log. Writes complete after logging. Only schema initialization
-  fails loudly, because a server with no schema cannot work.
+  optional — and log. A failed write and a failed schema setup fail their future.
 * `DatabaseWorker` and `CentralStorageClient` from the core own the threads, the
   fallbacks and the wait on shutdown; a backend holds only its queries.
+* The JDBC addresses come from `MCLibsProvider.mysqlUrl` and `postgresqlUrl`, which set
+  the time limits and TLS. MongoDB has a 30 second read limit, which the URI can change.
 * Never leak a JDBC or Mongo type out of the storage package.
 * Adding a column means updating every backend in the same change, including
   MongoDB's document shape.

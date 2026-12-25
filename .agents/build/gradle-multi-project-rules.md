@@ -31,7 +31,7 @@ jar. A module `build.gradle` holds only what differs, and `api` needs none.
   `bukkit`, so the published `bukkit` does not drag it in.
 * The core's `mcidentity-common` and `mcidentity-bukkit`, at
   `mcidentity-core-version` from `gradle.properties`, and the MCLibs
-  `plugin-libs-*` libraries are `compileOnly` and never shaded (see
+  `mclibs-*` libraries are `compileOnly` and never shaded (see
   [[hard-dependencies|Hard Dependencies]]). They come from the GitHub Packages
   registries named in `packageRepositories`.
 

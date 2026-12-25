@@ -70,7 +70,7 @@ public final class RuneRegistrar {
             return;
         }
         runes.createRune("strength", "Rune of Strength", null)
-                .thenCompose(done -> runes.getRunes())
+                .thenCompose(created -> runes.getRunes())
                 .thenAccept(types -> types.forEach(
                         type -> logger.info(type.getSystemCode() + ": " + type.getDisplayName())));
     }
@@ -87,13 +87,14 @@ if (getServer().getPluginManager().isPluginEnabled("MCIdentityRune")) {
 
 3. Know the contract:
 
-   - `CompletableFuture<Void> createRune(String systemCode, String displayName, String item)`. The code is stored in
-     lower case. A code that exists is kept as it is, so calling this on every start is safe and never renames a rune.
-   - `item` is a Base64 `ItemStack` written with `BukkitObjectOutputStream`, or `null`. It describes how the rune looks.
+   - `CompletableFuture<Boolean> createRune(String systemCode, String displayName, String item)`. The code is stored in
+     lower case. A code that exists is kept as it is, so calling this on every start is safe and never renames a rune: the future
+     then holds `false`.
+   - `item` is the text of `StoredItems.encode(new ItemStack[] {item})` from MCLibs, or `null`. It describes how the rune looks.
    - `CompletableFuture<Collection<Rune>> getRunes()`, in no fixed order.
      `io.github.mcoriax.mcidentityrune.api.model.Rune` has `getSystemCode()`, `getDisplayName()`, `getItem()`.
-   - The tables are created just after the server starts. A write made before that, or while storage is down, is
-     logged as a warning and still completes. Check with `getRunes()` and register again if the code is missing.
+   - The tables are created just after the server starts. A write made before that, or while storage is down, fails
+     its future. Handle it with `exceptionally` and register again later.
    - Call it from any thread. The future completes on a storage thread, so go back to the player's thread (on Folia the
      entity scheduler) before you use the server API. Never `join()` it on a game thread.
 

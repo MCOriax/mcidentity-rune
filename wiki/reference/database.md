@@ -21,7 +21,7 @@ database cannot be reached at start, the plugin tries again until it can.
 | Table | Contents |
 |---|---|
 | `identity_runes` | The registry of rune types: a unique system code, a display name, and an optional Base64 `item` template. |
-| `identity_equipped_runes` | Which rune a player holds in which slot, keyed by `(player_uuid, slot_number)`. |
+| `identity_equipped_runes` | Which rune a player holds in which slot, keyed by `(player_uuid, slot_number)`. A player holds a rune in one slot only, also when two servers write at once. |
 
 Every row is keyed by the player's own UUID. The tables are created with
 `player_uuid` from the start; there is no migration from the old

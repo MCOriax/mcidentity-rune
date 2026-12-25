@@ -4,7 +4,7 @@
 
 * **Java 25** or newer.
 * A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3` or `26.4` API line.
-* **MCLibs 0.7.0 or newer** installed and enabled, a hard dependency.
+* **MCLibs 0.8.0 or newer** installed and enabled, a hard dependency.
 * **MCIdentity 7.0.0 or newer** installed and enabled, a hard dependency. On an
   older core this plugin logs an error and disables itself.
 * **MCAgents 7.0.0 or newer**, optional, for the
@@ -39,4 +39,4 @@ needed. The universal jar is `build/libs/MCIdentityRune-<version>.jar`.
 The build compiles against the published MCIdentity and MCLibs libraries from GitHub
 Packages, which needs `GITHUB_ACTOR` and `GITHUB_TOKEN` in the environment (a token
 with `read:packages`). Offline, run `./gradlew publishToMavenLocal` in the
-MCIdentity and MCLibs (`plugin-libs`) checkouts first and add `mavenLocal()` through a Gradle init script.
+MCIdentity and MCLibs (`mclibs`) checkouts first and add `mavenLocal()` through a Gradle init script.

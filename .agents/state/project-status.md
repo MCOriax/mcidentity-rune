@@ -31,9 +31,9 @@ updated: 2026-12-25
 ## Versions and Environment
 
 - Project version 0.12.0: `project-version` in `gradle.properties`.
-- Core plugin compiled against, 7.2.0: `mcidentity-core-version` in `gradle.properties`.
-- Convention plugin `io.github.mcengine.build-logic` 0.5.0: `build.gradle`. It brings Shadow.
-- MCLibs libraries 0.7.0: the module `build.gradle` files.
+- Core plugin compiled against, 7.4.1: `mcidentity-core-version` in `gradle.properties`.
+- Convention plugin `io.github.mcengine.build-logic` 0.5.1: `build.gradle`. It brings Shadow.
+- MCLibs libraries 0.8.0: the module `build.gradle` files.
 - Java 25 toolchain ([[java-25-toolchain]]).
 
 ## Last Change

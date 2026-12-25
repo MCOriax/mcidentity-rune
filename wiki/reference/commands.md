@@ -8,7 +8,7 @@ All commands live under `/rune`.
 |---|---|---|---|
 | `/rune` | Open your Rune GUI. | `mcoriax.mcidentity.rune.command.use` | everyone |
 | `/rune list` | List every registered rune type. | `mcoriax.mcidentity.rune.command.list` | everyone |
-| `/rune register <code> <display name>` | Register a rune type. Holding an item stores it as the type's template. | `mcoriax.mcidentity.rune.command.register` | `op` |
+| `/rune register <code> <display name>` | Register a rune type. Holding an item stores it as the type's template. A code that exists is not changed. | `mcoriax.mcidentity.rune.command.register` | `op` |
 | `/rune set <slot> <code>` | Equip a rune into one of your **empty** slots. | `mcoriax.mcidentity.rune.command.set` | `op` |
 | `/rune clear <slot>` | Empty a slot. The only way an assignment is ever removed. | `mcoriax.mcidentity.rune.command.clear` | `op` |
 | `/rune version check` | Checks for a newer version, see [Version check](#version-check). | `mcoriax.mcidentity.rune.command.version` | `op` |
@@ -50,7 +50,8 @@ An assignment is permanent, so `/rune set` refuses rather than writing over a ru
 | The slot already holds a rune | Rune slot N already holds a rune. An assignment is permanent, so clear the slot before setting it. |
 | You already hold that rune elsewhere | You already hold `<code>` in another slot. A rune is held in one slot or none. |
 | Your previous set or clear is not stored yet | Your last rune change is still being saved. Try again in a moment. |
-| The code is not registered, or the database did not answer | `<code>` was not equipped. Check that /rune list shows it, then try again. |
+| The code is not registered | `<code>` was not equipped. Check that /rune list shows it, then try again. |
+| The storage did not answer | Rune slot `<slot>` could not be saved. Look at /rune, then try again later. |
 
 Moving a rune is therefore deliberate: `/rune clear <slot>` first, then
 `/rune set`. See [runes.md](../information/runes.md) for the rules themselves.

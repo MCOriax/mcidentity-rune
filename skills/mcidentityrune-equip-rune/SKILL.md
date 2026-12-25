@@ -90,8 +90,8 @@ if (getServer().getPluginManager().isPluginEnabled("MCIdentityRune")) {
 
    - `CompletableFuture<Boolean> equipRune(UUID playerUuid, int slot, String runeCode)`. A null UUID or code throws
      `NullPointerException`. Codes ignore letter case.
-   - `false`: the slot is filled, the player holds the rune in another slot, the code is not registered, or the write
-     failed.
+   - `false`: the slot is filled, the player holds the rune in another slot, or the code is not registered.
+   - The future fails when the storage does not answer.
    - The menu shows slots 1 to 10. Slot 10 is the ultimate. Other numbers are stored but not shown.
    - Call it from any thread. The future completes on a storage thread, so go back to the player's thread (on Folia the
      entity scheduler) before you use the server API. Never `join()` it on a game thread.

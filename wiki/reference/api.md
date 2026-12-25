@@ -59,6 +59,8 @@ None of them checks a permission or fires `MCIdentityRuneSetEvent`, which only `
 `equipRune(playerUuid, slot, runeCode)` fills an empty slot and its future says whether the
 slot now holds the rune. It refuses a filled slot and a rune the player holds in another slot.
 `setEquippedRune` replaces what the slot held, and clears the slot when the code is null.
+`createRune` says whether it created the type; a code that exists is not changed.
+The future of a write fails when the storage fails, so handle that case.
 
 A rune is only a stored code. This plugin gives it no effect.
 

@@ -31,12 +31,17 @@ database:
     database: "mcidentityrune"
     username: "root"
     password: "password"
+    # false encrypts the connection when the server can. true also refuses a server
+    # without a valid certificate for the host above; use it for a remote database.
+    ssl: false
   postgresql:
     host: "localhost"
     port: 5432
     database: "mcidentityrune"
     username: "postgres"
     password: "password"
+    # As for mysql.
+    ssl: false
   mongodb:
     uri: "mongodb://localhost:27017"
     database: "mcidentityrune"
@@ -44,13 +49,17 @@ database:
 # Central server owning all rune data, used when database.type is
 # "central". Every game server on the network points at the same deployment.
 central_server:
-  # Base URL of the central server (no trailing slash)
+  # Base URL of the central server (no trailing slash). https only, except http to this machine
   url: "https://server.com"
-  # Bearer token matching the central server MCCENTRAL_SERVER_API_KEY value
+  # An issued key of the central server (mcc_...), recommended: one per game server, with
+  # only the scope it needs. The master key (MCCENTRAL_SERVER_API_KEY) works too.
   token: ""
   # HTTP request timeout in seconds
   timeout_seconds: 10
 ```
+
+A database that does not answer is given up after at most 30 seconds, so a stuck connection
+cannot block the storage of runes for good.
 
 ## AI agent model and key
 
@@ -95,4 +104,5 @@ never logged.
 * This plugin's database is **its own**. Pointing it at the same server as the
   core plugin is fine — it still only creates and touches its own tables — but
   it is never required to share one.
-* The central server token is a secret. Never commit a filled-in `config.yml`.
+* The central server token is a secret. Give each game server its own issued key; the plugin
+  signs its requests with it and never sends it. Never commit a filled-in `config.yml`.

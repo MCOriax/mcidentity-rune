@@ -39,8 +39,8 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcoriax:mcidentity-rune-api:0.12.0'
-    compileOnly 'io.github.mcoriax:mcidentity-rune-common:0.12.0'
+    compileOnly 'io.github.mcoriax:mcidentity-rune-api:0.13.0'
+    compileOnly 'io.github.mcoriax:mcidentity-rune-common:0.13.0'
 }
 ```
 

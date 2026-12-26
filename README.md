@@ -60,5 +60,5 @@ one: registering, reading and equipping runes, refusing a change and giving rune
 MCIdentityRune is open core. You may use, change and sell it under the
 [MCOriax Open Core License](LICENSE), which is the MIT License with one added condition: if
 you build on it, fork it, distribute it or sell it, say where the original comes from and
-link to <https://github.com/MCOriax/mcidentity>.
+link to <https://github.com/MCOriax/mcidentity-rune>.
 [Read what this means](https://mcengine.github.io/license/).

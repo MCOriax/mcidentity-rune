@@ -9,12 +9,12 @@ related:
 source-paths:
   - bukkit/
   - gradle.properties
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Secret Management
 
-* Database credentials and the central server token live in `config.yml` and are
+* Database credentials and the central server token live in `settings.yml` and are
   read at enable time. Never hardcode them and never commit a filled-in config.
 * `central_server.token` should hold an issued key (`mcc_...`), one per game server. MCLibs
   signs the requests with it and does not send it. The master key also works.

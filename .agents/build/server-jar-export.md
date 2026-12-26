@@ -8,7 +8,7 @@ related:
   - "[[gradle-multi-project-rules]]"
 source-paths:
   - bukkit/
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Server Jar Export
@@ -20,7 +20,7 @@ attaches the same jar to the GitHub release.
 
 ## Checks before shipping
 
-* The jar holds one `plugin.yml` and one `config.yml`, both from `bukkit`.
+* The jar holds one `plugin.yml` and one `settings.yml`, both from `bukkit`.
 * No Bukkit, Folia, MCLibs, MCIdentity or database driver class is inside it.
 * `depend` still names MCLibs and MCIdentity, and there is no `libraries` block: MCLibs
   provides the drivers.

@@ -50,7 +50,7 @@ repositories {
 dependencies {
     compileOnly 'io.github.mcoriax:mcidentity-rune-api:0.14.0'
     compileOnly 'io.github.mcoriax:mcidentity-rune-common:0.14.0'
-    compileOnly 'io.github.mcengine:mclibs-bukkit:0.9.0'
+    compileOnly 'io.github.mcengine:mclibs-bukkit:0.13.0'
 }
 ```
 

@@ -10,7 +10,7 @@ packages sit under `io.github.mcoriax.mcidentityrune`.
 |---|---|
 | `api` | Pure Java contracts: the rune model and the persistence interface. |
 | `common` | Pure Java logic and the storage backends. |
-| `bukkit` | The plugin on every server: `MCIdentityRuneLifecycle`, the Rune GUI, listeners, and commands. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
+| `bukkit` | The plugin on every server: `MCIdentityRuneLifecycle`, the Rune GUI, listeners, and commands. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 | `tools` | Pure Java MCAgents AI tools, run by the optional MCAgents plugin. See [`agent-tools.md`](../reference/agent-tools.md). |
 
 ## Storage architecture
@@ -22,7 +22,7 @@ skill add-on, which is storage free:
 * A rune is a permanent slot assignment on a player. Equipped state has to survive a relog and follow the player, which
   an item cannot do.
 
-It creates and owns `identity_runes` and `identity_equipped_runes`, selected with `database.type` in `config.yml`
+It creates and owns `identity_runes` and `identity_equipped_runes`, selected with `database.type` in the settings
 across SQLite, MySQL, PostgreSQL, MongoDB, and the central REST server.
 
 ```text

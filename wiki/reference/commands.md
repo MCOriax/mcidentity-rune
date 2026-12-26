@@ -13,6 +13,18 @@ All commands live under `/rune`.
 | `/rune clear <slot>` | Empty a slot. The only way an assignment is ever removed. | `mcoriax.mcidentity.rune.command.clear` | `op` |
 | `/rune version check` | Checks for a newer version, see [Version check](#version-check). | `mcoriax.mcidentity.rune.command.version` | `op` |
 
+## Ask the AI
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/rune ask <text>` | `mcoriax.mcidentity.rune.command.ask` | Asks the AI one question or gives it one task. |
+| `/rune chat [text]` | `mcoriax.mcidentity.rune.command.chat` | Starts a conversation. Write in the chat, and type `exit` to end it. |
+
+These need MCAgents and MCAgentsChat. The AI gets only the tools of this plugin that you may use yourself, so an answer
+costs few tokens. It asks before it changes something, as your `/agents mode` says. Wait for an answer before you send
+the next message. Everyone has both permissions.
+Changing settings also needs `mcoriax.mcidentity.rune.command.settings`, which operators have.
+
 ## Permissions
 
 | Node | Default | Grants |
@@ -69,4 +81,4 @@ once after every server start, and writes the result to the server log. A `/relo
 repeat it. The command needs `mcoriax.mcidentity.rune.command.version`, which operators have by default.
 
 The repository is private, so the check needs a GitHub token that may read it. Put it in
-`version_check.token` of `config.yml`, or in the environment variable `GITHUB_TOKEN`.
+the setting `version_check.token`, or in the environment variable `GITHUB_TOKEN`.

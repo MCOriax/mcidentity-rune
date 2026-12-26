@@ -2,7 +2,7 @@
 
 ## Choosing a backend
 
-Selected with `database.type` in `config.yml`:
+Selected with `database.type` in the settings:
 
 - **SQLite** (default) — a zero-configuration local file; works out of the box.
 - **MySQL** / MariaDB — for networks with an existing MySQL-compatible server.

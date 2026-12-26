@@ -48,7 +48,7 @@ Start here:
   equip model.
 - [Installation](wiki/environments/installation.md) — installing and building.
 
-The project website is <https://mcoriax.github.io/>.
+The project website is <https://mcengine.github.io/mcoriax/mcidentity-rune/>.
 
 ## Skills
 
@@ -57,4 +57,8 @@ one: registering, reading and equipping runes, refusing a change and giving rune
 
 ## License
 
-See [`LICENSE`](LICENSE).
+MCIdentityRune is open core. You may use, change and sell it under the
+[MCOriax Open Core License](LICENSE), which is the MIT License with one added condition: if
+you build on it, fork it, distribute it or sell it, say where the original comes from and
+link to <https://github.com/MCOriax/mcidentity>.
+[Read what this means](https://mcengine.github.io/license/).

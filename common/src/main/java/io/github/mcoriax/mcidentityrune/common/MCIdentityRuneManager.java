@@ -14,7 +14,7 @@ import java.util.Map;
  * The storage backend factory.
  *
  * <p>Pure Java: it takes the connection settings as a plain map so the bukkit
- * layer can read them from {@code config.yml} without this module ever seeing a
+ * layer can read them from the settings without this module ever seeing a
  * Bukkit type.</p>
  */
 public final class MCIdentityRuneManager {

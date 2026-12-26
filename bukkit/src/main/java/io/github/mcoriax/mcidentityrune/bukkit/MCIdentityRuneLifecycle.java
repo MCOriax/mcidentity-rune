@@ -2,10 +2,12 @@ package io.github.mcoriax.mcidentityrune.bukkit;
 
 import io.github.mcengine.mclibs.api.agent.AgentAccess;
 import io.github.mcengine.mclibs.api.agent.Modality;
+import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
+import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcoriax.mcidentity.bukkit.config.DatabaseOptions;
 import io.github.mcoriax.mcidentity.bukkit.storage.StorageRetry;
@@ -67,7 +69,7 @@ final class MCIdentityRuneLifecycle {
             return;
         }
 
-        plugin.saveDefaultConfig();
+        PluginSettings.load(plugin);
 
         AgentAccess agents = AgentsConfig.access(plugin);
         plugin.getLogger().info("AI agent model: " + (agents.settings().globalModel(Modality.TEXT)
@@ -90,6 +92,7 @@ final class MCIdentityRuneLifecycle {
         command.setExecutor(new MCIdentityRuneCommand(service, scheduler));
         command.setTabCompleter(new MCIdentityRuneTabCompleter());
         PluginVersions.enable(plugin, "rune", Permissions.VERSION);
+        AgentCommands.enable(plugin, "rune", "mcoriax.mcidentity.rune.command");
         plugin.getServer().getPluginManager().registerEvents(new RuneGuiListener(), plugin);
         BukkitRuneToolPort port = new BukkitRuneToolPort(plugin.getServer(), () -> service);
         AgentServices.register(plugin, List.of(new GetMyRunesTool(port), new ListRuneTypesTool(port)));

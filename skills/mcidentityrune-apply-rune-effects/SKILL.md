@@ -3,7 +3,7 @@ name: mcidentityrune-apply-rune-effects
 description: Lets another plugin read the runes a player has equipped in MCIdentityRune and give them effects, which MCIdentityRune itself does not. Use it when a rune should change what happens in the game.
 metadata:
   tags: agents/skill plugin/mcidentityrune
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Give Equipped Runes an Effect
@@ -50,7 +50,7 @@ repositories {
 dependencies {
     compileOnly 'io.github.mcoriax:mcidentity-rune-api:0.13.0'
     compileOnly 'io.github.mcoriax:mcidentity-rune-common:0.13.0'
-    compileOnly 'io.github.mcengine:mclibs-bukkit:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-bukkit:0.9.0'
 }
 ```
 

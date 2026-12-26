@@ -41,10 +41,10 @@ or register anything; that stays with the `/rune` commands in
 
 * The tools live in the pure Java `tools` module and are shaded into the
   universal jar. They implement the tool contract of the MCLibs plugin, which
-  MCAgents 7.0.0 or newer runs, so this plugin does not compile against MCAgents.
+  MCAgents 9.0.0 or newer runs, so this plugin does not compile against MCAgents.
 * `MCAgents` is listed under `softdepend` in `plugin.yml`, so it enables first.
   Registration happens once, at the end of this plugin's enable.
-* An MCAgents older than 7.0.0 does not offer that contract. The plugin then logs
+* An MCAgents older than 9.0.0 does not offer that contract. The plugin then logs
   the same line as without MCAgents and carries on without the tools.
 
 ## Permissions

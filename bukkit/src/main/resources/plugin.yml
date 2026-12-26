@@ -4,7 +4,7 @@ main: io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRunePlugin
 commands:
   rune:
     description: Manage your permanent rune slots
-    usage: /rune
+    usage: /rune [list|register|set|clear|ask|chat|version check]
 api-version: '1.20'
 folia-supported: true
 author: MCOriax
@@ -48,6 +48,8 @@ permissions:
       mcoriax.mcidentity.rune.command.use: true
       mcoriax.mcidentity.rune.command.list: true
       mcoriax.mcidentity.rune.admin: true
+      mcoriax.mcidentity.rune.command.ask: true
+      mcoriax.mcidentity.rune.command.chat: true
 
   mcoriax.mcidentity.rune.admin:
     description: Grants every administrative rune command
@@ -57,6 +59,7 @@ permissions:
       mcoriax.mcidentity.rune.command.set: true
       mcoriax.mcidentity.rune.command.clear: true
       mcoriax.mcidentity.rune.command.version: true
+      mcoriax.mcidentity.rune.command.settings: true
 
   mcoriax.mcidentity.rune.command.use:
     description: Open the rune menu with /rune
@@ -80,4 +83,16 @@ permissions:
 
   mcoriax.mcidentity.rune.command.version:
     description: Check for a newer version with /rune version check
+    default: op
+
+  mcoriax.mcidentity.rune.command.ask:
+    description: Ask the AI about MCIdentityRune with /rune ask. Needs MCAgentsChat.
+    default: true
+
+  mcoriax.mcidentity.rune.command.chat:
+    description: Talk to the AI about MCIdentityRune with /rune chat. Needs MCAgentsChat.
+    default: true
+
+  mcoriax.mcidentity.rune.command.settings:
+    description: Let the AI read and change the settings of MCIdentityRune for you.
     default: op

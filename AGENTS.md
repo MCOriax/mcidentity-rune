@@ -26,7 +26,7 @@ updated: 2026-12-24
 |------|---------|
 | `api/` | Pure Java contracts: `IMCIdentityRuneDB`, `Rune`. Published. |
 | `common/` | `MCIdentityRuneProvider` (the one API file), storage backends and `MCIdentityRuneManager`. Published. |
-| `bukkit/` | The plugin on every server: plugin class, runtime service, commands, rune menu, tool registration. Published. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
+| `bukkit/` | The plugin on every server: plugin class, runtime service, commands, rune menu, tool registration. Published. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 | `tools/` | MCAgents AI tools. Bundled, not published. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `skills/` | Published skills for developers of other plugins, one job per folder. |

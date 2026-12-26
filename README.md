@@ -30,6 +30,12 @@ whichever profession the player wears.
 Drop the resulting jar into `plugins/` alongside MCLibs and MCIdentity 7.0.0 or newer and restart. The
 default SQLite backend needs no configuration.
 
+## Ask the AI
+
+`/rune ask <text>` asks the AI one question, and `/rune chat` starts a conversation. The AI gets only the tools of MCIdentityRune that you
+may use, so an answer costs few tokens. Operators can change settings this way too. It needs MCAgents and MCAgentsChat. See
+[Ask the AI](wiki/reference/commands.md#ask-the-ai) and [the settings](wiki/environments/env.md).
+
 ## Documentation
 
 Full documentation lives in [`wiki/INDEX.md`](wiki/INDEX.md).

@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -103,6 +104,19 @@ class MCIdentityRuneCommandPermissionTest {
 
         assertTrue(run(service, player, "set", "1", "ember"));
         verify(service).activeProfession(uuid);
+    }
+
+    @Test
+    @DisplayName("/rune help names only the commands the sender holds")
+    void testHelpHidesRefusedSubcommands() {
+        Player player = holding(Permissions.USE, Permissions.LIST);
+
+        assertTrue(run(mock(MCIdentityRuneService.class), player, "help"));
+        verify(player).sendMessage(contains("/rune list"));
+        verify(player, never()).sendMessage(contains("/rune register"));
+        verify(player, never()).sendMessage(contains("/rune set"));
+        verify(player, never()).sendMessage(contains("/rune clear"));
+        verify(player, never()).sendMessage(contains("version"));
     }
 
     @Test

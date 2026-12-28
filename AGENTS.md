@@ -40,6 +40,7 @@ updated: 2026-12-24
 - `api` and `common` never import a platform type. See [Module Isolation](.agents/architecture/module-isolation.md).
 - Nothing blocks a game or region thread. See [Folia Threading Model](.agents/threading/folia-threading-model.md).
 - Never change `project-version` without the owner's approval. See [Repository Rules](.agents/architecture/repository-rules.md).
+- Every change is written to the log of MCLibs: `RuneLogEntries` says what a call of `IMCIdentityRuneDB` changed. Give a new storage function that changes something a case there, with a test, and never log a secret, chat text, a place or an item.
 
 ## External Integrations
 

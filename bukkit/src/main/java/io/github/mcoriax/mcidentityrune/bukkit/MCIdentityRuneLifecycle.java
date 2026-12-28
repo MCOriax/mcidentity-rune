@@ -5,6 +5,7 @@ import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
+import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
@@ -20,6 +21,7 @@ import io.github.mcoriax.mcidentityrune.bukkit.permission.Permissions;
 import io.github.mcoriax.mcidentityrune.bukkit.tabcompleter.MCIdentityRuneTabCompleter;
 import io.github.mcoriax.mcidentityrune.common.MCIdentityRuneManager;
 import io.github.mcoriax.mcidentityrune.common.MCIdentityRuneProvider;
+import io.github.mcoriax.mcidentityrune.common.RuneLogEntries;
 import io.github.mcoriax.mcidentityrune.tools.GetMyRunesTool;
 import io.github.mcoriax.mcidentityrune.tools.ListRuneTypesTool;
 import org.bukkit.command.PluginCommand;
@@ -93,6 +95,7 @@ final class MCIdentityRuneLifecycle {
         command.setTabCompleter(new MCIdentityRuneTabCompleter());
         PluginVersions.enable(plugin, "rune", Permissions.VERSION);
         AgentCommands.enable(plugin, "rune", "mcoriax.mcidentity.rune.command");
+        PluginLogs.enable(plugin, "rune", "mcoriax.mcidentity.rune.command");
         plugin.getServer().getPluginManager().registerEvents(new RuneGuiListener(), plugin);
         BukkitRuneToolPort port = new BukkitRuneToolPort(plugin.getServer(), () -> service);
         AgentServices.register(plugin, List.of(new GetMyRunesTool(port), new ListRuneTypesTool(port)));
@@ -124,8 +127,9 @@ final class MCIdentityRuneLifecycle {
     private boolean startStorage(PlatformScheduler scheduler, AgentAccess agents) {
         String type = plugin.getConfig().getString("database.type", "sqlite");
         try {
-            database = MCIdentityRuneManager.createDatabase(type,
-                    DatabaseOptions.read(plugin.getConfig(), plugin.getDataFolder(), type, "mcidentityrune.db"));
+            database = PluginLogs.of(plugin).observe(IMCIdentityRuneDB.class, MCIdentityRuneManager.createDatabase(type,
+                    DatabaseOptions.read(plugin.getConfig(), plugin.getDataFolder(), type, "mcidentityrune.db")),
+                    RuneLogEntries::describe);
         } catch (IllegalArgumentException e) {
             plugin.getLogger().severe(e.getMessage() + ". Disabling...");
             return false;

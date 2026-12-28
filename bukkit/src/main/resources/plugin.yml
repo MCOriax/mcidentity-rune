@@ -7,7 +7,7 @@ commands:
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /rune help
     # Any one of them is enough. The server hides the command from a player who has none.
-    permission: mcoriax.mcidentity.rune.command.use;mcoriax.mcidentity.rune.command.list;mcoriax.mcidentity.rune.command.register;mcoriax.mcidentity.rune.command.set;mcoriax.mcidentity.rune.command.clear;mcoriax.mcidentity.rune.command.version;mcoriax.mcidentity.rune.command.ask;mcoriax.mcidentity.rune.command.chat
+    permission: mcoriax.mcidentity.rune.command.use;mcoriax.mcidentity.rune.command.list;mcoriax.mcidentity.rune.command.register;mcoriax.mcidentity.rune.command.set;mcoriax.mcidentity.rune.command.clear;mcoriax.mcidentity.rune.command.version;mcoriax.mcidentity.rune.command.ask;mcoriax.mcidentity.rune.command.chat;mcoriax.mcidentity.rune.command.log
 api-version: '1.20'
 folia-supported: true
 author: MCOriax
@@ -63,6 +63,7 @@ permissions:
       mcoriax.mcidentity.rune.command.clear: true
       mcoriax.mcidentity.rune.command.version: true
       mcoriax.mcidentity.rune.command.settings: true
+      mcoriax.mcidentity.rune.command.log: true
 
   mcoriax.mcidentity.rune.command.use:
     description: Open the rune menu with /rune
@@ -98,4 +99,7 @@ permissions:
 
   mcoriax.mcidentity.rune.command.settings:
     description: Let the AI read and change the settings of MCIdentityRune for you.
+    default: op
+  mcoriax.mcidentity.rune.command.log:
+    description: Read the event log and the audit log of MCIdentityRune with /rune log, also through the AI.
     default: op

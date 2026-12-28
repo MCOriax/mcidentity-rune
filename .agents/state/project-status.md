@@ -22,6 +22,7 @@ updated: 2026-12-28
 - Publish and Release workflows: complete, see [Publish a Release](../skills/publish-release/SKILL.md)
 - `/rune version check` and one check after every server start, through `PluginVersions` of MCLibs.
 - `/rune ask` and `/rune chat`, and settings in the database of MCLibs: complete, see [[0008-settings-from-mclibs]]
+- `/rune log`, and every change in the event and audit log of MCLibs: complete, see [[2026-12-28-event-and-audit-log]]
 
 ## Build and Test Health
 
@@ -34,9 +35,9 @@ updated: 2026-12-28
 - Project version 0.14.3: `project-version` in `gradle.properties`.
 - Core plugin compiled against, 7.4.1: `mcidentity-core-version` in `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.5.1: `build.gradle`. It brings Shadow.
-- MCLibs libraries 0.13.0: the module `build.gradle` files.
+- MCLibs libraries 0.14.0: the module `build.gradle` files.
 - Java 25 toolchain ([[java-25-toolchain]]).
 
 ## Last Change
 
-- [[2026-12-28-command-visibility|Command Visibility]]
+- [[2026-12-28-event-and-audit-log|Event and Audit Log]]

@@ -25,6 +25,23 @@ costs few tokens. It asks before it changes something, as your `/agents mode` sa
 the next message. Everyone has both permissions.
 Changing settings also needs `mcoriax.mcidentity.rune.command.settings`, which operators have.
 
+## Event and audit log
+
+MCIdentityRune writes what happens to the log of MCLibs. `/rune log events` shows it, and `/rune log audit` shows who changed what.
+Both need `mcoriax.mcidentity.rune.command.log`, which operators have. Whoever has it can also ask the AI, with `/rune ask`.
+
+| Entry | Log | What it says |
+| --- | --- | --- |
+| `rune.equipped` | event | A rune went into a slot, or was refused. |
+| `rune.created` | audit | A rune type was registered. |
+| `rune.set` | audit | A slot was set to a rune. |
+| `rune.removed` | audit | A slot was cleared. |
+
+Every use of a command, every menu a player opens, every use of an AI tool, each changed setting, failed and slow
+database calls, warnings, the start and the stop are written too. The log never holds chat, passwords, tokens, keys,
+addresses, coordinates or items. [The log of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/logs.md)
+explains the filters and how long entries are kept.
+
 ## Permissions
 
 | Node | Default | Grants |

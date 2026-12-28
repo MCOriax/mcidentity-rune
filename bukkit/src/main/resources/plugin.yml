@@ -4,7 +4,10 @@ main: io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRunePlugin
 commands:
   rune:
     description: Manage your permanent rune slots
-    usage: /rune [list|register|set|clear|ask|chat|version check]
+    # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
+    usage: /rune help
+    # Any one of them is enough. The server hides the command from a player who has none.
+    permission: mcoriax.mcidentity.rune.command.use;mcoriax.mcidentity.rune.command.list;mcoriax.mcidentity.rune.command.register;mcoriax.mcidentity.rune.command.set;mcoriax.mcidentity.rune.command.clear;mcoriax.mcidentity.rune.command.version;mcoriax.mcidentity.rune.command.ask;mcoriax.mcidentity.rune.command.chat
 api-version: '1.20'
 folia-supported: true
 author: MCOriax

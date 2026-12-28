@@ -2,6 +2,7 @@ package io.github.mcoriax.mcidentityrune.bukkit.commands;
 
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
+import io.github.mcoriax.mcidentityrune.bukkit.permission.Permissions;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -55,22 +56,29 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
     }
 
     /**
-     * Sends the usage summary.
+     * Sends the usage summary, with the commands the recipient may run.
      * @param sender The recipient.
      */
     private static void sendHelp(CommandSender sender) {
         CHAT.info(sender, "Runes belong to you, whichever profession you wear.");
-        sender.sendMessage(ChatColor.GRAY + "  /rune"
-                + ChatColor.DARK_GRAY + " — open the rune menu");
-        sender.sendMessage(ChatColor.GRAY + "  /rune list"
-                + ChatColor.DARK_GRAY + " — list registered rune types");
-        sender.sendMessage(ChatColor.GRAY + "  /rune register <code> <display name>"
-                + ChatColor.DARK_GRAY + " — register a rune type");
-        sender.sendMessage(ChatColor.GRAY + "  /rune set <slot> <code>"
-                + ChatColor.DARK_GRAY + " — equip a rune");
-        sender.sendMessage(ChatColor.GRAY + "  /rune clear <slot>"
-                + ChatColor.DARK_GRAY + " — clear a slot");
-        sender.sendMessage(ChatColor.GRAY + "  /rune version check"
-                + ChatColor.DARK_GRAY + " — check for a newer version");
+        line(sender, Permissions.USE, "/rune", "open the rune menu");
+        line(sender, Permissions.LIST, "/rune list", "list registered rune types");
+        line(sender, Permissions.REGISTER, "/rune register <code> <display name>", "register a rune type");
+        line(sender, Permissions.SET, "/rune set <slot> <code>", "equip a rune");
+        line(sender, Permissions.CLEAR, "/rune clear <slot>", "clear a slot");
+        line(sender, Permissions.VERSION, "/rune version check", "check for a newer version");
+    }
+
+    /**
+     * Sends one help line, only to a sender holding its node.
+     * @param sender      The recipient.
+     * @param node        The node the command checks.
+     * @param usage       The command syntax.
+     * @param description What the command does.
+     */
+    private static void line(CommandSender sender, String node, String usage, String description) {
+        if (sender.hasPermission(node)) {
+            sender.sendMessage(ChatColor.GRAY + "  " + usage + ChatColor.DARK_GRAY + " — " + description);
+        }
     }
 }

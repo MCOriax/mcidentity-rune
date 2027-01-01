@@ -32,10 +32,10 @@ updated: 2027-01-01
 
 ## Versions and Environment
 
-- Project version 0.16.0: `project-version` in `gradle.properties`.
+- Project version 0.17.0: `project-version` in `gradle.properties`.
 - Compiled against MCIdentity 9.0.0 and MCIdentityProfessions 0.1.0: `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.5.1: `build.gradle`. It brings Shadow.
-- MCLibs libraries 0.14.0: the module `build.gradle` files.
+- MCLibs libraries 0.15.0: the module `build.gradle` files.
 - Java 25 toolchain ([[java-25-toolchain]]).
 
 ## Last Change

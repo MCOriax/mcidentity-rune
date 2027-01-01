@@ -5,8 +5,9 @@
 * **Java 25** or newer.
 * A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3` or `26.4` API line.
 * **MCLibs 0.14.0 or newer** installed and enabled, a hard dependency.
-* **MCIdentity 7.0.0 or newer** installed and enabled, a hard dependency. On an
+* **MCIdentity 9.0.0 or newer** installed and enabled, a hard dependency. On an
   older core this plugin logs an error and disables itself.
+* **MCIdentityProfessions 0.1.0 or newer**, optional. With MCIdentityProfessions, a player needs a profession other than `player` to use runes; without it, every player may.
 * **MCAgents 9.0.0 or newer**, optional, for the
   [AI tools](../reference/agent-tools.md).
 

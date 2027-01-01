@@ -4,8 +4,9 @@ Permanent rune slots for MCIdentity players. A standalone add-on to the core
 [MCIdentity](https://github.com/MCOriax/mcidentity) plugin, supporting
 **SpigotMC**, **PaperMC**, and **Folia** from a single universal jar.
 
-A rune is a permanent slot assignment on a player, not an item. It stays the same
-whichever profession the player wears.
+A rune is a permanent slot assignment on a player, not an item.
+[MCIdentityProfessions](https://github.com/MCOriax/mcidentity-professions) is optional: with it, a player needs a
+profession other than `player` to use runes; without it, every player may.
 
 ## Key features
 
@@ -27,7 +28,7 @@ whichever profession the player wears.
 ./gradlew :bukkit:shadowJar      # build the universal shaded jar
 ```
 
-Drop the resulting jar into `plugins/` alongside MCLibs and MCIdentity 7.0.0 or newer and restart. The
+Drop the resulting jar into `plugins/` alongside MCLibs and MCIdentity 9.0.0 or newer and restart. The
 default SQLite backend needs no configuration.
 
 ## Ask the AI

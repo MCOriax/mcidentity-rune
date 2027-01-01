@@ -9,7 +9,7 @@ What `MCIdentityRune` must do, and what it deliberately does not.
 a rune is a permanent slot assignment on a player.
 
 The rune system used to live inside the core plugin. It has been split out so
-the core can focus purely on professions and stats.
+the core stays small.
 
 ## Functional requirements
 
@@ -20,7 +20,7 @@ the core can focus purely on professions and stats.
 | R3 | An assignment is permanent. Equipping a rune into an occupied slot is refused, never replaced. |
 | R3a | A player may hold a given rune code in at most one slot. Equipping a rune it already holds is refused. |
 | R4 | Clearing a slot removes the assignment without touching other slots. |
-| R5 | A player sees and edits their own runes while wearing a profession other than the base one. |
+| R5 | A player sees and edits their own runes. With MCIdentityProfessions, only while wearing a profession other than the base one. |
 
 ## Non-functional requirements
 
@@ -31,11 +31,10 @@ the core can focus purely on professions and stats.
 | N3 | Persistence never blocks a game or region thread. |
 | N4 | Storage is selectable: SQLite, MySQL, PostgreSQL, MongoDB, or the central server. |
 | N5 | Reads fail soft to an empty result; schema initialization fails loudly. |
-| N6 | Failing to resolve the worn profession shows nothing and writes nothing. |
+| N6 | Failing to read the player, or the worn profession on a server with professions, shows nothing and writes nothing. |
 
 ## Out of scope
 
-* Professions, stats, EXP, and the worn profession — all owned by the
-  core MCIdentity plugin.
+* Identities and stats, owned by MCIdentity; professions and EXP, owned by MCIdentityProfessions.
 * Skills — owned by the separate MCIdentitySkills add-on, which stores its data on
   the item rather than in a database.

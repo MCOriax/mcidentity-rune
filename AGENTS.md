@@ -3,7 +3,7 @@ name: Agent Entry File
 description: Entry point for AI agents working in mcidentity-rune. Summarizes the repository and links to detailed docs, skills, current state, and history.
 tags:
   - agents/entry
-updated: 2026-12-24
+updated: 2027-01-01
 ---
 
 # Agent Entry File
@@ -11,14 +11,14 @@ updated: 2026-12-24
 > [!info] Audience
 > This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
-`mcidentity-rune` builds MCIdentityRune, an add-on to the MCIdentity core plugin that gives players permanent rune slots on SpigotMC, PaperMC and Folia from one universal jar. It owns two tables, `identity_runes` and `identity_equipped_runes`, and reads only the worn profession from the core.
+`mcidentity-rune` builds MCIdentityRune, an add-on to the MCIdentity core plugin that gives players permanent rune slots on SpigotMC, PaperMC and Folia from one universal jar. It owns two tables, `identity_runes` and `identity_equipped_runes`, and reads only whether a player is loaded from the core, and the worn profession from MCIdentityProfessions when installed.
 
 ## Tech Stack
 
 - Java 25 toolchain, Gradle multi-project with the committed wrapper (`gradlew`, `settings.gradle`)
 - Shared build logic from the `io.github.mcengine.build-logic` 0.5.1 plugin (`build.gradle`), which also builds the shaded jar
 - Storage: SQLite (default), MySQL, PostgreSQL, MongoDB and the central server
-- Version 0.15.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
+- Version 0.16.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
 
 ## Repository Map
 
@@ -44,9 +44,9 @@ updated: 2026-12-24
 
 ## External Integrations
 
-- MCIdentity core, hard dependency (7.0.0 or newer, never shaded): the worn profession and the storage helpers, see [MCIdentity Integration](.agents/integrations/mcidentity-integration.md).
+- MCIdentity core, hard dependency (9.0.0 or newer, never shaded): loaded players and the storage helpers, see [MCIdentity Integration](.agents/integrations/mcidentity-integration.md).
 - MCLibs (`MCEngine/mclibs`), hard dependency: the scheduler, the agent contract and chat messages, never copied or shaded, see [Hard Dependencies](.agents/integrations/hard-dependencies.md).
-- MCAgents, MCMultiverse and MCRealm, soft dependencies: [Hard Dependencies](.agents/integrations/hard-dependencies.md).
+- MCIdentityProfessions, MCAgents, MCMultiverse and MCRealm, soft dependencies: [Hard Dependencies](.agents/integrations/hard-dependencies.md).
 
 ## Documentation
 

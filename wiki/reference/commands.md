@@ -85,10 +85,10 @@ An assignment is permanent, so `/rune set` refuses rather than writing over a ru
 Moving a rune is therefore deliberate: `/rune clear <slot>` first, then
 `/rune set`. See [runes.md](../information/runes.md) for the rules themselves.
 
-## Requires a worn profession
+## Professions
 
-`/rune` acts on your own runes. With no worn profession the command reports that
-and does nothing, and the base `player` profession has no rune slots.
+`/rune` acts on your own runes. With MCIdentityProfessions, a player needs a profession other than `player` to use runes; without it, every player may. While the plugin cannot read a player, the command says the runes are not ready and
+does nothing.
 
 ## Version check
 

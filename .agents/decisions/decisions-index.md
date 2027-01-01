@@ -3,7 +3,7 @@ name: Decisions Index
 description: Numbered index of the significant technical decisions recorded for mcidentity-rune, with their status.
 tags:
   - agents/decision
-updated: 2026-12-26
+updated: 2027-01-01
 ---
 
 # Decisions Index
@@ -16,3 +16,4 @@ updated: 2026-12-26
 - 0006: [[0006-one-api-file|One API File]] (accepted)
 - 0007: [[0007-server-jar-in-bukkit|Server Jar in bukkit]] (accepted)
 - 0008: [[0008-settings-from-mclibs|Settings From MCLibs]] (accepted)
+- 0009: [[0009-professions-are-optional|Professions Are Optional]] (accepted)

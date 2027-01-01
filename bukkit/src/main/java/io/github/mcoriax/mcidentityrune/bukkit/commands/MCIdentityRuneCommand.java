@@ -60,7 +60,7 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
      * @param sender The recipient.
      */
     private static void sendHelp(CommandSender sender) {
-        CHAT.info(sender, "Runes belong to you, whichever profession you wear.");
+        CHAT.info(sender, "Runes belong to you and stay with you.");
         line(sender, Permissions.USE, "/rune", "open the rune menu");
         line(sender, Permissions.LIST, "/rune list", "list registered rune types");
         line(sender, Permissions.REGISTER, "/rune register <code> <display name>", "register a rune type");

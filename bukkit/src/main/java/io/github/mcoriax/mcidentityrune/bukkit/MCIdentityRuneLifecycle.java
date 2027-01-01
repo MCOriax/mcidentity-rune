@@ -44,10 +44,10 @@ import java.util.List;
 final class MCIdentityRuneLifecycle {
 
     /** The lowest MCIdentity version this add-on runs on. */
-    private static final String MINIMUM_CORE_VERSION = "7.0.0";
+    private static final String MINIMUM_CORE_VERSION = "9.0.0";
 
     /** A class that exists only in {@value #MINIMUM_CORE_VERSION} and later, as text so that naming it never loads it. */
-    private static final String CORE_CLASS = "io.github.mcoriax.mcidentity.common.IdentityServer";
+    private static final String CORE_CLASS = "io.github.mcoriax.mcidentity.api.display.IdentityDisplay";
 
     private final JavaPlugin plugin;
 
@@ -88,7 +88,8 @@ final class MCIdentityRuneLifecycle {
             plugin.getServer().getPluginManager().disablePlugin(plugin);
             return;
         }
-        service = new MCIdentityRuneService(scheduler, provider, identity::getActiveProfession);
+        service = new MCIdentityRuneService(scheduler, provider,
+                ProfessionLookup.create(plugin, identity));
 
         PluginCommand command = plugin.getCommand("rune");
         command.setExecutor(new MCIdentityRuneCommand(service, scheduler));

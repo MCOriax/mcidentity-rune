@@ -2,7 +2,7 @@
 
 A **rune** is a permanent slot assignment on a player. It is not an item. A
 player has one character, keyed by their own UUID, so their
-runes stay the same whichever profession they wear.
+runes stay the same whatever profession they wear.
 
 ## The two halves
 
@@ -44,13 +44,12 @@ different casing slips past is not a rule.
 ```text
 player (UUID)  ──holds──▶  runes
        │
-       └──wears──▶  profession  (the base profession has no rune slots)
+       └──wears──▶  profession  (only with MCIdentityProfessions; its base profession has no rune slots)
 ```
 
 Every row is stored against the player's own UUID, and the API takes the player
 UUID everywhere. Wearing another profession does not change which runes the
-player holds. The worn profession only decides whether runes can be used at all:
-the base `player` profession has no rune slots.
+player holds. With MCIdentityProfessions, a player needs a profession other than `player` to use runes; without it, every player may.
 
 ## Registering rune types
 
@@ -60,15 +59,14 @@ configuration.
 
 ## When a rune cannot be shown
 
-If the plugin cannot resolve which profession a player is wearing (MCIdentity
-has not loaded them yet, or the core plugin is briefly unreachable) it shows
+If MCIdentity has not loaded the player yet, or MCIdentityProfessions is installed and cannot say what they wear, it shows
 **nothing** and writes nothing.
 
 ## What runes are not
 
 * **Not items.** Unlike a skill item, a rune is not something you hold, trade, or
   drop. It is state attached to the player.
-* **Not profession restricted.** Any profession other than the base one may hold
+* **Not profession restricted.** With professions, any profession other than the base one may hold
   any registered rune; the per-profession restriction belongs to the skill
   add-on, not here.
 * **Not behaviour.** This plugin records which rune a player holds. What a

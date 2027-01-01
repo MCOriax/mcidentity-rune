@@ -10,7 +10,7 @@ related:
 source-paths:
   - common/
   - bukkit/
-updated: 2026-12-25
+updated: 2027-01-01
 ---
 
 # Safe Degradation
@@ -33,12 +33,12 @@ than swallowed.
 
 ## Never show the wrong data
 
-Failing to resolve the player's worn profession is treated as "no worn
-profession": the GUI shows nothing and nothing is written. An empty GUI is
+A player who is not loaded, or whose worn profession cannot be read from an installed
+MCIdentityProfessions, is treated as unknown: the GUI shows nothing and nothing is written. An empty GUI is
 correct; another player's data is not.
 
 ## Startup
 
 The server does not load this plugin without MCLibs or MCIdentity. An MCIdentity
-older than 7.0.0, an unknown `database.type` and a `central_server.url` that is not
+older than 9.0.0, an unknown `database.type` and a `central_server.url` that is not
 https (http is allowed only to this machine) each disable it with a severe log message.

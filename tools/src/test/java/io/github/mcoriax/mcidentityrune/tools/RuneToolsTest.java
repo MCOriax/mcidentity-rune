@@ -106,7 +106,7 @@ class RuneToolsTest {
         ToolCaller caller = new ToolCaller("player", PLAYER.toString());
 
         port.worn = Optional.empty();
-        assertTrue(new GetMyRunesTool(port).execute(Map.of(), caller).join().contains("not wearing a profession"));
+        assertTrue(new GetMyRunesTool(port).execute(Map.of(), caller).join().contains("not ready yet"));
 
         port.worn = Optional.of(new ActiveProfession(PLAYER, "player"));
         assertTrue(new GetMyRunesTool(port).execute(Map.of(), caller).join().contains("cannot equip runes"));

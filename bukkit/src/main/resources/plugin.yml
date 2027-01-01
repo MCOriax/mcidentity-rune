@@ -15,17 +15,20 @@ website: https://github.com/MCOriax/mcidentity-rune
 description: A universal rune add-on plugin for SpigotMC, PaperMC, and Folia
 
 # MCLibs holds the code this plugin shares with other MCEngine family plugins.
-# MCIdentity owns the worn profession; an MCIdentity older than 7.0.0 makes this
+# MCIdentity knows the players; an MCIdentity older than 9.0.0 makes this
 # plugin disable itself.
 depend:
   - MCLibs
   - MCIdentity
 
+# MCIdentityProfessions is optional: with it, only a player who wears a profession
+# other than the base one may use runes.
 # MCAgents is optional: when installed, the rune AI tools are registered with it.
 # Listing it here makes MCAgents enable first and its classes visible.
 # MCMultiverse and MCRealm are optional: listed so that, when installed, they
 # enable first, the load order every MCPlugins plugin declares.
 softdepend:
+  - MCIdentityProfessions
   - MCAgents
   - MCMultiverse
   - MCRealm

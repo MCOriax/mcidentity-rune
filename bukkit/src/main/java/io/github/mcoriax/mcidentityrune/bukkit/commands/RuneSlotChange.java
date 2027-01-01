@@ -61,7 +61,7 @@ final class RuneSlotChange {
         // round trip that was never going to write anything.
         ActiveProfession worn = service.activeProfession(player.getUniqueId()).orElse(null);
         if (worn == null) {
-            CHAT.error(player, "You must be wearing a profession to change runes.");
+            CHAT.error(player, "Your runes are not ready yet. Try again in a moment.");
             return;
         }
         if (worn.isBaseProfession()) {
@@ -93,7 +93,7 @@ final class RuneSlotChange {
                     + Messages.plain(runeCode) + " in another slot. A rune is held"
                     + " in one slot or none.");
             case NO_PROFESSION -> CHAT.error(player,
-                    "You must be wearing a profession to change runes.");
+                    "Your runes are not ready yet. Try again in a moment.");
             case BASE_PROFESSION -> CHAT.error(player,
                     "The base Player profession cannot use runes.");
             case CANCELLED -> CHAT.error(player, "That rune change was refused.");

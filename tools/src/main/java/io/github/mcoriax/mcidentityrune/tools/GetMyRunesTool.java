@@ -41,7 +41,7 @@ public final class GetMyRunesTool extends PlayerRuneTool {
     public String getDescription() {
         return "Shows the calling player's rune slots: which rune is equipped in each slot,"
                 + " which slots are still empty, and which slot is the ultimate slot. Runes belong"
-                + " to the player, with the MCIdentity profession they wear. Read-only; takes no arguments.";
+                + " to the player. Read-only; takes no arguments.";
     }
 
     @Override
@@ -54,8 +54,8 @@ public final class GetMyRunesTool extends PlayerRuneTool {
         ActiveProfession worn = port.activeProfession(playerUuid).orElse(null);
         if (worn == null) {
             return CompletableFuture.completedFuture(
-                    "You are not wearing a profession right now, so there are no runes to show."
-                            + " Choose a profession with MCIdentity first.");
+                    "Your runes are not ready yet: your identity or profession is not loaded."
+                            + " Try again in a moment.");
         }
         if (worn.isBaseProfession()) {
             return CompletableFuture.completedFuture(
@@ -103,7 +103,7 @@ public final class GetMyRunesTool extends PlayerRuneTool {
 
         StringBuilder out = new StringBuilder();
         out.append("Your runes");
-        if (worn.professionCode() != null) {
+        if (worn.professionCode() != null && !worn.professionCode().isEmpty()) {
             out.append(" (profession: ").append(worn.professionCode()).append(')');
         }
         out.append(": ").append(filled).append(" of ").append(slotCount).append(" slots filled.\n");

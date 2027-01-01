@@ -32,7 +32,7 @@ class PluginDescriptorTest {
     @Test
     void dependenciesAreDeclared() {
         assertEquals(List.of("MCLibs", "MCIdentity"), plugin.getStringList("depend"));
-        assertEquals(List.of("MCAgents", "MCMultiverse", "MCRealm"), plugin.getStringList("softdepend"));
+        assertEquals(List.of("MCIdentityProfessions", "MCAgents", "MCMultiverse", "MCRealm"), plugin.getStringList("softdepend"));
     }
 
     @Test

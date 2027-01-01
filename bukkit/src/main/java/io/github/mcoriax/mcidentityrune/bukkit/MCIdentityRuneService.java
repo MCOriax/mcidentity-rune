@@ -39,7 +39,8 @@ public final class MCIdentityRuneService {
     /**
      * @param scheduler      The plugin's scheduler.
      * @param provider       The storage facade.
-     * @param wornProfession Reads, from RAM, the profession code an online player wears.
+     * @param wornProfession Reads, from RAM, the profession code an online player wears;
+     *                       see {@link ProfessionLookup}.
      */
     public MCIdentityRuneService(PlatformScheduler scheduler, MCIdentityRuneProvider provider,
                                  Function<UUID, Optional<String>> wornProfession) {

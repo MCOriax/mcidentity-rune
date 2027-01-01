@@ -42,7 +42,7 @@ public final class OpenRuneGui {
     public static void execute(MCIdentityRuneService service, PlatformScheduler scheduler, Player player) {
         ActiveProfession worn = service.activeProfession(player.getUniqueId()).orElse(null);
         if (worn == null) {
-            CHAT.error(player, "You must be wearing a profession to manage runes.");
+            CHAT.error(player, "Your runes are not ready yet. Try again in a moment.");
             return;
         }
         if (worn.isBaseProfession()) {

@@ -18,7 +18,7 @@ updated: 2027-01-01
 - Java 25 toolchain, Gradle multi-project with the committed wrapper (`gradlew`, `settings.gradle`)
 - Shared build logic from the `io.github.mcengine.build-logic` 0.5.1 plugin (`build.gradle`), which also builds the shaded jar
 - Storage: SQLite (default), MySQL, PostgreSQL, MongoDB and the central server
-- Version 0.16.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
+- Version 0.17.0 in `project-version` of `gradle.properties`, group `io.github.mcoriax`
 
 ## Repository Map
 
@@ -26,7 +26,7 @@ updated: 2027-01-01
 |------|---------|
 | `api/` | Pure Java contracts: `IMCIdentityRuneDB`, `Rune`. Published. |
 | `common/` | `MCIdentityRuneProvider` (the one API file), storage backends and `MCIdentityRuneManager`. Published. |
-| `bukkit/` | The plugin on every server: plugin class, runtime service, commands, rune menu, tool registration. Published. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
+| `bukkit/` | The plugin on every server: plugin class, runtime service, commands, rune menu, tool registration. Published. Holds `plugin.yml` and the setting defaults (`DefaultSettings`), and builds the server jar. |
 | `tools/` | MCAgents AI tools. Bundled, not published. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `skills/` | Published skills for developers of other plugins, one job per folder. |

@@ -45,7 +45,7 @@ Root package for every module: `io.github.mcoriax.mcidentityrune`.
 | Rune menu — layout, opening, click handling | `bukkit/…/bukkit/gui/`, `bukkit/…/bukkit/listeners/` | `wiki/information/runes.md` |
 | MCAgents AI tools and the port they read through | `tools/…/tools/` | `wiki/reference/agent-tools.md` |
 | The live side of that port | `bukkit/…/bukkit/bridge/mcagents/` | `wiki/reference/agent-tools.md` |
-| `plugin.yml`, `settings.yml` | `bukkit/src/main/resources/` | `wiki/environments/env.md` |
+| `plugin.yml`, `DefaultSettings` | `bukkit/src/main/resources/`, `bukkit/src/main/java/` | `wiki/environments/env.md` |
 
 `api` and `common` are pure Java and must never import a platform type. See
 [[module-isolation]].

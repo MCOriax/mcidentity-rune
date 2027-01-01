@@ -10,6 +10,7 @@ updated: 2027-01-01
 
 ## 2027
 
+- 2027-01-01: [[2027-01-01-code-defaults|Setting Defaults in Code]]
 - 2027-01-01: [[2027-01-01-optional-professions|Professions Are Optional]]
 
 ## 2026

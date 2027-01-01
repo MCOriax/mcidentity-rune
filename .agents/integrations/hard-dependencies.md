@@ -19,7 +19,7 @@ in `plugin.yml`. MCAgents, MCMultiverse and MCRealm are `softdepend:` only.
 
 | Plugin | Provides | Without it |
 |---|---|---|
-| `MCLibs` | The scheduler for Spigot, Paper and Folia, the agent contract and `agents` block, chat messages, error text | The server does not load the plugin |
+| `MCLibs` | The scheduler for Spigot, Paper and Folia, the agent contract and the shared `agents` settings, chat messages, error text | The server does not load the plugin |
 | `MCIdentity` | Loaded players, and the storage helpers `DatabaseWorker`, `CentralStorageClient`, `DatabaseOptions` and `StorageRetry` | The server does not load the plugin |
 
 ## Rules

@@ -33,7 +33,7 @@ It owns `identity_runes` and `identity_equipped_runes` and nothing else. It neve
 belonging to the core plugin, and never joins onto one. Storing the player UUID
 as an opaque key is what lets the two plugins upgrade independently.
 
-Uninstalling this plugin means dropping only its own tables; core profession data
+Uninstalling this plugin means dropping only its own tables; the data of the core and of other add-ons
 is untouched.
 
 ## Stopping the server

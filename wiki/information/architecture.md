@@ -38,21 +38,19 @@ across SQLite, MySQL, PostgreSQL, MongoDB, and the central REST server.
 ## Player scoping
 
 Every row is keyed by the player's own UUID. A player has
-one character and wears one profession at a time, so their runes stay the same
-whichever profession they wear. The worn profession only decides whether runes
-can be used: the base `player` profession has no rune slots.
+one character, so their runes stay the same whatever profession they wear.
+With MCIdentityProfessions, a player needs a profession other than `player` to use runes; without it, every player may.
 
 ## Integration boundary
 
 ```text
-  MCIdentity ──(which profession is this player wearing?)──▶ MCIdentityRune
-   professions,                                              runes, keyed by
-   stats                                                     the player UUID
+  MCIdentity ──(is this player loaded?)──▶ MCIdentityRune ◀──(worn profession, optional)── MCIdentityProfessions
+   identities, stats                        runes, keyed by the player UUID
 ```
 
 MCIdentity is a **hard dependency**, verified at enable time. From its data this
-plugin reads exactly one thing: the player's worn profession. It never reads or
-writes a core table. It also uses the storage helpers MCIdentity publishes for its
+plugin reads only whether a player is loaded. MCIdentityProfessions is a soft dependency, asked only for the worn
+profession. This plugin never reads or writes a table of either. It also uses the storage helpers MCIdentity publishes for its
 add-ons: the database worker, the central server client, and the start-up that
 retries until the database answers.
 

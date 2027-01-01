@@ -9,7 +9,7 @@ related:
 source-paths:
   - bukkit/src/main/resources/plugin.yml
   - bukkit/
-updated: 2026-12-26
+updated: 2027-01-01
 ---
 
 # Hard Dependencies
@@ -20,12 +20,11 @@ in `plugin.yml`. MCAgents, MCMultiverse and MCRealm are `softdepend:` only.
 | Plugin | Provides | Without it |
 |---|---|---|
 | `MCLibs` | The scheduler for Spigot, Paper and Folia, the agent contract and `agents` block, chat messages, error text | The server does not load the plugin |
-| `MCIdentity` | The worn profession, and the storage helpers `DatabaseWorker`, `CentralStorageClient`, `DatabaseOptions` and `StorageRetry` | The server does not load the plugin |
+| `MCIdentity` | Loaded players, and the storage helpers `DatabaseWorker`, `CentralStorageClient`, `DatabaseOptions` and `StorageRetry` | The server does not load the plugin |
 
 ## Rules
 
-* The minimum MCIdentity version is **7.0.0**, the first release with
-  `MCIdentityProvider` in the services manager. It is `MINIMUM_CORE_VERSION` in `MCIdentityRuneLifecycle` and
+* The minimum MCIdentity version is **9.0.0**, the release that moved professions out of the core. It is `MINIMUM_CORE_VERSION` in `MCIdentityRuneLifecycle` and
   `mcidentity-core-version` in `gradle.properties`. On an older core the plugin
   logs a severe message and disables itself. That check only runs when the
   plugin class links, so no field, parameter or return type the JVM resolves

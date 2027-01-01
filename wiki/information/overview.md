@@ -22,13 +22,12 @@ which rune a player has equipped in which slot, and the GUI players use to
 manage them.
 
 A rune is a **permanent slot assignment on a player**. It is not an item, and it
-stays the same whichever profession the player wears.
+stays the same whatever profession the player wears.
 
 ## Scope boundary
 
-The core `MCIdentity` plugin keeps professions and stats. This add-on owns runes
-and nothing else: it reads which profession a player is currently wearing, and
-stores its own data against the player's own UUID.
+The core `MCIdentity` plugin keeps identities and stats, and the optional `MCIdentityProfessions` keeps professions.
+This add-on owns runes and nothing else, and stores its own data against the player's own UUID.
 
 ## Storage ownership
 

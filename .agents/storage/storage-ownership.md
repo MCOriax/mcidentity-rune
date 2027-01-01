@@ -9,7 +9,7 @@ related:
   - "[[schema-migrations]]"
 source-paths:
   - common/
-updated: 2026-12-05
+updated: 2027-01-01
 ---
 
 # Storage Ownership
@@ -33,8 +33,8 @@ That split is only real if each plugin owns its own data:
 
 ## The one thing read from the core plugin
 
-Which profession a player is currently wearing. That is a single in-memory lookup
-through the core's provider, never a database read. See
+Whether a player is loaded, and with MCIdentityProfessions the profession they wear. Both are in-memory lookups
+through a provider, never a database read. See
 [[mcidentity-integration]].
 
 ## Enforcement

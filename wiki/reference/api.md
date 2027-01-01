@@ -66,7 +66,6 @@ A rune is only a stored code. This plugin gives it no effect.
 
 ## What the API does not offer
 
-* No profession check. Whether the worn profession may use runes is decided by
-  the plugin's own commands and menu; ask MCIdentity for the worn profession if
-  you need it.
+* No profession check. The plugin's own commands and menu refuse the base profession when
+  MCIdentityProfessions is installed; ask it for the worn profession if you need the same.
 * No access to the core plugin's tables.

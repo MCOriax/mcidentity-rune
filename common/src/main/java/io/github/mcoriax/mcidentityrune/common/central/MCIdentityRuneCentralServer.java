@@ -32,6 +32,8 @@ import java.util.concurrent.CompletableFuture;
  */
 public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
 
+    private static final int NOT_FOUND = 404;
+
     private static final int CONFLICT = 409;
 
     private static final String RUNES = "/v1/runes";
@@ -101,8 +103,14 @@ public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
 
     @Override
     public CompletableFuture<Boolean> deleteRune(String systemCode) {
-        return CompletableFuture.failedFuture(
-                new UnsupportedOperationException("The central server cannot delete a rune type yet"));
+        String path = RUNES + "/" + systemCode;
+        return http.send("DELETE", path, null).thenApply(response -> {
+            if (response.statusCode() == NOT_FOUND) {
+                return false;
+            }
+            requireSuccess("DELETE", path, response);
+            return true;
+        });
     }
 
     @Override

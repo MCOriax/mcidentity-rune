@@ -58,6 +58,25 @@ public class MCIdentityRuneProvider {
     }
 
     /**
+     * Changes the display name of a rune type.
+     * @param systemCode The rune system code.
+     * @param displayName The new display name.
+     * @return A future containing false when no type has the code.
+     */
+    public CompletableFuture<Boolean> renameRune(String systemCode, String displayName) {
+        return database.renameRune(RuneCodes.lower(Objects.requireNonNull(systemCode, "systemCode")), displayName);
+    }
+
+    /**
+     * Deletes a rune type and empties every slot that holds it.
+     * @param systemCode The rune system code.
+     * @return A future containing false when no type has the code.
+     */
+    public CompletableFuture<Boolean> deleteRune(String systemCode) {
+        return database.deleteRune(RuneCodes.lower(Objects.requireNonNull(systemCode, "systemCode")));
+    }
+
+    /**
      * Reads every registered rune type from storage.
      * @return A future with the types, in no fixed order.
      */

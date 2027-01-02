@@ -58,6 +58,18 @@ public final class Permissions {
      */
     public static final String CLEAR = ROOT + ".command.clear";
 
+    /** Renaming a rune type. Operators only by default. */
+    public static final String RENAME = ROOT + ".command.rename";
+
+    /** Deleting a rune type. Operators only by default. */
+    public static final String DELETE = ROOT + ".command.delete";
+
+    /** Equipping a rune for another player. Operators only by default. */
+    public static final String SET_OTHERS = ROOT + ".command.set.others";
+
+    /** Clearing a slot of another player. Operators only by default. */
+    public static final String CLEAR_OTHERS = ROOT + ".command.clear.others";
+
     /**
      * Check for a newer version.
      */

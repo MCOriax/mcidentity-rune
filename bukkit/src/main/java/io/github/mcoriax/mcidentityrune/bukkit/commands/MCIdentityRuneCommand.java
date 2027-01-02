@@ -35,6 +35,8 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
         this.subcommands = Map.of(
                 "list", new ListRuneSubcommand(service),
                 "register", new RegisterRuneSubcommand(service),
+                "rename", new RenameRuneSubcommand(service),
+                "delete", new DeleteRuneSubcommand(service),
                 "set", new SetRuneSubcommand(slotChange),
                 "clear", new ClearRuneSubcommand(slotChange));
     }
@@ -64,8 +66,12 @@ public final class MCIdentityRuneCommand implements CommandExecutor {
         line(sender, Permissions.USE, "/rune", "open the rune menu");
         line(sender, Permissions.LIST, "/rune list", "list registered rune types");
         line(sender, Permissions.REGISTER, "/rune register <code> <display name>", "register a rune type");
+        line(sender, Permissions.RENAME, "/rune rename <code> <display name>", "rename a rune type");
+        line(sender, Permissions.DELETE, "/rune delete <code>", "delete a rune type and empty its slots");
         line(sender, Permissions.SET, "/rune set <slot> <code>", "equip a rune");
+        line(sender, Permissions.SET_OTHERS, "/rune set <slot> <code> <player>", "equip a rune for a player");
         line(sender, Permissions.CLEAR, "/rune clear <slot>", "clear a slot");
+        line(sender, Permissions.CLEAR_OTHERS, "/rune clear <slot> <player>", "clear a slot of a player");
         line(sender, Permissions.VERSION, "/rune version check", "check for a newer version");
     }
 

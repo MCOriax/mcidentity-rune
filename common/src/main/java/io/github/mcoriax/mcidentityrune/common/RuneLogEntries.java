@@ -22,6 +22,9 @@ public final class RuneLogEntries {
         return switch (method) {
             case "createRune" -> LogDraft.audit("rune.created").with("rune", arguments[0]).with("name", arguments[1])
                     .with("result", refused(answer));
+            case "renameRune" -> LogDraft.audit("rune.renamed").with("rune", arguments[0]).with("name", arguments[1])
+                    .with("result", refused(answer));
+            case "deleteRune" -> LogDraft.audit("rune.deleted").with("rune", arguments[0]).with("result", refused(answer));
             case "equipRune" -> LogDraft.activity("rune.equipped").player((UUID) arguments[0]).with("slot", arguments[1])
                     .with("rune", arguments[2]).with("result", refused(answer));
             case "setEquippedRune" -> LogDraft.audit(arguments[2] == null ? "rune.removed" : "rune.set")

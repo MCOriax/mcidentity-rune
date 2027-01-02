@@ -13,13 +13,25 @@ registered.
 | `get_my_runes` | The calling player's rune slots, with the profession they wear when MCIdentityProfessions is installed: the rune in each filled slot (display name and code), the empty slots, and which slot is the ultimate slot. |
 | `list_rune_types` | Every rune type registered on the server, by code and display name — the same catalogue `/rune list` shows. |
 
-Both tools take no arguments and are **read-only**. Neither can equip, clear,
-or register anything; that stays with the `/rune` commands in
-[`commands.md`](commands.md).
+These two take no arguments and are **read-only**.
+
+## Operator tools
+
+Each change waits for a confirmation, and only operators have the nodes.
+
+| Tool | Does |
+|---|---|
+| `equip_rune` | Equips a rune into an empty slot of a named online player. It is in the `reward` category, so another plugin can give a rune as a reward. |
+| `clear_rune_slot` | Empties a slot of a named online player. |
+| `register_rune` | Registers a rune type. |
+| `rename_rune` | Renames a rune type. |
+| `delete_rune` | Deletes a rune type and empties its slots. |
+
+The node of each is `mcoriax.mcidentity.rune.tool.<name>`, default `op`.
 
 ## Who can use them
 
-* **In-game players only.** A tool called for the console, the server, or any
+* **In-game players only** for the two read tools. A read tool called for the console, the server, or any
   account that is not an online player answers
   `Error: <tool> is only available to an in-game player.` and reads nothing.
 * **Your own data only.** `get_my_runes` has no target argument: it always
@@ -49,7 +61,7 @@ or register anything; that stays with the `/rune` commands in
 
 ## Permissions
 
-Every tool has a permission node. MCAgents only offers a player the
+Every tool has its own permission node. MCAgents only offers a player the
 tools they are OP for or hold the node of, so nobody spends tokens on a tool they cannot
 use, and checks the node again when the tool runs. The server caller is never
 restricted.

@@ -131,6 +131,42 @@ public abstract class AbstractSqlRuneDB implements IMCIdentityRuneDB {
 
     /** {@inheritDoc} */
     @Override
+    public CompletableFuture<Boolean> renameRune(String systemCode, String displayName) {
+        return change(conn -> {
+            String sql = "UPDATE identity_runes SET display_name = ? WHERE system_code = ?";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, displayName);
+                ps.setString(2, systemCode);
+                return ps.executeUpdate() == 1;
+            }
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> deleteRune(String systemCode) {
+        return change(conn -> {
+            conn.setAutoCommit(false);
+            try {
+                executeFor(conn, "DELETE FROM identity_equipped_runes WHERE rune_id IN "
+                        + "(SELECT id FROM identity_runes WHERE system_code = ?)", systemCode);
+                boolean deleted = executeFor(conn, "DELETE FROM identity_runes WHERE system_code = ?", systemCode) == 1;
+                conn.commit();
+                return deleted;
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        });
+    }
+
+    private static int executeFor(Connection conn, String sql, String systemCode) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, systemCode);
+            return ps.executeUpdate();
+        }
+    }
+
+    @Override
     public CompletableFuture<Collection<Rune>> getRunes() {
         return read(List.of(), conn -> {
             List<Rune> runes = new ArrayList<>();

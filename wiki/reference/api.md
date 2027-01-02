@@ -53,7 +53,7 @@ runes.getEquippedRunes(playerUuid)
         .thenAccept(slots -> /* slot number to rune code, off the game thread */);
 ```
 
-It offers `createRune`, `getRunes`, `getEquippedRunes`, `equipRune` and `setEquippedRune`.
+It offers `createRune`, `getRunes`, `getEquippedRunes`, `equipRune`, `setEquippedRune`, `renameRune` and `deleteRune`.
 None of them checks a permission or fires `MCIdentityRuneSetEvent`, which only `/rune` uses.
 
 `equipRune(playerUuid, slot, runeCode)` fills an empty slot and its future says whether the

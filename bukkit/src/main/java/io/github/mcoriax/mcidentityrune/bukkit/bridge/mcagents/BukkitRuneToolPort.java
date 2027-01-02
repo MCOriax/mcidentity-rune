@@ -6,6 +6,7 @@ import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
 import io.github.mcoriax.mcidentityrune.bukkit.gui.RuneGuiLayout;
 import io.github.mcoriax.mcidentityrune.tools.RuneToolPort;
 import org.bukkit.Server;
+import org.bukkit.entity.Player;
 
 import java.util.Collection;
 import java.util.Map;
@@ -57,6 +58,45 @@ public final class BukkitRuneToolPort implements RuneToolPort {
     @Override
     public CompletableFuture<Collection<Rune>> runeTypes() {
         return service().provider().getRunes();
+    }
+
+    @Override
+    public Optional<UUID> findOnline(String nameOrUuid) {
+        Player player = server.getPlayerExact(nameOrUuid);
+        if (player == null) {
+            try {
+                player = server.getPlayer(UUID.fromString(nameOrUuid));
+            } catch (IllegalArgumentException e) {
+                return Optional.empty();
+            }
+        }
+        return Optional.ofNullable(player).map(Player::getUniqueId);
+    }
+
+    @Override
+    public CompletableFuture<String> changeSlot(UUID playerUuid, int slot, String runeCode) {
+        Player player = server.getPlayer(playerUuid);
+        if (player == null) {
+            return CompletableFuture.completedFuture("Error: that player is not online.");
+        }
+        MCIdentityRuneService service = service();
+        return service.setRune(player, slot, runeCode)
+                .thenApply(result -> service.describe(result, player.getName(), slot, runeCode));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> registerRune(String code, String displayName) {
+        return service().provider().createRune(code, displayName, null);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> renameRune(String code, String displayName) {
+        return service().provider().renameRune(code, displayName);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> deleteRune(String code) {
+        return service().provider().deleteRune(code);
     }
 
     @Override

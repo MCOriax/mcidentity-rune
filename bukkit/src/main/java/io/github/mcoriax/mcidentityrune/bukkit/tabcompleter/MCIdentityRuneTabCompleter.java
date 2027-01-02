@@ -34,6 +34,12 @@ public final class MCIdentityRuneTabCompleter implements TabCompleter {
             if (sender.hasPermission(Permissions.REGISTER)) {
                 subCommands.add("register");
             }
+            if (sender.hasPermission(Permissions.RENAME)) {
+                subCommands.add("rename");
+            }
+            if (sender.hasPermission(Permissions.DELETE)) {
+                subCommands.add("delete");
+            }
             if (sender.hasPermission(Permissions.SET)) {
                 subCommands.add("set");
             }
@@ -51,6 +57,11 @@ public final class MCIdentityRuneTabCompleter implements TabCompleter {
             return matching(slots, args[1]);
         }
 
+        // Null makes the server complete player names.
+        if (args.length == 4 && args[0].equalsIgnoreCase("set") && sender.hasPermission(Permissions.SET_OTHERS)
+                || args.length == 3 && args[0].equalsIgnoreCase("clear") && sender.hasPermission(Permissions.CLEAR_OTHERS)) {
+            return null;
+        }
         return List.of();
     }
 

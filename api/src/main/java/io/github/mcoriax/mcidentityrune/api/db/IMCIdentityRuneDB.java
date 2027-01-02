@@ -48,6 +48,21 @@ public interface IMCIdentityRuneDB {
     CompletableFuture<Collection<Rune>> getRunes();
 
     /**
+     * Changes the display name of a rune type. The code stays, so equipped runes stay.
+     * @param systemCode The rune system code.
+     * @param displayName The new display name.
+     * @return A future containing false when no type has the code.
+     */
+    CompletableFuture<Boolean> renameRune(String systemCode, String displayName);
+
+    /**
+     * Deletes a rune type and empties every slot that holds it.
+     * @param systemCode The rune system code.
+     * @return A future containing false when no type has the code.
+     */
+    CompletableFuture<Boolean> deleteRune(String systemCode);
+
+    /**
      * Retrieves the runes a player holds.
      * @param playerUuid The UUID of the player.
      * @return A future containing a map of slot number to rune system code,

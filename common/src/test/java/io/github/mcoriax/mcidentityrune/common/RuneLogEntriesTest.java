@@ -34,6 +34,10 @@ class RuneLogEntriesTest {
         answer = null;
         storage.setEquippedRune(PLAYER, 2, "might");
         storage.setEquippedRune(PLAYER, 2, null);
+        answer = false;
+        storage.renameRune("might", "Power");
+        answer = true;
+        storage.deleteRune("might");
         answer = Map.of();
         storage.getEquippedRunes(PLAYER);
 
@@ -42,7 +46,9 @@ class RuneLogEntriesTest {
             "rune.equipped player {slot=2, rune=might, result=refused}",
             "rune.equipped player {slot=2, rune=might, result=done}",
             "rune.set player {slot=2, rune=might, result=done}",
-            "rune.removed player {slot=2, result=done}"), String.join("\n", written));
+            "rune.removed player {slot=2, result=done}",
+            "rune.renamed {rune=might, name=Power, result=refused}",
+            "rune.deleted {rune=might, result=done}"), String.join("\n", written));
     }
 
     /** A storage that answers every call with {@link #answer}. */

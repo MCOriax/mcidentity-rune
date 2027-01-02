@@ -82,6 +82,30 @@ public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
 
     /** {@inheritDoc} */
     @Override
+    public CompletableFuture<Boolean> renameRune(String systemCode, String displayName) {
+        return http.send("GET", RUNES, null).thenCompose(response -> {
+            requireSuccess("GET", RUNES, response);
+            Rune known = parseRunes(JsonParser.parseString(response.body())).stream()
+                    .filter(rune -> rune.getSystemCode().equals(systemCode)).findFirst().orElse(null);
+            if (known == null) {
+                return CompletableFuture.completedFuture(false);
+            }
+            // The server replaces the whole type, so the stored item is sent again.
+            JsonObject body = new JsonObject();
+            body.addProperty("systemCode", systemCode);
+            body.addProperty("displayName", displayName);
+            body.addProperty("item", known.getItem());
+            return change("POST", RUNES, body).thenApply(done -> true);
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> deleteRune(String systemCode) {
+        return CompletableFuture.failedFuture(
+                new UnsupportedOperationException("The central server cannot delete a rune type yet"));
+    }
+
+    @Override
     public CompletableFuture<Collection<Rune>> getRunes() {
         return http.read(RUNES, List.of(), MCIdentityRuneCentralServer::parseRunes);
     }

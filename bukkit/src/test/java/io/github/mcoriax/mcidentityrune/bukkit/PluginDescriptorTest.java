@@ -39,6 +39,10 @@ class PluginDescriptorTest {
     void everyCommandAndToolNodeIsDeclared() {
         assertEquals(Set.of(Permissions.ALL, Permissions.ADMIN, Permissions.USE, Permissions.LIST,
                         Permissions.REGISTER, Permissions.SET, Permissions.CLEAR, Permissions.VERSION,
+                        Permissions.SET_OTHERS, Permissions.CLEAR_OTHERS, Permissions.RENAME, Permissions.DELETE,
+                        Permissions.ROOT + ".tool.equip_rune", Permissions.ROOT + ".tool.clear_rune_slot",
+                        Permissions.ROOT + ".tool.register_rune", Permissions.ROOT + ".tool.rename_rune",
+                        Permissions.ROOT + ".tool.delete_rune",
                         Permissions.ROOT + ".command.ask", Permissions.ROOT + ".command.chat",
                         Permissions.ROOT + ".command.settings", Permissions.ROOT + ".command.log",
                         Permissions.ROOT + ".tool.*",

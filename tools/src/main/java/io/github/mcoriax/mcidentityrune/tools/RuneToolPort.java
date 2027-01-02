@@ -50,6 +50,45 @@ public interface RuneToolPort {
     CompletableFuture<Collection<Rune>> runeTypes();
 
     /**
+     * Finds an online player.
+     * @param nameOrUuid The exact name or the UUID.
+     * @return The UUID, empty when no such player is online.
+     */
+    Optional<UUID> findOnline(String nameOrUuid);
+
+    /**
+     * Equips a rune for an online player, or clears the slot.
+     * @param playerUuid The player.
+     * @param slot The slot number.
+     * @param runeCode The rune code, or null to clear.
+     * @return A future containing a sentence that says how it ended.
+     */
+    CompletableFuture<String> changeSlot(UUID playerUuid, int slot, String runeCode);
+
+    /**
+     * Registers a rune type without an item.
+     * @param code The rune code.
+     * @param displayName The display name.
+     * @return A future containing false when the code is taken.
+     */
+    CompletableFuture<Boolean> registerRune(String code, String displayName);
+
+    /**
+     * Changes the display name of a rune type.
+     * @param code The rune code.
+     * @param displayName The new name.
+     * @return A future containing false when no type has the code.
+     */
+    CompletableFuture<Boolean> renameRune(String code, String displayName);
+
+    /**
+     * Deletes a rune type and empties its slots.
+     * @param code The rune code.
+     * @return A future containing false when no type has the code.
+     */
+    CompletableFuture<Boolean> deleteRune(String code);
+
+    /**
      * Gets how many rune slots a player has.
      * @return The slot count; slots are numbered from 1.
      */

@@ -5,6 +5,7 @@ import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
 import io.github.mcoriax.mcidentityrune.bukkit.MCIdentityRuneService;
 import io.github.mcoriax.mcidentityrune.bukkit.gui.RuneGuiLayout;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import static io.github.mcoriax.mcidentityrune.bukkit.util.Chat.CHAT;
@@ -28,25 +29,43 @@ final class RuneSlotChange {
     }
 
     /**
-     * Parses and range-checks a slot argument.
-     * @param player The player to report a bad value to.
-     * @param raw The raw argument.
-     * @return The slot number, or {@code -1} when invalid.
+     * Applies a slot change to the sender, or to a named online player, and reports the outcome to the sender.
+     * @param sender The command sender.
+     * @param rawSlot The slot argument.
+     * @param runeCode The rune code, or null to clear.
+     * @param playerName The other player, or null for the sender.
+     * @param othersNode The node needed to change another player.
      */
-    int parseSlot(Player player, String raw) {
-        int slot;
-        try {
-            slot = Integer.parseInt(raw.trim());
-        } catch (NumberFormatException e) {
-            CHAT.error(player, "Slot must be a number between 1 and "
-                    + RuneGuiLayout.slotCount() + ".");
-            return -1;
+    void run(CommandSender sender, String rawSlot, String runeCode, String playerName, String othersNode) {
+        Player target;
+        if (playerName == null) {
+            if (!(sender instanceof Player player)) {
+                CHAT.error(sender, "Name a player: the console has no rune slots.");
+                return;
+            }
+            target = player;
+        } else {
+            if (!sender.hasPermission(othersNode)) {
+                CHAT.error(sender, "You do not have permission to do that.");
+                return;
+            }
+            target = sender.getServer().getPlayerExact(playerName);
+            if (target == null) {
+                CHAT.error(sender, "That player is not online.");
+                return;
+            }
         }
-        if (slot < 1 || slot > RuneGuiLayout.slotCount()) {
-            CHAT.error(player, "Slot must be between 1 and " + RuneGuiLayout.slotCount() + ".");
-            return -1;
+        int slot = service.parseSlot(rawSlot);
+        if (slot < 0) {
+            CHAT.error(sender, "Slot must be a number between 1 and " + RuneGuiLayout.slotCount() + ".");
+            return;
         }
-        return slot;
+        if (target.equals(sender)) {
+            applyOwn(target, slot, runeCode);
+        } else {
+            service.setRune(target, slot, runeCode).thenAccept(result ->
+                    CHAT.info(sender, service.describe(result, target.getName(), slot, runeCode)));
+        }
     }
 
     /**
@@ -55,7 +74,7 @@ final class RuneSlotChange {
      * @param slot The rune slot.
      * @param runeCode The rune code, or null to clear.
      */
-    void apply(Player player, int slot, String runeCode) {
+    private void applyOwn(Player player, int slot, String runeCode) {
         // The service refuses both of these too. Answering them here as well
         // keeps the message immediate rather than arriving after a storage
         // round trip that was never going to write anything.

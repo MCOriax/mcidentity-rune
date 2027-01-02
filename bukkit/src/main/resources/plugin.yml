@@ -146,7 +146,7 @@ permissions:
     default: true
 
   mcoriax.mcidentity.rune.command.settings:
-    description: Let the AI read and change the settings of MCIdentityRune for you.
+    description: Let the AI read and change the settings of MCIdentityRune for you, asked with /rune ask.
     default: op
   mcoriax.mcidentity.rune.command.log:
     description: Read the event log and the audit log of MCIdentityRune with /rune log, also through the AI.

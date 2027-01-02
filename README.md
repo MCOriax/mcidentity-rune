@@ -28,7 +28,7 @@ profession other than `player` to use runes; without it, every player may.
 ./gradlew :bukkit:shadowJar      # build the universal shaded jar
 ```
 
-Drop the resulting jar into `plugins/` alongside MCLibs and MCIdentity 9.0.0 or newer and restart. The
+Drop the resulting jar into `plugins/` alongside MCLibs and MCIdentity 10.0.0 or newer and restart. The
 default SQLite backend needs no configuration.
 
 ## Ask the AI

@@ -15,7 +15,7 @@ website: https://github.com/MCOriax/mcidentity-rune
 description: Runes for MCIdentity. Players hold permanent rune slots and read the rune types; operators register, rename and delete rune types and equip or clear the runes of players.
 
 # MCLibs holds the code this plugin shares with other MCEngine family plugins.
-# MCIdentity knows the players; an MCIdentity older than 9.0.0 makes this
+# MCIdentity knows the players; an MCIdentity older than 10.0.0 makes this
 # plugin disable itself.
 depend:
   - MCLibs

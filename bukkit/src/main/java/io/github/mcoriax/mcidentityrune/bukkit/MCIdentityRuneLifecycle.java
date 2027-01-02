@@ -47,7 +47,7 @@ import java.util.List;
 final class MCIdentityRuneLifecycle {
 
     /** The lowest MCIdentity version this add-on runs on. */
-    private static final String MINIMUM_CORE_VERSION = "9.0.0";
+    private static final String MINIMUM_CORE_VERSION = "10.0.0";
 
     /** A class that exists only in {@value #MINIMUM_CORE_VERSION} and later, as text so that naming it never loads it. */
     private static final String CORE_CLASS = "io.github.mcoriax.mcidentity.api.display.IdentityDisplay";

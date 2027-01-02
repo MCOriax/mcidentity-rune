@@ -51,6 +51,7 @@ permissions:
     default: op
     children:
       mcoriax.mcidentity.rune.tool.*: true
+      mcoriax.mcidentity.rune.tool.get_player_runes: true
       mcoriax.mcidentity.rune.command.use: true
       mcoriax.mcidentity.rune.command.list: true
       mcoriax.mcidentity.rune.admin: true
@@ -113,6 +114,9 @@ permissions:
     description: Delete a rune type with /rune delete
     default: op
 
+  mcoriax.mcidentity.rune.tool.get_player_runes:
+    description: Let the AI list the runes of any player.
+    default: op
   mcoriax.mcidentity.rune.tool.equip_rune:
     description: Let the AI equip a rune for a player.
     default: op

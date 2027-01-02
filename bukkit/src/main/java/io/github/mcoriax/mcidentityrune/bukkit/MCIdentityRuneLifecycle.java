@@ -6,7 +6,9 @@ import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
+import io.github.mcengine.mclibs.bukkit.agent.PlayerLookupTool;
 import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
+import io.github.mcengine.mclibs.bukkit.message.PlayerAlerts;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
@@ -20,6 +22,7 @@ import io.github.mcoriax.mcidentityrune.bukkit.commands.MCIdentityRuneCommand;
 import io.github.mcoriax.mcidentityrune.bukkit.listeners.RuneGuiListener;
 import io.github.mcoriax.mcidentityrune.bukkit.permission.Permissions;
 import io.github.mcoriax.mcidentityrune.bukkit.tabcompleter.MCIdentityRuneTabCompleter;
+import io.github.mcoriax.mcidentityrune.bukkit.util.Chat;
 import io.github.mcoriax.mcidentityrune.common.MCIdentityRuneManager;
 import io.github.mcoriax.mcidentityrune.common.MCIdentityRuneProvider;
 import io.github.mcoriax.mcidentityrune.common.RuneLogEntries;
@@ -92,7 +95,7 @@ final class MCIdentityRuneLifecycle {
             return;
         }
         service = new MCIdentityRuneService(scheduler, provider,
-                ProfessionLookup.create(plugin, identity));
+                ProfessionLookup.create(plugin, identity), new PlayerAlerts(plugin, Chat.CHAT));
 
         PluginCommand command = plugin.getCommand("rune");
         command.setExecutor(new MCIdentityRuneCommand(service, scheduler));
@@ -105,6 +108,8 @@ final class MCIdentityRuneLifecycle {
         List<AgentTool> tools = new ArrayList<>(RuneAdminTools.all(port));
         tools.add(new GetMyRunesTool(port));
         tools.add(new ListRuneTypesTool(port));
+        tools.add(PlayerLookupTool.of(plugin.getServer(), "get_player_runes", "List the runes one player has equipped.",
+                "rune", "mcoriax.mcidentity.rune.tool.get_player_runes", port::describe));
         AgentServices.register(plugin, tools);
 
         plugin.getServer().getServicesManager().register(

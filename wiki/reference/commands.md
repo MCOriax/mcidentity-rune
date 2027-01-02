@@ -29,6 +29,15 @@ costs few tokens. It asks before it changes something, as your `/agents mode` sa
 the next message. Everyone has both permissions.
 Changing settings also needs `mcoriax.mcidentity.rune.command.settings`, which operators have.
 
+## Chat alerts
+
+MCIdentityRune tells players in the chat what happened to them. Each alert is a setting that you can turn off, with
+`/mclibs settings set MCIdentityRune alerts.<name> false` or by asking the AI. It counts at once.
+
+| Setting | The player is told |
+| --- | --- |
+| `alerts.rune_changed` | An operator or a reward gave them a rune or emptied a slot. |
+
 ## Event and audit log
 
 MCIdentityRune writes what happens to the log of MCLibs. `/rune log events` shows it, and `/rune log audit` shows who changed what.

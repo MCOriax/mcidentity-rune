@@ -9,12 +9,15 @@ import org.bukkit.Server;
 import org.bukkit.entity.Player;
 
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * The live server behind the MCAgents rune tools.
@@ -60,6 +63,23 @@ public final class BukkitRuneToolPort implements RuneToolPort {
         return service().provider().getRunes();
     }
 
+    /**
+     * Writes the runes of any player for an operator, also of an offline one.
+     *
+     * @param player The player.
+     * @return A future with one line for each filled slot.
+     */
+    public CompletableFuture<String> describe(UUID player) {
+        return equippedRunes(player).thenCombine(runeTypes(), (slots, types) -> {
+            Map<String, String> names = new HashMap<>();
+            types.forEach(type -> names.put(type.getSystemCode().toLowerCase(Locale.ROOT), type.getDisplayName()));
+            return slots.isEmpty() ? "No rune slot is filled." : slots.entrySet().stream().sorted(Map.Entry.comparingByKey())
+                    .map(slot -> "- Slot " + slot.getKey() + ": " + names.getOrDefault(slot.getValue().toLowerCase(Locale.ROOT), slot.getValue())
+                            + " (" + slot.getValue() + ")")
+                    .collect(Collectors.joining("\n"));
+        });
+    }
+
     @Override
     public Optional<UUID> findOnline(String nameOrUuid) {
         Player player = server.getPlayerExact(nameOrUuid);
@@ -79,9 +99,7 @@ public final class BukkitRuneToolPort implements RuneToolPort {
         if (player == null) {
             return CompletableFuture.completedFuture("Error: that player is not online.");
         }
-        MCIdentityRuneService service = service();
-        return service.setRune(player, slot, runeCode)
-                .thenApply(result -> service.describe(result, player.getName(), slot, runeCode));
+        return service().setRuneOf(player, slot, runeCode);
     }
 
     @Override

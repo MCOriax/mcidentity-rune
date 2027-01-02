@@ -1,6 +1,7 @@
 package io.github.mcoriax.mcidentityrune.bukkit;
 
 import io.github.mcengine.mclibs.bukkit.message.Messages;
+import io.github.mcengine.mclibs.bukkit.message.PlayerAlerts;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.common.MCIdentityRuneProvider;
 import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
@@ -38,17 +39,23 @@ public final class MCIdentityRuneService {
     /** Players with a slot change that is not finished, so two changes never check the same slots. */
     private final Set<UUID> changing = ConcurrentHashMap.newKeySet();
 
+    /** Tells a player what was done to their runes. */
+    private final PlayerAlerts alerts;
+
     /**
      * @param scheduler      The plugin's scheduler.
      * @param provider       The storage facade.
      * @param wornProfession Reads, from RAM, the profession code an online player wears;
      *                       see {@link ProfessionLookup}.
+     * @param alerts         Tells a player what was done to their runes.
      */
     public MCIdentityRuneService(PlatformScheduler scheduler, MCIdentityRuneProvider provider,
-                                 Function<UUID, Optional<String>> wornProfession) {
+                                 Function<UUID, Optional<String>> wornProfession,
+                                 PlayerAlerts alerts) {
         this.scheduler = Objects.requireNonNull(scheduler, "scheduler");
         this.provider = Objects.requireNonNull(provider, "provider");
         this.wornProfession = Objects.requireNonNull(wornProfession, "wornProfession");
+        this.alerts = Objects.requireNonNull(alerts, "alerts");
     }
 
     /** {@return the storage facade} */
@@ -92,6 +99,26 @@ public final class MCIdentityRuneService {
             case NOT_STORED -> rune + " was not equipped. Check that /rune list shows it.";
             case STORAGE_FAILED -> "Rune slot " + slot + " of " + playerName + " could not be saved.";
         };
+    }
+
+    /**
+     * Changes a rune slot of a player for somebody else, and tells the player.
+     *
+     * @param target   The player.
+     * @param slot     The slot.
+     * @param runeCode The rune, or null to empty the slot.
+     * @return A future with what happened, for the one who asked.
+     */
+    public CompletableFuture<String> setRuneOf(Player target, int slot, String runeCode) {
+        return setRune(target, slot, runeCode).thenApply(result -> {
+            if (result == RuneSetResult.SET) {
+                alerts.good(target.getUniqueId(), "rune_changed",
+                        "You got the rune " + Messages.plain(runeCode) + " in rune slot " + slot + ".");
+            } else if (result == RuneSetResult.CLEARED) {
+                alerts.warning(target.getUniqueId(), "rune_changed", "Your rune slot " + slot + " was emptied.");
+            }
+            return describe(result, target.getName(), slot, runeCode);
+        });
     }
 
     /**

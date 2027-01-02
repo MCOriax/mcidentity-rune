@@ -32,6 +32,8 @@ import java.util.concurrent.CompletableFuture;
  */
 public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
 
+    private static final int NOT_FOUND = 404;
+
     private static final int CONFLICT = 409;
 
     private static final String RUNES = "/v1/runes";
@@ -81,6 +83,36 @@ public class MCIdentityRuneCentralServer implements IMCIdentityRuneDB {
     }
 
     /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<Boolean> renameRune(String systemCode, String displayName) {
+        return http.send("GET", RUNES, null).thenCompose(response -> {
+            requireSuccess("GET", RUNES, response);
+            Rune known = parseRunes(JsonParser.parseString(response.body())).stream()
+                    .filter(rune -> rune.getSystemCode().equals(systemCode)).findFirst().orElse(null);
+            if (known == null) {
+                return CompletableFuture.completedFuture(false);
+            }
+            // The server replaces the whole type, so the stored item is sent again.
+            JsonObject body = new JsonObject();
+            body.addProperty("systemCode", systemCode);
+            body.addProperty("displayName", displayName);
+            body.addProperty("item", known.getItem());
+            return change("POST", RUNES, body).thenApply(done -> true);
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> deleteRune(String systemCode) {
+        String path = RUNES + "/" + systemCode;
+        return http.send("DELETE", path, null).thenApply(response -> {
+            if (response.statusCode() == NOT_FOUND) {
+                return false;
+            }
+            requireSuccess("DELETE", path, response);
+            return true;
+        });
+    }
+
     @Override
     public CompletableFuture<Collection<Rune>> getRunes() {
         return http.read(RUNES, List.of(), MCIdentityRuneCentralServer::parseRunes);

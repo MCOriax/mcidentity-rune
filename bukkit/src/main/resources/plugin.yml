@@ -7,12 +7,12 @@ commands:
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /rune help
     # Any one of them is enough. The server hides the command from a player who has none.
-    permission: mcoriax.mcidentity.rune.command.use;mcoriax.mcidentity.rune.command.list;mcoriax.mcidentity.rune.command.register;mcoriax.mcidentity.rune.command.set;mcoriax.mcidentity.rune.command.clear;mcoriax.mcidentity.rune.command.version;mcoriax.mcidentity.rune.command.ask;mcoriax.mcidentity.rune.command.chat;mcoriax.mcidentity.rune.command.log
+    permission: mcoriax.mcidentity.rune.command.use;mcoriax.mcidentity.rune.command.list;mcoriax.mcidentity.rune.command.register;mcoriax.mcidentity.rune.command.set;mcoriax.mcidentity.rune.command.clear;mcoriax.mcidentity.rune.command.set.others;mcoriax.mcidentity.rune.command.clear.others;mcoriax.mcidentity.rune.command.rename;mcoriax.mcidentity.rune.command.delete;mcoriax.mcidentity.rune.command.version;mcoriax.mcidentity.rune.command.ask;mcoriax.mcidentity.rune.command.chat;mcoriax.mcidentity.rune.command.log
 api-version: '1.20'
 folia-supported: true
 author: MCOriax
 website: https://github.com/MCOriax/mcidentity-rune
-description: A universal rune add-on plugin for SpigotMC, PaperMC, and Folia
+description: Runes for MCIdentity. Players hold permanent rune slots and read the rune types; operators register, rename and delete rune types and equip or clear the runes of players.
 
 # MCLibs holds the code this plugin shares with other MCEngine family plugins.
 # MCIdentity knows the players; an MCIdentity older than 9.0.0 makes this
@@ -64,6 +64,15 @@ permissions:
       mcoriax.mcidentity.rune.command.register: true
       mcoriax.mcidentity.rune.command.set: true
       mcoriax.mcidentity.rune.command.clear: true
+      mcoriax.mcidentity.rune.command.set.others: true
+      mcoriax.mcidentity.rune.command.clear.others: true
+      mcoriax.mcidentity.rune.command.rename: true
+      mcoriax.mcidentity.rune.command.delete: true
+      mcoriax.mcidentity.rune.tool.equip_rune: true
+      mcoriax.mcidentity.rune.tool.clear_rune_slot: true
+      mcoriax.mcidentity.rune.tool.register_rune: true
+      mcoriax.mcidentity.rune.tool.rename_rune: true
+      mcoriax.mcidentity.rune.tool.delete_rune: true
       mcoriax.mcidentity.rune.command.version: true
       mcoriax.mcidentity.rune.command.settings: true
       mcoriax.mcidentity.rune.command.log: true
@@ -88,6 +97,42 @@ permissions:
     description: Clear a rune slot with /rune clear
     default: op
 
+  mcoriax.mcidentity.rune.command.set.others:
+    description: Equip a rune for another player with /rune set <slot> <code> <player>
+    default: op
+
+  mcoriax.mcidentity.rune.command.clear.others:
+    description: Clear a rune slot of another player with /rune clear <slot> <player>
+    default: op
+
+  mcoriax.mcidentity.rune.command.rename:
+    description: Rename a rune type with /rune rename
+    default: op
+
+  mcoriax.mcidentity.rune.command.delete:
+    description: Delete a rune type with /rune delete
+    default: op
+
+  mcoriax.mcidentity.rune.tool.equip_rune:
+    description: Let the AI equip a rune for a player.
+    default: op
+
+  mcoriax.mcidentity.rune.tool.clear_rune_slot:
+    description: Let the AI clear a rune slot of a player.
+    default: op
+
+  mcoriax.mcidentity.rune.tool.register_rune:
+    description: Let the AI register a rune type.
+    default: op
+
+  mcoriax.mcidentity.rune.tool.rename_rune:
+    description: Let the AI rename a rune type.
+    default: op
+
+  mcoriax.mcidentity.rune.tool.delete_rune:
+    description: Let the AI delete a rune type.
+    default: op
+
   mcoriax.mcidentity.rune.command.version:
     description: Check for a newer version with /rune version check
     default: op
@@ -101,7 +146,7 @@ permissions:
     default: true
 
   mcoriax.mcidentity.rune.command.settings:
-    description: Let the AI read and change the settings of MCIdentityRune for you.
+    description: Let the AI read and change the settings of MCIdentityRune for you, asked with /rune ask.
     default: op
   mcoriax.mcidentity.rune.command.log:
     description: Read the event log and the audit log of MCIdentityRune with /rune log, also through the AI.

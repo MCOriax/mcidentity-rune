@@ -22,7 +22,9 @@ The set of rune *types* that exist on the server: an `id`, a unique
 `system_code`, a `display_name`, and an optional `item` (a Base64 item template
 that says what the rune looks like, not what it does). Registration is idempotent, so re-running it on every start is
 safe and is how the server declares its rune catalogue. `createRune` answers false for a
-code that exists and changes nothing.
+code that exists and changes nothing. `renameRune` changes only `display_name`: the code is the stable
+id. `deleteRune` removes the type and the slots that hold it; the central server has no route for it,
+so that backend fails.
 
 ## `identity_equipped_runes` — the slot assignments
 

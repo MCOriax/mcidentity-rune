@@ -26,7 +26,7 @@ contract.
   cache, log or file access. `MCIdentityRuneProviderTest` reads the source and enforces it.
   Code lower-casing lives in `common/RuneCodes`.
 * The Javadoc there is the only description of a function.
-* Functions: `createRune`, `getRunes`, `getEquippedRunes`, `equipRune`, `setEquippedRune`.
+* Functions: `createRune`, `getRunes`, `getEquippedRunes`, `equipRune`, `setEquippedRune`, `renameRune`, `deleteRune`.
 
 ## Standards
 

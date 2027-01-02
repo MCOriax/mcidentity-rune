@@ -1,6 +1,7 @@
 package io.github.mcoriax.mcidentityrune.bukkit;
 
 import io.github.mcengine.mclibs.api.agent.AgentAccess;
+import io.github.mcengine.mclibs.api.agent.AgentTool;
 import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
@@ -24,10 +25,12 @@ import io.github.mcoriax.mcidentityrune.common.MCIdentityRuneProvider;
 import io.github.mcoriax.mcidentityrune.common.RuneLogEntries;
 import io.github.mcoriax.mcidentityrune.tools.GetMyRunesTool;
 import io.github.mcoriax.mcidentityrune.tools.ListRuneTypesTool;
+import io.github.mcoriax.mcidentityrune.tools.RuneAdminTools;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -99,7 +102,10 @@ final class MCIdentityRuneLifecycle {
         PluginLogs.enable(plugin, "rune", "mcoriax.mcidentity.rune.command");
         plugin.getServer().getPluginManager().registerEvents(new RuneGuiListener(), plugin);
         BukkitRuneToolPort port = new BukkitRuneToolPort(plugin.getServer(), () -> service);
-        AgentServices.register(plugin, List.of(new GetMyRunesTool(port), new ListRuneTypesTool(port)));
+        List<AgentTool> tools = new ArrayList<>(RuneAdminTools.all(port));
+        tools.add(new GetMyRunesTool(port));
+        tools.add(new ListRuneTypesTool(port));
+        AgentServices.register(plugin, tools);
 
         plugin.getServer().getServicesManager().register(
                 MCIdentityRuneProvider.class, provider, plugin, ServicePriority.Normal);

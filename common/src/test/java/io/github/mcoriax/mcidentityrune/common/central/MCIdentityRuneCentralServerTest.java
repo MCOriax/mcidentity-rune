@@ -132,6 +132,19 @@ class MCIdentityRuneCentralServerTest {
     }
 
     /**
+     * Deleting a type sends its code, and an unknown one is answered with false.
+     */
+    @Test
+    void deleteRuneUsesTheCode() {
+        assertEquals(true, client.deleteRune("ember").join());
+        assertEquals("DELETE", requests.peek().method());
+        assertEquals("/v1/runes/ember", requests.peek().path());
+
+        refusal = 404;
+        assertEquals(false, client.deleteRune("ember").join());
+    }
+
+    /**
      * Equipped runes round-trip through the slot endpoints.
      * @throws Exception On a transport failure.
      */

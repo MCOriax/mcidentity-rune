@@ -57,6 +57,20 @@ class SQLiteRuneRoundTripTest {
     }
 
     @Test
+    @DisplayName("Renaming keeps the slot, deleting empties it")
+    void testRenameAndDelete() {
+        database.createRune("ember", "Ember", null).join();
+        database.setEquippedRune(PLAYER, 1, "ember").join();
+
+        assertTrue(database.renameRune("ember", "Cinder").join());
+        assertEquals("Cinder", database.getRunes().join().iterator().next().getDisplayName());
+        assertTrue(database.deleteRune("ember").join());
+        assertFalse(database.deleteRune("ember").join());
+        assertTrue(database.getEquippedRunes(PLAYER).join().isEmpty());
+        assertTrue(database.getRunes().join().isEmpty());
+    }
+
+    @Test
     @DisplayName("Re-running the schema is harmless")
     void testSchemaIdempotent() {
         assertDoesNotThrow(() -> database.initializeSchema().join());

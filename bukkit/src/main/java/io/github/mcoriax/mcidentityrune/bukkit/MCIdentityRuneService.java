@@ -1,9 +1,11 @@
 package io.github.mcoriax.mcidentityrune.bukkit;
 
+import io.github.mcengine.mclibs.bukkit.message.Messages;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.common.MCIdentityRuneProvider;
 import io.github.mcoriax.mcidentityrune.api.model.ActiveProfession;
 import io.github.mcoriax.mcidentityrune.bukkit.event.MCIdentityRuneSetEvent;
+import io.github.mcoriax.mcidentityrune.bukkit.gui.RuneGuiLayout;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -52,6 +54,44 @@ public final class MCIdentityRuneService {
     /** {@return the storage facade} */
     public MCIdentityRuneProvider provider() {
         return provider;
+    }
+
+    /**
+     * Reads a slot number.
+     * @param raw The text.
+     * @return The slot, or -1 when it is not a slot number.
+     */
+    public int parseSlot(String raw) {
+        try {
+            int slot = Integer.parseInt(raw.trim());
+            return slot >= 1 && slot <= RuneGuiLayout.slotCount() ? slot : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    /**
+     * Says how a slot change of another player ended, for the one who asked for it.
+     * @param result The outcome.
+     * @param playerName The player whose slot it is.
+     * @param slot The rune slot.
+     * @param runeCode The rune code, or null for a clear.
+     * @return One plain sentence.
+     */
+    public String describe(RuneSetResult result, String playerName, int slot, String runeCode) {
+        String rune = Messages.plain(runeCode == null ? "" : runeCode);
+        return switch (result) {
+            case SET -> "Equipped " + rune + " into rune slot " + slot + " of " + playerName + ".";
+            case CLEARED -> "Cleared rune slot " + slot + " of " + playerName + ".";
+            case SLOT_OCCUPIED -> "Rune slot " + slot + " of " + playerName + " already holds a rune. Clear it first.";
+            case DUPLICATE_RUNE -> playerName + " already holds " + rune + " in another slot.";
+            case NO_PROFESSION -> "The runes of " + playerName + " are not ready yet. Try again in a moment.";
+            case BASE_PROFESSION -> playerName + " wears the base Player profession, which cannot use runes.";
+            case CANCELLED -> "That rune change was refused.";
+            case CHANGE_PENDING -> "The last rune change of " + playerName + " is still being saved.";
+            case NOT_STORED -> rune + " was not equipped. Check that /rune list shows it.";
+            case STORAGE_FAILED -> "Rune slot " + slot + " of " + playerName + " could not be saved.";
+        };
     }
 
     /**

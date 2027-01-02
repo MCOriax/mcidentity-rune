@@ -53,6 +53,34 @@ class RuneToolsTest {
                     new SimpleRune("fire", "Fire Rune", null)));
         }
 
+        String changed;
+
+        @Override
+        public Optional<UUID> findOnline(String nameOrUuid) {
+            return "Alex".equals(nameOrUuid) ? Optional.of(PLAYER) : Optional.empty();
+        }
+
+        @Override
+        public CompletableFuture<String> changeSlot(UUID playerUuid, int slot, String runeCode) {
+            changed = slot + ":" + runeCode;
+            return CompletableFuture.completedFuture("done");
+        }
+
+        @Override
+        public CompletableFuture<Boolean> registerRune(String code, String displayName) {
+            return CompletableFuture.completedFuture(true);
+        }
+
+        @Override
+        public CompletableFuture<Boolean> renameRune(String code, String displayName) {
+            return CompletableFuture.completedFuture(false);
+        }
+
+        @Override
+        public CompletableFuture<Boolean> deleteRune(String code) {
+            return CompletableFuture.completedFuture(true);
+        }
+
         @Override
         public int slotCount() {
             return 10;
@@ -146,6 +174,23 @@ class RuneToolsTest {
         String result = new ListRuneTypesTool(new FakePort())
                 .execute(Map.of(), new ToolCaller("player", PLAYER.toString())).join();
         assertEquals("Registered rune types (2):\n- fire: Fire Rune\n- storm: Storm Rune", result);
+    }
+
+    @Test
+    @DisplayName("The server gives a rune as a reward by naming the player, and changes wait for a confirmation")
+    void serverGivesARune() {
+        FakePort port = new FakePort();
+        List<AgentTool> tools = RuneAdminTools.all(port);
+        assertTrue(tools.stream().allMatch(AgentTool::needsConfirmation));
+        AgentTool equip = tools.get(0);
+        assertTrue(equip.getCategories().contains(AgentTool.REWARD_CATEGORY));
+        assertEquals("done", equip.execute(Map.of("player", "Alex", "slot", 2.0, "code", "fire"), ToolCaller.SERVER).join());
+        assertEquals("2:fire", port.changed);
+        port.changed = null;
+        equip.execute(Map.of("player", "Alex", "slot", 99, "code", "fire"), ToolCaller.SERVER).join();
+        equip.execute(Map.of("player", "Nobody", "slot", 1, "code", "fire"), ToolCaller.SERVER).join();
+        assertEquals(RuneAdminTool.CHANGE_FAILED, equip.execute(Map.of(), ToolCaller.SERVER).join());
+        assertNull(port.changed);
     }
 
     @Test

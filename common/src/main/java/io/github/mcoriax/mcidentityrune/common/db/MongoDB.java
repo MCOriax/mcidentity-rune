@@ -137,6 +137,33 @@ public class MongoDB implements IMCIdentityRuneDB {
 
     /** {@inheritDoc} */
     @Override
+    public CompletableFuture<Boolean> renameRune(String systemCode, String displayName) {
+        return change(() -> database.getCollection(RUNES).updateOne(Filters.eq(SYSTEM_CODE, systemCode),
+                Updates.set("display_name", displayName)).getMatchedCount() == 1);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> deleteRune(String systemCode) {
+        return change(() -> {
+            // The slots hold the code, and a document cannot be searched by a value under any key.
+            MongoCollection<Document> players = database.getCollection(EQUIPPED);
+            for (Document player : players.find()) {
+                Document slots = player.get(SLOTS_FIELD, Document.class);
+                if (slots == null) {
+                    continue;
+                }
+                for (Map.Entry<String, Object> slot : slots.entrySet()) {
+                    if (systemCode.equals(slot.getValue())) {
+                        players.updateOne(Filters.eq("_id", player.get("_id")),
+                                Updates.unset(SLOTS_FIELD + "." + slot.getKey()));
+                    }
+                }
+            }
+            return database.getCollection(RUNES).deleteOne(Filters.eq(SYSTEM_CODE, systemCode)).getDeletedCount() == 1;
+        });
+    }
+
+    @Override
     public CompletableFuture<Collection<Rune>> getRunes() {
         return worker.read(List.of(), () -> {
             List<Rune> runes = new ArrayList<>();

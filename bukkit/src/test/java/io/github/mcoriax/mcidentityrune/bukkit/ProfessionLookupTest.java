@@ -37,7 +37,7 @@ class ProfessionLookupTest {
     void withoutProfessionsALoadedPlayerMayUseRunes() {
         assertEquals(Optional.empty(), ProfessionLookup.create(plugin, identity).apply(PLAYER));
 
-        when(identity.getSession(PLAYER)).thenReturn(Optional.of(mock(IdentitySession.class)));
+        when(identity.isLoaded(PLAYER)).thenReturn(true);
 
         assertEquals(Optional.of(ProfessionLookup.NONE), ProfessionLookup.create(plugin, identity).apply(PLAYER));
     }

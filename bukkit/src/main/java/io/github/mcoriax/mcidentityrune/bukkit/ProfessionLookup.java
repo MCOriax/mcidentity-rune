@@ -27,7 +27,7 @@ final class ProfessionLookup {
      */
     static Function<UUID, Optional<String>> create(Plugin plugin, MCIdentityProvider identity) {
         if (plugin.getServer().getPluginManager().getPlugin("MCIdentityProfessions") == null) {
-            return uuid -> identity.getSession(uuid).map(session -> NONE);
+            return uuid -> identity.isLoaded(uuid) ? Optional.of(NONE) : Optional.empty();
         }
         // Installed but not started: refuse rather than lift the profession rule.
         MCIdentityProfessionsProvider professions =
@@ -35,6 +35,8 @@ final class ProfessionLookup {
         if (professions == null) {
             return uuid -> Optional.empty();
         }
-        return professions::getActiveProfession;
+        // A loaded player without an identity key has no profession, which is not the same as not loaded.
+        return uuid -> professions.getActiveProfession(uuid).or(() ->
+                identity.isLoaded(uuid) && identity.getSession(uuid).isEmpty() ? Optional.of(NONE) : Optional.empty());
     }
 }

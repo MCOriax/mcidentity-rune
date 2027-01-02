@@ -3,13 +3,14 @@ name: History Index
 description: Reverse-chronological index of all change records for the mcidentity-rune repository.
 tags:
   - agents/history
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # History Index
 
 ## 2027
 
+- 2027-01-02: [[2027-01-02-player-rune-management|Managing Runes of Players]]
 - 2027-01-01: [[2027-01-01-code-defaults|Setting Defaults in Code]]
 - 2027-01-01: [[2027-01-01-optional-professions|Professions Are Optional]]
 

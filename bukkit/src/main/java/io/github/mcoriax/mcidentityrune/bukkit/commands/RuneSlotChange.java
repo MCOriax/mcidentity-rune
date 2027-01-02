@@ -63,8 +63,7 @@ final class RuneSlotChange {
         if (target.equals(sender)) {
             applyOwn(target, slot, runeCode);
         } else {
-            service.setRune(target, slot, runeCode).thenAccept(result ->
-                    CHAT.info(sender, service.describe(result, target.getName(), slot, runeCode)));
+            service.setRuneOf(target, slot, runeCode).thenAccept(done -> CHAT.info(sender, done));
         }
     }
 

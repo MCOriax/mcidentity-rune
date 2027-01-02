@@ -17,10 +17,11 @@ These two take no arguments and are **read-only**.
 
 ## Operator tools
 
-Each change waits for a confirmation, and only operators have the nodes.
+Each change waits for a confirmation, and only operators have the nodes. `get_player_runes` only reads.
 
 | Tool | Does |
 |---|---|
+| `get_player_runes` | Lists the filled rune slots of any player, by name or UUID, also of one who is offline. |
 | `equip_rune` | Equips a rune into an empty slot of a named online player. It is in the `reward` category, so another plugin can give a rune as a reward. |
 | `clear_rune_slot` | Empties a slot of a named online player. |
 | `register_rune` | Registers a rune type. |

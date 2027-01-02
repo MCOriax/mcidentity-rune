@@ -5,6 +5,11 @@ public final class DefaultSettings {
 
     /** YAML with a comment above each setting, which the AI reads. */
     public static final String YAML = """
+        # What players are told in the chat. A change counts without a restart.
+        alerts:
+          # true or false: an operator or a reward gave them a rune or emptied a slot.
+          rune_changed: true
+
         # Storage backend for runes.
         # type: sqlite (default, zero configuration local file), mysql, postgresql,
         # mongodb, or central (the MCIdentity central REST server configured below).

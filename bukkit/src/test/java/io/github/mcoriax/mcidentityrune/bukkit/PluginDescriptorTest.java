@@ -40,6 +40,7 @@ class PluginDescriptorTest {
         assertEquals(Set.of(Permissions.ALL, Permissions.ADMIN, Permissions.USE, Permissions.LIST,
                         Permissions.REGISTER, Permissions.SET, Permissions.CLEAR, Permissions.VERSION,
                         Permissions.SET_OTHERS, Permissions.CLEAR_OTHERS, Permissions.RENAME, Permissions.DELETE,
+                        Permissions.ROOT + ".tool.get_player_runes",
                         Permissions.ROOT + ".tool.equip_rune", Permissions.ROOT + ".tool.clear_rune_slot",
                         Permissions.ROOT + ".tool.register_rune", Permissions.ROOT + ".tool.rename_rune",
                         Permissions.ROOT + ".tool.delete_rune",

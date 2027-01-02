@@ -19,7 +19,7 @@ There is no effect registry. You match rune codes yourself and ignore codes you 
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia that already has the server API.
-- The server runs MCIdentityRune 0.16.0 with MCLibs and MCIdentity 9.0.0 or newer.
+- The server runs MCIdentityRune 0.20.0 with MCLibs and MCIdentity 9.0.0 or newer.
 - `plugin.yml` of your plugin:
 
 ```yaml

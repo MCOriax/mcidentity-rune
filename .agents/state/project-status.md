@@ -35,11 +35,10 @@ updated: 2027-01-02
 - Project version 0.18.0: `project-version` in `gradle.properties`.
 - Compiled against MCIdentity 9.0.0 and MCIdentityProfessions 0.1.0: `gradle.properties`.
 - Convention plugin `io.github.mcengine.build-logic` 0.5.1: `build.gradle`. It brings Shadow.
-- MCLibs libraries 0.16.0: the module `build.gradle` files.
+- MCLibs libraries 0.20.0: the module `build.gradle` files.
 - Java 25 toolchain ([[java-25-toolchain]]).
 
 ## Last Change
 
+- [[2027-01-02-player-lookup|Runes Alert and Player Lookup]]
 - 2027-01-02: [[2027-01-02-player-rune-management|Managing Runes of Players]]
-- [[2027-01-01-optional-professions|Professions Are Optional]]
-- 2026-12-28: [[2026-12-28-event-and-audit-log|Event and Audit Log]]

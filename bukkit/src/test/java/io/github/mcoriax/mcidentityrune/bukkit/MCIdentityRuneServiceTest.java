@@ -1,5 +1,6 @@
 package io.github.mcoriax.mcidentityrune.bukkit;
 
+import io.github.mcengine.mclibs.bukkit.message.PlayerAlerts;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcoriax.mcidentityrune.common.MCIdentityRuneProvider;
 import org.bukkit.Bukkit;
@@ -25,6 +26,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -39,6 +41,8 @@ import static org.mockito.Mockito.when;
  * them testable without a running server — firing the event needs one.</p>
  */
 class MCIdentityRuneServiceTest {
+
+    private final PlayerAlerts alerts = mock(PlayerAlerts.class);
 
     private static final UUID PLAYER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
 
@@ -85,7 +89,7 @@ class MCIdentityRuneServiceTest {
      */
     private static MCIdentityRuneService service(Function<UUID, Optional<String>> wornProfession,
                                                  MCIdentityRuneProvider provider) {
-        return new MCIdentityRuneService(mock(PlatformScheduler.class), provider, wornProfession);
+        return new MCIdentityRuneService(mock(PlatformScheduler.class), provider, wornProfession, mock(PlayerAlerts.class));
     }
 
     /**
@@ -114,7 +118,7 @@ class MCIdentityRuneServiceTest {
         when(provider.equipRune(any(), anyInt(), any())).thenReturn(CompletableFuture.completedFuture(true));
 
         onServer(scheduler -> {
-            MCIdentityRuneService service = new MCIdentityRuneService(scheduler, provider, wearing("miner"));
+            MCIdentityRuneService service = new MCIdentityRuneService(scheduler, provider, wearing("miner"), alerts);
             var first = service.setRune(player(), 3, "ember");
             var second = service.setRune(player(), 3, "frost");
             slots.complete(Map.of());
@@ -133,7 +137,7 @@ class MCIdentityRuneServiceTest {
         when(provider.equipRune(any(), anyInt(), any())).thenReturn(CompletableFuture.completedFuture(false));
 
         onServer(scheduler -> assertEquals(MCIdentityRuneService.RuneSetResult.NOT_STORED,
-                new MCIdentityRuneService(scheduler, provider, wearing("miner"))
+                new MCIdentityRuneService(scheduler, provider, wearing("miner"), alerts)
                         .setRune(player(), 3, "unregistered").join()));
     }
 
@@ -146,7 +150,7 @@ class MCIdentityRuneServiceTest {
                 .thenReturn(CompletableFuture.completedFuture(null));
 
         onServer(scheduler -> {
-            MCIdentityRuneService service = new MCIdentityRuneService(scheduler, provider, wearing("miner"));
+            MCIdentityRuneService service = new MCIdentityRuneService(scheduler, provider, wearing("miner"), alerts);
             assertEquals(MCIdentityRuneService.RuneSetResult.STORAGE_FAILED, service.setRune(player(), 3, null).join());
             assertEquals(MCIdentityRuneService.RuneSetResult.CLEARED, service.setRune(player(), 3, null).join());
         });
@@ -161,7 +165,7 @@ class MCIdentityRuneServiceTest {
         when(provider.equipRune(any(), anyInt(), any())).thenReturn(CompletableFuture.completedFuture(false));
 
         onServer(scheduler -> assertEquals(MCIdentityRuneService.RuneSetResult.SLOT_OCCUPIED,
-                new MCIdentityRuneService(scheduler, provider, wearing("miner"))
+                new MCIdentityRuneService(scheduler, provider, wearing("miner"), alerts)
                         .setRune(player(), 3, "frost").join()));
     }
 
@@ -172,7 +176,7 @@ class MCIdentityRuneServiceTest {
         when(provider.setEquippedRune(PLAYER, 3, null)).thenReturn(CompletableFuture.completedFuture(null));
 
         onServer(scheduler -> {
-            MCIdentityRuneService service = new MCIdentityRuneService(scheduler, provider, wearing("miner"));
+            MCIdentityRuneService service = new MCIdentityRuneService(scheduler, provider, wearing("miner"), alerts);
             assertEquals(MCIdentityRuneService.RuneSetResult.CLEARED, service.setRune(player(), 3, null).join());
             assertEquals(MCIdentityRuneService.RuneSetResult.CLEARED, service.setRune(player(), 3, null).join());
         });
@@ -243,5 +247,24 @@ class MCIdentityRuneServiceTest {
 
         assertEquals(MCIdentityRuneService.RuneSetResult.BASE_PROFESSION, result);
         verify(provider, never()).getEquippedRunes(any(UUID.class));
+    }
+
+    @Test
+    @DisplayName("A player is told what somebody else did to their runes, and nothing about a refusal")
+    void testAChangeBySomebodyElseIsTold() {
+        MCIdentityRuneProvider provider = holding(Map.of(3, "ember"));
+        when(provider.equipRune(any(), anyInt(), any())).thenReturn(CompletableFuture.completedFuture(true));
+        when(provider.setEquippedRune(PLAYER, 3, null)).thenReturn(CompletableFuture.completedFuture(null));
+
+        onServer(scheduler -> {
+            MCIdentityRuneService service = new MCIdentityRuneService(scheduler, provider, wearing("miner"), alerts);
+            service.setRuneOf(player(), 3, "frost").join();
+            verifyNoInteractions(alerts);
+
+            service.setRuneOf(player(), 4, "frost").join();
+            verify(alerts).good(PLAYER, "rune_changed", "You got the rune frost in rune slot 4.");
+            service.setRuneOf(player(), 3, null).join();
+            verify(alerts).warning(PLAYER, "rune_changed", "Your rune slot 3 was emptied.");
+        });
     }
 }

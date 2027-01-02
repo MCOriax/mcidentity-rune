@@ -40,6 +40,5 @@ updated: 2027-01-02
 
 ## Last Change
 
+- [[2027-01-02-player-lookup|Runes Alert and Player Lookup]]
 - 2027-01-02: [[2027-01-02-player-rune-management|Managing Runes of Players]]
-- [[2027-01-01-optional-professions|Professions Are Optional]]
-- 2026-12-28: [[2026-12-28-event-and-audit-log|Event and Audit Log]]

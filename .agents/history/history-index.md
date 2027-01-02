@@ -10,6 +10,7 @@ updated: 2027-01-02
 
 ## 2027
 
+- 2027-01-02: [[2027-01-02-player-lookup|Runes Alert and Player Lookup]]
 - 2027-01-02: [[2027-01-02-identity-keys|Players without an identity key]], 0.19.0
 - 2027-01-02: [[2027-01-02-player-rune-management|Managing Runes of Players]]
 - 2027-01-01: [[2027-01-01-code-defaults|Setting Defaults in Code]]

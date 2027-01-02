@@ -9,7 +9,7 @@ updated: 2027-01-02
 # Project Status
 
 > [!abstract] Snapshot
-> `mcidentity-rune` is at version 0.18.0. It adds runes with per-player equip slots to the MCIdentity core plugin on SpigotMC, PaperMC and Folia from one universal jar. It needs the MCLibs and MCIdentity plugins; MCIdentityProfessions is optional. It has not been run on a live server.
+> `mcidentity-rune` is at version 0.20.0. It adds runes with per-player equip slots to the MCIdentity core plugin on SpigotMC, PaperMC and Folia from one universal jar. It needs the MCLibs and MCIdentity plugins; MCIdentityProfessions is optional. It has not been run on a live server.
 
 ## Implemented Capabilities
 
